@@ -14,7 +14,6 @@
     const days = useDays ? Math.floor(totalMin / 1440) : 0;
     const hours = useDays ? Math.floor((totalMin % 1440) / 60) : Math.floor(totalMin / 60);
     const minutes = totalMin % 60;
-    const decimal = `${formatNumber(ms / 3600000, 0, 2)} ${t('unit.h')}`;
     let readable;
     if (days > 0) {
       const day = compact ? `${formatNumber(days)}${t('unit.d')}` : `${formatNumber(days)} ${t(pluralKey('unit.day', days))}`;
@@ -24,7 +23,12 @@
     } else {
       readable = `${formatNumber(minutes)}${t('unit.m')}`;
     }
-    return `${decimal} (${readable})`;
+    return readable;
+  }
+
+  function statisticsDuration(ms, compact = true, includeMinutes = true) {
+    const value = Math.max(0, Number(ms) || 0);
+    return `${formatNumber(value / 3600000, 0, 2)} ${t('unit.h')} (${durationDisplay(value, compact, includeMinutes)})`;
   }
 
   function friendlyDuration(ms, includeMinutes = true) {
@@ -36,9 +40,8 @@
   }
 
   function totalHoursDuration(ms) {
-    return compactDuration(ms);
+    return statisticsDuration(ms, true, true);
   }
-
   function dayKey(dateLike, timeZone = currentTimeZone()) {
     return timeUtils.dayKey(dateLike, timeZone);
   }

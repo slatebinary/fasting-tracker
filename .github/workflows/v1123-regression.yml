@@ -58,6 +58,7 @@ on:
       - fix/v1.21.30-weigh-in-policy-malformed-inputs
       - fix/v1.21.32-backup-reminder-malformed-inputs
       - feat/v1.21.31-dual-duration-display
+      - feat/v1.21.33-highest-streak-stats-only-decimals
       - test/v1.21.9-pwa-startup-rollback-regression
       - test/v1.21.10-snapshot-retention-regression
       - feat/v1.21.0-extend-nonfasting-period

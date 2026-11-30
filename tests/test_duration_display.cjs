@@ -16,19 +16,20 @@ const context = {
 };
 vm.createContext(context);
 vm.runInContext(fs.readFileSync('src/app/js/17-time-calendar-primitives.js','utf8')+
-  '\nthis.durationFns={friendlyDuration,compactDuration,totalHoursDuration};',context);
-const {friendlyDuration,compactDuration,totalHoursDuration}=context.durationFns;
+  '\nthis.durationFns={friendlyDuration,compactDuration,totalHoursDuration,statisticsDuration};',context);
+const {friendlyDuration,compactDuration,totalHoursDuration,statisticsDuration}=context.durationFns;
 
-assert.equal(compactDuration(715.3*H),'715.3 h (29d 19h 18m)');
-assert.equal(compactDuration((715.3/27)*H),'26.49 h (1d 2h 29m)');
-assert.equal(compactDuration(24*H),'24 h (24h 0m)','exactly 24 hours stays in hours/minutes');
-assert.equal(compactDuration(24*H+60000),'24.02 h (1d 0h 1m)','days begin above 24 hours');
-assert.equal(compactDuration(24*H+1),'24 h (1d 0h 0m)','any duration above 24 hours uses day units');
-assert.equal(compactDuration(23.5*H),'23.5 h (23h 30m)');
-assert.equal(compactDuration(.5*H),'0.5 h (30m)');
+assert.equal(compactDuration(715.3*H),'29d 19h 18m');
+assert.equal(compactDuration((715.3/27)*H),'1d 2h 29m');
+assert.equal(compactDuration(24*H),'24h 0m','exactly 24 hours stays in hours/minutes');
+assert.equal(compactDuration(24*H+60000),'1d 0h 1m','days begin above 24 hours');
+assert.equal(compactDuration(24*H+1),'1d 0h 0m','any duration above 24 hours uses day units');
+assert.equal(compactDuration(23.5*H),'23h 30m');
+assert.equal(compactDuration(.5*H),'30m');
 assert.equal(totalHoursDuration(715.3*H),'715.3 h (29d 19h 18m)');
-assert.equal(friendlyDuration(715.3*H),'715.3 h (29 days 19h 18m)');
-assert.equal(friendlyDuration(25*H,false),'25 h (1 day 1h)');
+assert.equal(statisticsDuration((715.3/27)*H),'26.49 h (1d 2h 29m)');
+assert.equal(friendlyDuration(715.3*H),'29 days 19h 18m');
+assert.equal(friendlyDuration(25*H,false),'1 day 1h');
 
 const window = {};
 vm.runInNewContext(fs.readFileSync('js/fasting-visuals.js','utf8'),{window,Date,Math,Number,Object,Array,Infinity});
@@ -40,3 +41,14 @@ assert.ok(Math.abs(bucket.totalHours-715.3)<1e-9);
 assert.ok(Math.abs(bucket.averageHours-(715.3/27))<1e-9);
 assert.equal(distribution.find(item=>item.key==='under12').averageHours,0);
 console.log('PASS: dual duration formatting, 24-hour boundary, and duration-distribution averages');
+
+
+const statsSource=fs.readFileSync('src/app/js/43-statistics-data-models.js','utf8')+'\nthis.highestTargetStreak=highestTargetStreak;';
+vm.runInContext(statsSource,context);
+const highest=context.highestTargetStreak;
+const goal=r=>r.met===true, excused=r=>r.excused===true;
+assert.equal(highest([{met:true},{met:true},{excused:true},{met:true},{met:false},{met:true},{met:true},{met:true},{met:false},{met:true}],goal,excused),3,'excused stops are neutral and missed targets reset the historical streak');
+assert.equal(highest([],goal,excused),0,'an empty history has no achieved streak');
+assert.equal(highest([{met:true}],goal,excused),1,'a single successful fast is a streak of one');
+assert.equal(highest([{met:true,excused:true},{met:true}],goal,excused),2,'a fast that reached its target still counts when its stop reason is excused');
+console.log('PASS: historical highest target streak handles neutral stops and missed targets');

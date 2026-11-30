@@ -1213,5 +1213,6 @@
   "backdate.10m": "10m ago",
   "backdate.15m": "15m ago",
   "backdate.30m": "30m ago",
-  "backdate.45m": "45m ago"
+  "backdate.45m": "45m ago",
+  "stats.highestStreak": "Highest target streak"
 }
