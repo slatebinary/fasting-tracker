@@ -1,3 +1,10 @@
+## v1.21.33 — 2026-11-30
+
+- Add a Statistics tile for the highest target streak achieved: the longest chronological run of completed fasts that reached their saved targets. Excused stops that did not reach their target remain neutral and do not break or extend the streak.
+- Keep decimal-hour values alongside readable day/hour/minute durations inside Statistics only. Fasting, History and other non-Statistics tabs now show readable durations without duplicate decimal-hour values.
+- Preserve exact live-timer precision and all stored duration values. No data schema or backup format changes.
+- Add regression coverage for historical streak boundaries, neutral excused stops, and the Statistics-only dual-duration formatting rule.
+
 ## v1.21.32 — 2026-11-28
 
 - Harden backup-reminder timestamp parsing so malformed values, Symbols and throwing date conversions cannot interrupt reminder evaluation.

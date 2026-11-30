@@ -12,7 +12,7 @@
     if (chartSelectedTarget.kind === 'day') {
       return {
         title: day.label || localDateLabel(day.startMs, day.timeZone),
-        text: t('stats.detailTotal', { duration: compactDuration(day.totalFastMs), count: formatNumber(day.fastCount) })
+        text: t('stats.detailTotal', { duration: statisticsDuration(day.totalFastMs), count: formatNumber(day.fastCount) })
       };
     }
     const segment = day.segments[chartSelectedTarget.segmentIndex];
@@ -41,7 +41,7 @@
           ? t(beyondTarget >= 60000 ? 'stats.detailFastSplitTargetBeyond' : 'stats.detailFastSplitTarget', {
               start,
               end,
-              segmentDuration: compactDuration(segmentDuration),
+              segmentDuration: statisticsDuration(segmentDuration),
               duration: totalHoursDuration(sourceDuration),
               target: totalHoursDuration(targetDuration),
               beyond: totalHoursDuration(beyondTarget)
@@ -49,14 +49,14 @@
           : t('stats.detailFastTarget', {
               start,
               end,
-              duration: compactDuration(sourceDuration),
-              target: compactDuration(targetDuration)
+              duration: statisticsDuration(sourceDuration),
+              target: statisticsDuration(targetDuration)
             })
       };
     }
     return {
       title: day.label || localDateLabel(day.startMs, day.timeZone),
-      text: t('stats.detailGap', { start, end, duration: compactDuration(segment.end - segment.start) })
+      text: t('stats.detailGap', { start, end, duration: statisticsDuration(segment.end - segment.start) })
     };
   }
 
