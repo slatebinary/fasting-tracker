@@ -4437,7 +4437,6 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   function totalHoursDuration(ms) {
     return statisticsDuration(ms, true, true);
   }
-
   function dayKey(dateLike, timeZone = currentTimeZone()) {
     return timeUtils.dayKey(dateLike, timeZone);
   }
@@ -9040,8 +9039,6 @@ function highestTargetStreak(records, goalGetter = () => false, excusedGetter = 
     });
     return statsSummaryCache;
   }
-
-
 
   function buildFastingIntervals({
     records,
