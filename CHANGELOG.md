@@ -1,3 +1,9 @@
+## v1.21.35 — 2026-12-01
+
+- Extract the existing comeback achievement rule into a standalone pure policy while preserving its chronological behavior and treatment of excused stops.
+- Add independent regression coverage for recovery after missed targets, ignored excused stops, malformed entries and input immutability.
+- No user-facing behavior, fasting or weight records, storage schema, or backup format changes.
+
 ## v1.21.34 — 2026-12-01
 
 - Extract the historical highest-target-streak calculation into a standalone pure policy, leaving the Statistics display and existing streak rules unchanged.
