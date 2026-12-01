@@ -51,7 +51,7 @@ with sync_playwright() as p:
     # dependent on the current date or on future calendar cells being disabled.
     current_month=page.locator('#calendarMonthTitle').inner_text()
     page.locator('#calendarPrevBtn').click()
-    page.wait_for_function("previous => document.querySelector('#calendarMonthTitle').textContent !== previous", current_month)
+    page.wait_for_function("previous => document.querySelector('#calendarMonthTitle').textContent !== previous", arg=current_month)
     tab_stops=page.locator('#fastCalendar .calendarDay[tabindex="0"]')
     if tab_stops.count()!=1:
         print('FAIL: calendar must expose exactly one roving keyboard tab stop');sys.exit(1)
