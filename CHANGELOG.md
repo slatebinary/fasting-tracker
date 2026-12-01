@@ -1,3 +1,9 @@
+## v1.21.36 — 2026-12-01
+
+- Validate stored Weight calendar-day values as real Gregorian dates, not just `YYYY-MM-DD` strings; impossible dates such as February 30 now fall back to the measurement timestamp and its time zone.
+- Apply the same validation during record normalization so malformed stored dates cannot distort Weight chart buckets or weekly consistency calculations.
+- Add regression coverage for leap years, invalid month-end dates, malformed formats and timestamp fallback. No valid measurements, storage schema or backup format changes.
+
 ## v1.21.35 — 2026-12-01
 
 - Extract the existing comeback achievement rule into a standalone pure policy while preserving its chronological behavior and treatment of excused stops.
