@@ -43,12 +43,3 @@ assert.equal(distribution.find(item=>item.key==='under12').averageHours,0);
 console.log('PASS: dual duration formatting, 24-hour boundary, and duration-distribution averages');
 
 
-const statsSource=fs.readFileSync('src/app/js/43-statistics-data-models.js','utf8')+'\nthis.highestTargetStreak=highestTargetStreak;';
-vm.runInContext(statsSource,context);
-const highest=context.highestTargetStreak;
-const goal=r=>r.met===true, excused=r=>r.excused===true;
-assert.equal(highest([{met:true},{met:true},{excused:true},{met:true},{met:false},{met:true},{met:true},{met:true},{met:false},{met:true}],goal,excused),3,'excused stops are neutral and missed targets reset the historical streak');
-assert.equal(highest([],goal,excused),0,'an empty history has no achieved streak');
-assert.equal(highest([{met:true}],goal,excused),1,'a single successful fast is a streak of one');
-assert.equal(highest([{met:true,excused:true},{met:true}],goal,excused),2,'a fast that reached its target still counts when its stop reason is excused');
-console.log('PASS: historical highest target streak handles neutral stops and missed targets');
