@@ -1,19 +1,3 @@
-function highestTargetStreak(records, goalGetter = () => false, excusedGetter = () => false) {
-  // Records must be chronological. Reaching the saved target counts as a
-  // success; an excused stop that missed its target remains neutral.
-  let current = 0, highest = 0;
-  for (const record of Array.isArray(records) ? records : []) {
-    if (!record || typeof record !== 'object') continue;
-    if (goalGetter(record)) {
-      current++;
-      if (current > highest) highest = current;
-      continue;
-    }
-    if (excusedGetter(record)) continue;
-    current = 0;
-  }
-  return highest;
-}
   function allFastingIntervals(rangeStart = -Infinity, rangeEnd = Infinity) {
     return buildFastingIntervals({
       records:data.records,

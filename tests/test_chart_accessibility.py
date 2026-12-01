@@ -47,10 +47,22 @@ with sync_playwright() as p:
         print('FAIL: calendar month heading is not announced');sys.exit(1)
     if page.locator('#fastCalendar').get_attribute('role') != 'group' or page.locator('#fastCalendar').get_attribute('aria-labelledby') != 'calendarMonthTitle':
         print('FAIL: calendar day group is not labelled by its month heading');sys.exit(1)
+    # Use the previous month so the keyboard movement assertions are not
+    # dependent on the current date or on future calendar cells being disabled.
+    current_month=page.locator('#calendarMonthTitle').inner_text()
+    page.locator('#calendarPrevBtn').click()
+    page.wait_for_function("previous => document.querySelector('#calendarMonthTitle').textContent !== previous", arg=current_month)
     tab_stops=page.locator('#fastCalendar .calendarDay[tabindex="0"]')
     if tab_stops.count()!=1:
         print('FAIL: calendar must expose exactly one roving keyboard tab stop');sys.exit(1)
-    first_day=tab_stops.first
+    # The previously focused date may be near the end of the grid after a
+    # month change. Start at the first cell so both movement destinations are
+    # present and enabled, independently of the current date.
+    first_day=page.locator('#fastCalendar .calendarDay').first
+    first_day.evaluate("""el => {
+      el.parentElement.querySelectorAll('.calendarDay').forEach(day => day.tabIndex=-1);
+      el.tabIndex=0;
+    }""")
     first_day.focus()
     first_index=first_day.evaluate("(el)=>[...el.parentElement.children].indexOf(el)")
     page.keyboard.press('ArrowRight')
