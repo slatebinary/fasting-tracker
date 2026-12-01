@@ -47,6 +47,11 @@ with sync_playwright() as p:
         print('FAIL: calendar month heading is not announced');sys.exit(1)
     if page.locator('#fastCalendar').get_attribute('role') != 'group' or page.locator('#fastCalendar').get_attribute('aria-labelledby') != 'calendarMonthTitle':
         print('FAIL: calendar day group is not labelled by its month heading');sys.exit(1)
+    # Use the previous month so the keyboard movement assertions are not
+    # dependent on the current date or on future calendar cells being disabled.
+    current_month=page.locator('#calendarMonthTitle').inner_text()
+    page.locator('#calendarPrevBtn').click()
+    page.wait_for_function("previous => document.querySelector('#calendarMonthTitle').textContent !== previous", current_month)
     tab_stops=page.locator('#fastCalendar .calendarDay[tabindex="0"]')
     if tab_stops.count()!=1:
         print('FAIL: calendar must expose exactly one roving keyboard tab stop');sys.exit(1)
