@@ -181,6 +181,7 @@ jobs:
           python3 tests/test_weight_chart_points.py
           python3 tests/test_weight_lifetime_high.py
           python3 tests/test_dst_timezone.py
+          python3 tests/test_calendar_active_fast_cache.py
           python3 tests/test_weight_unit_layout.py
           python3 tests/test_weight_aggregation_scroll.py
           python3 tests/test_weight_rolling_continuity.py
