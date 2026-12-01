@@ -560,7 +560,7 @@
     if (!when || kg == null || when.getTime() > Date.now() + FUTURE_TOLERANCE_MS) return null;
     const tz = normalizeTimeZone(w.timeZone);
     const whenIso = when.toISOString();
-    const calendarDay = typeof w.calendarDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.calendarDay)
+    const calendarDay = isValidCalendarDayKey(w.calendarDay)
       ? w.calendarDay : dayKeyFast(whenIso, tz);
     return {
       id: (typeof w.id === 'string' && w.id.length <= 120) ? w.id : makeId(),
