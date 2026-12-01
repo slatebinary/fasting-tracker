@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.33" />
+  <meta name="ft-app-version" content="1.21.34" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2032,7 +2032,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.33';
+  const APP_VERSION = '1.21.34';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -8977,22 +8977,6 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     save({ invalidateDerived:false, dirtyViews:['weight','stats','settings'] }); renderWeight(); viewDirty.weight = false;
   }
 
-function highestTargetStreak(records, goalGetter = () => false, excusedGetter = () => false) {
-  // Records must be chronological. Reaching the saved target counts as a
-  // success; an excused stop that missed its target remains neutral.
-  let current = 0, highest = 0;
-  for (const record of Array.isArray(records) ? records : []) {
-    if (!record || typeof record !== 'object') continue;
-    if (goalGetter(record)) {
-      current++;
-      if (current > highest) highest = current;
-      continue;
-    }
-    if (excusedGetter(record)) continue;
-    current = 0;
-  }
-  return highest;
-}
   function allFastingIntervals(rangeStart = -Infinity, rangeEnd = Infinity) {
     return buildFastingIntervals({
       records:data.records,
@@ -9803,6 +9787,23 @@ function resolveStopRiddleSelectionPolicy(riddleIds, seenIds, lastId, randomValu
   const id = available[selectedIndex];
   nextSeen = [...nextSeen, id];
   return {id,seen:nextSeen,lastId:id};
+}
+// Pure chronological streak calculation; callers supply the record semantics.
+function highestTargetStreak(records, goalGetter = () => false, excusedGetter = () => false) {
+  // Reaching the saved target counts as a success; an excused stop that missed
+  // its target remains neutral and neither breaks nor extends the streak.
+  let current = 0, highest = 0;
+  for (const record of Array.isArray(records) ? records : []) {
+    if (!record || typeof record !== 'object') continue;
+    if (goalGetter(record)) {
+      current++;
+      if (current > highest) highest = current;
+      continue;
+    }
+    if (excusedGetter(record)) continue;
+    current = 0;
+  }
+  return highest;
 }
   function compareVersions(a, b) {
     const pa = String(a).split('.').map(x => Number.parseInt(x, 10) || 0);
