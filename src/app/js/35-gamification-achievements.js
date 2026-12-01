@@ -5,11 +5,7 @@
   }
 
   function hasComebackAchievement() {
-    const sorted = sortedRecordsAsc().filter(r => !isExcusedStop(r));
-    for (let i = 1; i < sorted.length; i++) {
-      if (!recordMetGoal(sorted[i - 1]) && recordMetGoal(sorted[i])) return true;
-    }
-    return false;
+    return comebackAchievementUnlocked(sortedRecordsAsc(), recordMetGoal, isExcusedStop);
   }
 
   function achievementDefinitions() {

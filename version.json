@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.34",
+  "version": "1.21.35",
   "released": "2026-12-01",
-  "notes": "Extract the historical highest-target-streak calculation into a standalone pure policy with independent regression coverage.",
+  "notes": "Extract the existing chronological comeback-achievement rule into a standalone pure policy with independent regression coverage.",
   "entry": "./index.html",
   "shell": [
     "./",
