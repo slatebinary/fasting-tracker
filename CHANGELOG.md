@@ -1,3 +1,9 @@
+## v1.21.37 — 2026-12-01
+
+- Refresh Calendar Overview's cached fasting totals as an active fast advances, including across local midnight; a previously cached 23h 59m day now updates to the complete 24h total when the fast continues uninterrupted.
+- Include data revision and the active-fast minute in both calendar-day summary and rendered calendar-grid cache keys, while retaining caching when no fast is active.
+- Add a browser regression reproducing the stale 23h 59m value before midnight and verifying the corrected 24h result after midnight. No fasting records, storage schema or backup format changes.
+
 ## v1.21.36 — 2026-12-01
 
 - Validate stored Weight calendar-day values as real Gregorian dates, not just `YYYY-MM-DD` strings; impossible dates such as February 30 now fall back to the measurement timestamp and its time zone.
