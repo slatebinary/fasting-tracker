@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.36",
+  "version": "1.21.37",
   "released": "2026-12-01",
-  "notes": "Validate stored Weight calendar-day values as real dates and fall back to the measurement timestamp when invalid.",
+  "notes": "Refresh Calendar Overview caches as an active fast progresses and across local midnight, preventing stale 23h 59m totals for completed uninterrupted days.",
   "entry": "./index.html",
   "shell": [
     "./",
