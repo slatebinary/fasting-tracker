@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 87, f"Expected eighty-seven ordered app fragments, found {len(parts)}"
+assert len(parts) == 88, f"Expected eighty-eight ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -71,6 +71,11 @@ assert "function selectWeightHistoryRecordsForDisplay" in weight_history_display
 assert "function selectWeightHistoryRecordsForDisplay" not in (source / "js" / "42-weight-history-management.js").read_text(encoding="utf-8")
 fast_intervals = (source / "js" / "43a-fasting-intervals.js").read_text(encoding="utf-8")
 assert "function buildFastingIntervals" in fast_intervals
+highest_streak_policy = (source / "js" / "43zk-highest-target-streak-policy.js").read_text(encoding="utf-8")
+assert "function highestTargetStreak" in highest_streak_policy
+assert "function highestTargetStreak" not in (source / "js" / "43-statistics-data-models.js").read_text(encoding="utf-8")
+assert "highestTargetStreak(sortedRecordsAsc(), recordMetGoal, isExcusedStop)" in (source / "js" / "30-statistics-and-charts.js").read_text(encoding="utf-8")
+
 stats_models = (source / "js" / "43-statistics-data-models.js").read_text(encoding="utf-8")
 assert "function buildFastingIntervals" not in stats_models
 assert "function currentZoneDaySummaries" in stats_models and "buildCurrentZoneDaySummaries(" in stats_models
