@@ -62,6 +62,7 @@ on:
       - refactor/v1.21.34-highest-target-streak-policy
       - refactor/v1.21.35-comeback-achievement-policy
       - fix/v1.21.36-weight-calendar-day-validation
+      - fix/v1.21.37-calendar-active-fast-cache
       - test/v1.21.9-pwa-startup-rollback-regression
       - test/v1.21.10-snapshot-retention-regression
       - feat/v1.21.0-extend-nonfasting-period
