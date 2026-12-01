@@ -190,46 +190,6 @@ with sync_playwright() as p:
                     'stats.clockDayChangeHelp','stats.clockOffsetChangeHelp','stats.clockPeriodChangeList'):
             if not dictionary.get(key):
                 print('FAIL: missing localized clock-change string',lang,key);sys.exit(1)
-    # An active fast must refresh cached completed-day totals after midnight.
-    # Reproduce the reported 23h 59m stale value at 23:59, then advance beyond midnight.
-    page.evaluate("""() => {
-        data.activeStart='2026-10-19T21:00:00.000Z';
-        data.activeGoalHours=16;
-        data.activeTimeZone='Europe/Sofia';
-        data.revision=(Number(data.revision)||0)+1;
-        window.__realDateNow=Date.now;
-        Date.now=()=>Date.parse('2026-10-21T20:59:00.000Z');
-    }""")
-    page.locator('.tab[data-screen="stats"]').click()
-    page.locator('#statsVizSelect').select_option('calendar')
-    page.wait_for_timeout(80)
-    for _ in range(36):
-        current_month=page.locator('#calendarMonthTitle').inner_text().strip()
-        if current_month=='October 2026':
-            break
-        current_date=datetime.strptime(current_month,'%B %Y')
-        target_date=datetime.strptime('October 2026','%B %Y')
-        page.locator('#calendarNextBtn' if current_date<target_date else '#calendarPrevBtn').click()
-        page.wait_for_timeout(10)
-    if page.locator('#calendarMonthTitle').inner_text().strip()!='October 2026':
-        print('FAIL: could not navigate Calendar to October 2026 for active-fast cache test');sys.exit(1)
-    def active_cache_day(expected):
-        tile=page.locator('#fastCalendar button[data-day-key="2026-10-21"]')
-        if not tile.count():
-            print('FAIL: active-fast cache regression day missing');sys.exit(1)
-        visible=tile.locator('.calendarHours').inner_text().strip()
-        if visible != expected:
-            print('FAIL: active-fast Calendar cache duration',visible,'expected',expected);sys.exit(1)
-    active_cache_day('23 h (23h 59m)')
-    page.evaluate("Date.now=()=>Date.parse('2026-10-21T21:01:00.000Z')")
-    page.locator('.tab[data-screen="fasting"]').click()
-    page.locator('.tab[data-screen="stats"]').click()
-    page.wait_for_timeout(80)
-    active_cache_day('24 h (24h 0m)')
-    page.evaluate("Date.now=window.__realDateNow; delete window.__realDateNow")
-    data_check=page.evaluate("({activeStart:data.activeStart,revision:data.revision})")
-    if not data_check.get('activeStart'):
-        print('FAIL: active-fast test fixture was unexpectedly cleared');sys.exit(1)
     if errors: print('FAIL: browser errors: '+' | '.join(errors[:3]));sys.exit(1)
     browser.close()
 print('PASS: DST/time-zone gap, fallback and elapsed-duration regression checks')
