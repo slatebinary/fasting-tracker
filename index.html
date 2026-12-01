@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.36" />
+  <meta name="ft-app-version" content="1.21.37" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2032,7 +2032,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.36';
+  const APP_VERSION = '1.21.37';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -7179,7 +7179,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     heads.replaceChildren();
     for (const label of weekdayLabelsMondayFirst()) { const node=document.createElement('div'); node.className='calendarWeekday'; node.textContent=label; heads.append(node); }
     const first=new Date(month); const shift=(first.getDay()+6)%7; first.setDate(first.getDate()-shift);
-    const tz=currentTimeZone(), cacheKey=`${statsCalendarMonthOffset}|${tz}`;
+    const tz=currentTimeZone(), activeMinute=data.activeStart?Math.floor(Date.now()/60000):0, cacheKey=`${statsCalendarMonthOffset}|${tz}|${data.revision}|${activeMinute}`;
     let calendarDays=calendarDaysCache.get(cacheKey);
     if (!calendarDays) {
       const rangeStart=first.getTime()-2*86400000, rangeEnd=first.getTime()+44*86400000;
@@ -8998,7 +8998,8 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
 
   function currentZoneDaySummaries(timeZone = currentTimeZone(), rangeStart = -Infinity, rangeEnd = Infinity) {
     const tz = normalizeTimeZone(timeZone);
-    const cacheKey = `${tz}|${Number.isFinite(rangeStart)?Math.floor(rangeStart/86400000):'all'}|${Number.isFinite(rangeEnd)?Math.ceil(rangeEnd/86400000):'all'}|${data.revision}`;
+    const activeMinute = data.activeStart ? Math.floor(Date.now() / 60000) : 0;
+    const cacheKey = `${tz}|${Number.isFinite(rangeStart)?Math.floor(rangeStart/86400000):'all'}|${Number.isFinite(rangeEnd)?Math.ceil(rangeEnd/86400000):'all'}|${data.revision}|${activeMinute}`;
     if (currentZoneDaySummaryCache?.key === cacheKey) return currentZoneDaySummaryCache.map;
     const map = buildCurrentZoneDaySummaries(allFastingIntervals(rangeStart, rangeEnd), tz, rangeStart, rangeEnd, dayKey, nextZonedDayBoundary);
     currentZoneDaySummaryCache = { key:cacheKey, map };
