@@ -203,7 +203,16 @@ with sync_playwright() as p:
     page.locator('.tab[data-screen="stats"]').click()
     page.locator('#statsVizSelect').select_option('calendar')
     page.wait_for_timeout(80)
-    calendar_month('October 2026')
+    for _ in range(36):
+        current_month=page.locator('#calendarMonthTitle').inner_text().strip()
+        if current_month=='October 2026':
+            break
+        current_date=datetime.strptime(current_month,'%B %Y')
+        target_date=datetime.strptime('October 2026','%B %Y')
+        page.locator('#calendarNextBtn' if current_date<target_date else '#calendarPrevBtn').click()
+        page.wait_for_timeout(10)
+    if page.locator('#calendarMonthTitle').inner_text().strip()!='October 2026':
+        print('FAIL: could not navigate Calendar to October 2026 for active-fast cache test');sys.exit(1)
     def active_cache_day(expected):
         tile=page.locator('#fastCalendar button[data-day-key="2026-10-21"]')
         if not tile.count():
