@@ -84,7 +84,7 @@
     heads.replaceChildren();
     for (const label of weekdayLabelsMondayFirst()) { const node=document.createElement('div'); node.className='calendarWeekday'; node.textContent=label; heads.append(node); }
     const first=new Date(month); const shift=(first.getDay()+6)%7; first.setDate(first.getDate()-shift);
-    const tz=currentTimeZone(), cacheKey=`${statsCalendarMonthOffset}|${tz}`;
+    const tz=currentTimeZone(), activeMinute=data.activeStart?Math.floor(Date.now()/60000):0, cacheKey=`${statsCalendarMonthOffset}|${tz}|${data.revision}|${activeMinute}`;
     let calendarDays=calendarDaysCache.get(cacheKey);
     if (!calendarDays) {
       const rangeStart=first.getTime()-2*86400000, rangeEnd=first.getTime()+44*86400000;
