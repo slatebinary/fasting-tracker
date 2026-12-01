@@ -56,7 +56,7 @@ with sync_playwright() as p:
             print('FAIL: active-fast Calendar duration',actual,'expected',expected)
             sys.exit(1)
 
-    day_duration('23 h (23h 59m)')
+    day_duration('23.98 h (23h 59m)')
 
     # Move the active fast two minutes beyond local midnight. Re-entering the
     # screen forces the calendar renderer to consult both cache layers again.
