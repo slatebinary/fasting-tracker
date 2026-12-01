@@ -1,3 +1,9 @@
+## v1.21.34 — 2026-12-01
+
+- Extract the historical highest-target-streak calculation into a standalone pure policy, leaving the Statistics display and existing streak rules unchanged.
+- Add independent regression coverage for chronological streak resets, neutral excused stops, malformed history entries and empty history.
+- No user-facing behavior, fasting or weight records, storage schema, or backup format changes.
+
 ## v1.21.33 — 2026-11-30
 
 - Add a Statistics tile for the highest target streak achieved: the longest chronological run of completed fasts that reached their saved targets. Excused stops that did not reach their target remain neutral and do not break or extend the streak.
