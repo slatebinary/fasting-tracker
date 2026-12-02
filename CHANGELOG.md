@@ -1,3 +1,10 @@
+## v1.21.42 — 2026-12-02
+
+- Extract active-fast scheduled-start, elapsed-time and target-progress calculations into a standalone pure policy used by the live timer.
+- Preserve existing target thresholds, zero/negative-target handling and the clamped progress-ring display; no user-facing timing behaviour changes.
+- Add deterministic tests for scheduled starts, exact start and target boundaries, over-target progress, zero/negative targets and non-finite timestamps.
+- No fasting or Weight records, storage schema or backup-format changes.
+
 ## v1.21.41 — 2026-12-02
 
 - Extract the next-fast countdown's whole-minute 24-hour basis calculation into a standalone pure policy.

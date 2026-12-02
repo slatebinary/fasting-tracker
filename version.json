@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.41",
+  "version": "1.21.42",
   "released": "2026-12-02",
-  "notes": "Extract next-fast countdown whole-minute 24-hour basis allocation into a pure policy with deterministic boundary coverage.",
+  "notes": "Extract active-fast scheduled-start, elapsed-time and target-progress calculations into a pure policy with deterministic boundary coverage.",
   "entry": "./index.html",
   "shell": [
     "./",
