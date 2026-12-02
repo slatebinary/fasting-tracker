@@ -156,17 +156,14 @@
         : t('fasting.expectedTargetTime', {date: localDateTimeLabel(targetAt, data.activeTimeZone)});
 
       const encouragement = el('fastingEncouragement');
-      if (pendingStart) {
-        encouragement.hidden = true;
-      } else if (elapsed >= targetMs) {
-        encouragement.hidden = false;
-        encouragement.textContent = t('fasting.encourageComplete');
-      } else {
-        const remainingForEncouragement = targetMs - elapsed;
-        const progressForEncouragement = targetMs > 0 ? elapsed / targetMs : 0;
-        const encouragementKey = progressForEncouragement < 0.25 ? 'fasting.encourageEarly' : progressForEncouragement < 0.75 ? 'fasting.encourageMiddle' : progressForEncouragement < 0.95 ? 'fasting.encourageNear' : 'fasting.encourageAlmost';
-        encouragement.hidden = false;
-        encouragement.textContent = t(encouragementKey, {duration:friendlyDuration(remainingForEncouragement)});
+      const encouragementPolicy = resolveFastEncouragementPolicy(pendingStart, elapsed, targetMs);
+      encouragement.hidden = encouragementPolicy.hidden;
+      if (!encouragementPolicy.hidden) {
+        const encouragementKeys = {early:'fasting.encourageEarly',middle:'fasting.encourageMiddle',near:'fasting.encourageNear',almost:'fasting.encourageAlmost',complete:'fasting.encourageComplete'};
+        const encouragementKey = encouragementKeys[encouragementPolicy.stage];
+        encouragement.textContent = encouragementPolicy.stage === 'complete'
+          ? t(encouragementKey)
+          : t(encouragementKey, {duration:friendlyDuration(encouragementPolicy.remainingMs)});
       }
 
       if (pendingStart) {

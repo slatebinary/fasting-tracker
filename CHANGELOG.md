@@ -1,3 +1,10 @@
+## v1.21.43 — 2026-12-02
+
+- Extract active-fast encouragement visibility, completion and progress-stage selection into a standalone pure policy.
+- Preserve the existing 25%, 75% and 95% message thresholds, pending-start hiding and completion message; no user-facing wording or timing changes.
+- Add deterministic tests for every threshold boundary, pending starts, completed/zero/negative targets and malformed elapsed time.
+- No fasting or Weight records, storage schema or backup-format changes.
+
 ## v1.21.42 — 2026-12-02
 
 - Extract active-fast scheduled-start, elapsed-time and target-progress calculations into a standalone pure policy used by the live timer.
