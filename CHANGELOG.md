@@ -1,3 +1,10 @@
+## v1.21.45 — 2026-12-02
+
+- Extend Statistics → Overview → Weeks from a fixed eight-week window to the complete available fasting history, ordered oldest to newest.
+- Keep Monday-based calendar weeks and the existing Older/Newer buttons and history slider; the oldest and newest navigation boundaries follow the available records.
+- Make long weekly charts horizontally scrollable, preserve selectable week details and update English, Bulgarian and Spanish help/accessibility text.
+- Add regression coverage for histories longer than eight weeks. No fasting or Weight records, storage schema or backup format are changed.
+
 ## v1.21.44 — 2026-12-02
 
 - Extract the Fast History month, half-year and year cutoff calculation into a standalone pure local-calendar policy.
