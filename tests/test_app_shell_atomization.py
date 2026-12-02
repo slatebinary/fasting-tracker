@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 90, f"Expected ninety ordered app fragments, found {len(parts)}"
+assert len(parts) == 91, f"Expected ninety-one ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -77,6 +77,10 @@ assert "function fastingRecordDurationMs" in fast_record_policy
 assert "function fastingRecordMetGoal" in fast_record_policy
 assert "function fastingRecordDurationMs" not in (source / "js" / "20-time-fast-history.js").read_text(encoding="utf-8")
 assert "function fastingRecordMetGoal" not in (source / "js" / "20-time-fast-history.js").read_text(encoding="utf-8")
+non_fasting_policy = (source / "js" / "43zn-non-fasting-period-policy.js").read_text(encoding="utf-8")
+assert "function resolveNonFastingPeriodInfo" in non_fasting_policy
+assert "resolveNonFastingPeriodInfo(latestCompletedFast(), nowMs)" in (source / "js" / "20-time-fast-history.js").read_text(encoding="utf-8")
+assert "function resolveNonFastingPeriodInfo" not in (source / "js" / "20-time-fast-history.js").read_text(encoding="utf-8")
 assert "function highestTargetStreak" in highest_streak_policy
 assert "function highestTargetStreak" not in (source / "js" / "43-statistics-data-models.js").read_text(encoding="utf-8")
 assert "highestTargetStreak(sortedRecordsAsc(), recordMetGoal, isExcusedStop)" in (source / "js" / "30-statistics-and-charts.js").read_text(encoding="utf-8")
