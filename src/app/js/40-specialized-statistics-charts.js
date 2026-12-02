@@ -73,22 +73,30 @@
 
 
   function weeklySummaryDayForAnchor(anchor,timeZone,summaries){
-    const summary=summaries.get(dayKeyFast(anchor,timeZone));
-    return summary?{totalFastMs:summary.totalFastMs||0}:null;
+    const value=summaries.get(dayKeyFast(anchor,timeZone));
+    const totalFastMs=typeof value==='number'?value:(value?.totalFastMs||0);
+    return totalFastMs>0?{totalFastMs}:null;
   }
   function buildWeeklySummaries() {
     if (weeklySummariesCache) return weeklySummariesCache;
-    const tz=currentTimeZone(),nowMs=Date.now(),thisMonday=startOfStatsWeekMonday(new Date(nowMs)),intervals=allFastingIntervals();
-    let weekCount=8,firstMonday=new Date(thisMonday);
-    if(intervals.length){
-      firstMonday=startOfStatsWeekMonday(new Date(intervals[0].start));
-      if(firstMonday>thisMonday)firstMonday=new Date(thisMonday);
-      const calendarDays=Math.round((Date.UTC(thisMonday.getFullYear(),thisMonday.getMonth(),thisMonday.getDate())-Date.UTC(firstMonday.getFullYear(),firstMonday.getMonth(),firstMonday.getDate()))/86400000);
-      weekCount=Math.max(1,Math.floor(calendarDays/7)+1);
-    }else{
-      firstMonday.setDate(firstMonday.getDate()-7*7);
+    const tz=currentTimeZone(),nowMs=Date.now(),thisMonday=startOfStatsWeekMonday(new Date(nowMs)),records=Array.isArray(data.records)?data.records:[],storedTotals=completedFastingByStoredCalendarDay();
+    let firstMonday=new Date(thisMonday),summaries=null,weekCount=8;
+    let deviceZone='';try{deviceZone=normalizeTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);}catch{}
+    const storedZoneCompatible=!data.activeStart&&records.length>0&&storedTotals.size>0&&deviceZone===tz&&records.every(record=>record&&record.timeZone===tz);
+    if(storedZoneCompatible){
+      let oldestDayKey='';
+      for(const key of storedTotals.keys())if(typeof key==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(key)&&(!oldestDayKey||key<oldestDayKey))oldestDayKey=key;
+      if(oldestDayKey){firstMonday=startOfStatsWeekMonday(new Date(oldestDayKey+'T12:00:00'));summaries=storedTotals;}
     }
-    const rangeStart=firstMonday.getTime()-2*86400000,rangeEnd=nowMs+2*86400000,summaries=currentZoneDaySummaries(tz,rangeStart,rangeEnd);
+    if(!summaries){
+      const intervals=allFastingIntervals();
+      if(intervals.length){firstMonday=startOfStatsWeekMonday(new Date(intervals[0].start));if(firstMonday>thisMonday)firstMonday=new Date(thisMonday);}
+      else firstMonday.setDate(firstMonday.getDate()-7*7);
+      const rangeStart=firstMonday.getTime()-2*86400000,rangeEnd=nowMs+2*86400000;
+      summaries=currentZoneDaySummaries(tz,rangeStart,rangeEnd);
+    }
+    const calendarDays=Math.round((Date.UTC(thisMonday.getFullYear(),thisMonday.getMonth(),thisMonday.getDate())-Date.UTC(firstMonday.getFullYear(),firstMonday.getMonth(),firstMonday.getDate()))/86400000);
+    weekCount=Math.max(1,Math.floor(calendarDays/7)+1);
     weeklySummariesCache=buildStatsWeeklySummaryRows(thisMonday,tz,summaries,weeklySummaryDayForAnchor,dayKeyFast,start=>start.toLocaleDateString(currentLocale(),{day:'numeric',month:'short'}),weekCount);
     return weeklySummariesCache;
   }
