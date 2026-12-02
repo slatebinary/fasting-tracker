@@ -1,3 +1,10 @@
+## v1.21.41 — 2026-12-02
+
+- Extract the next-fast countdown's whole-minute 24-hour basis calculation into a standalone pure policy.
+- Preserve the existing second-accurate countdown and the displayed fast/non-fast minute split, including its 1-minute minimum non-fasting allocation.
+- Add deterministic coverage for minute boundaries, zero/negative durations, durations at and beyond 24 hours, and non-finite inputs.
+- No user-facing behaviour, fasting or Weight records, storage schema or backup-format changes.
+
 ## v1.21.40 — 2026-12-02
 
 - Extract the fasting science-card stage selection into a standalone pure policy, preserving the existing 8, 12, 24, 36 and 48-hour thresholds and stage labels.
