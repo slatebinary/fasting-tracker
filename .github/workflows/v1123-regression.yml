@@ -63,6 +63,7 @@ on:
       - refactor/v1.21.35-comeback-achievement-policy
       - fix/v1.21.36-weight-calendar-day-validation
       - fix/v1.21.37-calendar-active-fast-cache
+      - refactor/v1.21.39-non-fasting-period-policy
       - test/v1.21.9-pwa-startup-rollback-regression
       - test/v1.21.10-snapshot-retention-regression
       - feat/v1.21.0-extend-nonfasting-period
@@ -223,6 +224,7 @@ jobs:
           node tests/test_duration_display.cjs
           node tests/test_highest_target_streak_policy.cjs
           node tests/test_fasting_record_completion_policy.cjs
+          node tests/test_non_fasting_period_policy.cjs
           node tests/test_comeback_achievement_policy.cjs
           node tests/test_time_primitives.cjs
           node tests/test_weight_calendar_primitives.cjs
