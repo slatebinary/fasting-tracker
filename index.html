@@ -195,6 +195,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     #fastTrendChart, #fastCumulativeChart { touch-action:pan-y; }
     .statsVizView[hidden] { display:none !important; }
     .statsVizView canvas { width:100%; display:block; }
+    .weeksChartScroller { width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; }
     #statsTimelineView { padding-bottom:4px; }
     .timelineShell { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:start; width:100%; }
     .timelineScroller { min-width:0; overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; position:relative; }
@@ -1145,7 +1146,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
         <canvas id="fastTrendChart" width="660" height="260" role="img" tabindex="0" aria-label="Daily fasting hours trend for the last 30 days" data-i18n-aria="a11y.fastTrendChart"></canvas>
       </div>
       <div class="statsVizView" id="statsWeeksView" hidden>
-        <canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours for the last 8 weeks" data-i18n-aria="a11y.fastWeeksChart"></canvas>
+        <div class="weeksChartScroller" id="weeksChartScroller"><canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours across the available fasting history, oldest week first" data-i18n-aria="a11y.fastWeeksChart"></canvas></div>
       </div>
       <div class="statsVizView" id="statsMonthsView" hidden>
         <canvas id="fastMonthsChart" width="660" height="260" role="img" tabindex="0" aria-label="Monthly fasting hours" data-i18n-aria="a11y.fastMonthsChart"></canvas>
