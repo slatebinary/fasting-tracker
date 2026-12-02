@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.44" />
+  <meta name="ft-app-version" content="1.21.45" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -195,7 +195,6 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     #fastTrendChart, #fastCumulativeChart { touch-action:pan-y; }
     .statsVizView[hidden] { display:none !important; }
     .statsVizView canvas { width:100%; display:block; }
-    .weeksChartScroller { width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; }
     #statsTimelineView { padding-bottom:4px; }
     .timelineShell { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:start; width:100%; }
     .timelineScroller { min-width:0; overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; position:relative; }
@@ -1146,7 +1145,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
         <canvas id="fastTrendChart" width="660" height="260" role="img" tabindex="0" aria-label="Daily fasting hours trend for the last 30 days" data-i18n-aria="a11y.fastTrendChart"></canvas>
       </div>
       <div class="statsVizView" id="statsWeeksView" hidden>
-        <div class="weeksChartScroller" id="weeksChartScroller"><canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours across the available fasting history, oldest week first" data-i18n-aria="a11y.fastWeeksChart"></canvas></div>
+        <canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours for the last 8 weeks" data-i18n-aria="a11y.fastWeeksChart"></canvas>
       </div>
       <div class="statsVizView" id="statsMonthsView" hidden>
         <canvas id="fastMonthsChart" width="660" height="260" role="img" tabindex="0" aria-label="Monthly fasting hours" data-i18n-aria="a11y.fastMonthsChart"></canvas>
@@ -2033,7 +2032,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.44';
+  const APP_VERSION = '1.21.45';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -8535,6 +8534,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     trendSelectedDayKey=best.day.key;statsDetailOverride={dayKey:best.day.key,title:best.day.label,text:t('stats.detailTrend',{duration:statisticsDuration(best.day.totalFastMs),avg7:statisticsDuration((best.day.avg7||0)*3600000),avg30:statisticsDuration((best.day.avg30||0)*3600000)}),records:recordsOverlappingDay(best.day)};drawFastTrendChart();return true;
   }
   function handleTrendPointer(event) { selectTrendPoint(event.clientX,event.clientY); }
+
 
 
   function buildWeeklySummaries() {
