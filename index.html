@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.40" />
+  <meta name="ft-app-version" content="1.21.41" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2032,7 +2032,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.40';
+  const APP_VERSION = '1.21.41';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -5016,8 +5016,8 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     // Derive both displayed parts from the same completed whole-minute value so
     // the visible arithmetic always adds up to exactly 24h. The countdown itself
     // remains second-accurate.
-    const fastMinutes = Math.max(0, Math.min(1439, Math.floor(info.durationMs / 60000)));
-    const nonFastMinutes = 1440 - fastMinutes;
+    const basis = resolveNextFastCycleBasisMinutes(info.durationMs);
+    const {fastMinutes, nonFastMinutes} = basis;
     el('nextFastBasis').textContent = t('fasting.nextBasis', {
       fasted: totalHoursDuration(fastMinutes * 60000),
       nonfast: totalHoursDuration(nonFastMinutes * 60000)
@@ -9843,6 +9843,11 @@ function resolveFastingScienceStageIndex(elapsedHours) {
   if (hours < 36) return 3;
   if (hours < 48) return 4;
   return 5;
+}
+// Convert a completed fast duration into the existing whole-minute 24-hour cycle basis.
+function resolveNextFastCycleBasisMinutes(durationMs) {
+  const fastMinutes = Math.max(0, Math.min(1439, Math.floor(durationMs / 60000)));
+  return {fastMinutes, nonFastMinutes:1440 - fastMinutes};
 }
   function compareVersions(a, b) {
     const pa = String(a).split('.').map(x => Number.parseInt(x, 10) || 0);
