@@ -66,6 +66,7 @@ on:
       - refactor/v1.21.39-non-fasting-period-policy
       - refactor/v1.21.40-fasting-science-stage-policy
       - refactor/v1.21.41-next-fast-cycle-basis-policy
+      - refactor/v1.21.42-active-fast-progress-policy
       - test/v1.21.9-pwa-startup-rollback-regression
       - test/v1.21.10-snapshot-retention-regression
       - feat/v1.21.0-extend-nonfasting-period
@@ -143,6 +144,7 @@ jobs:
           node tests/test_weight_chart_layout_policy.cjs
           node tests/test_fasting_science_stage_policy.cjs
           node tests/test_next_fast_cycle_basis_policy.cjs
+          node tests/test_active_fast_progress_policy.cjs
       - name: Validate GitHub Pages artifact preparation without deployment
         run: |
           python3 tools/prepare_pages.py

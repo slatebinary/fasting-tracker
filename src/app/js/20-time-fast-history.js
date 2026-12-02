@@ -124,11 +124,15 @@
       el('nextFastCard').hidden = true;
       const startMs = new Date(data.activeStart).getTime();
       const nowMs = Date.now();
-      const pendingStart = startMs > nowMs;
-      const remainingToStart = Math.max(0, startMs - nowMs);
-      const elapsed = Math.max(0, nowMs - startMs);
       const targetMs = goalMs(targetHours);
-      const pct = targetMs > 0 ? (elapsed / targetMs) * 100 : 0;
+      const progress = resolveActiveFastProgress(startMs, nowMs, targetMs);
+      const {
+        pendingStart,
+        remainingToStart,
+        elapsedMs: elapsed,
+        progressPercent: pct,
+        visualPercent: visualPct
+      } = progress;
       timer.textContent = exactDuration(pendingStart ? remainingToStart : elapsed);
       friendlyTimer.textContent = friendlyDuration(pendingStart ? remainingToStart : elapsed);
       statusText.textContent = pendingStart
@@ -140,7 +144,6 @@
       el('editActiveFastBtn').hidden = pendingStart;
       el('extendNonFastingBtn').hidden = !!recoveryMode || !resolvePostStartExtensionWindow(data.activeCreatedAt, nowMs).eligible;
       el('fastTimingBtn').hidden = true;
-      const visualPct = Math.min(100, Math.max(0, pct));
       fastProgressTrack.style.setProperty('--fast-progress-angle', `${visualPct * 3.6}deg`);
       fastProgressTrack.classList.toggle('reached', pct >= 100);
       fastProgressTrack.setAttribute('aria-valuenow', String(Math.round(visualPct)));
