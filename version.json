@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.39",
+  "version": "1.21.40",
   "released": "2026-12-02",
-  "notes": "Extract non-fasting-period eligibility and elapsed-time calculation into a pure policy with deterministic boundary and malformed-record regression coverage.",
+  "notes": "Extract fasting science-card stage selection into a pure policy with deterministic coverage of the existing elapsed-hour thresholds.",
   "entry": "./index.html",
   "shell": [
     "./",

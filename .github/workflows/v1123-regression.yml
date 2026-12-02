@@ -64,6 +64,7 @@ on:
       - fix/v1.21.36-weight-calendar-day-validation
       - fix/v1.21.37-calendar-active-fast-cache
       - refactor/v1.21.39-non-fasting-period-policy
+      - refactor/v1.21.40-fasting-science-stage-policy
       - test/v1.21.9-pwa-startup-rollback-regression
       - test/v1.21.10-snapshot-retention-regression
       - feat/v1.21.0-extend-nonfasting-period
@@ -139,6 +140,7 @@ jobs:
           node tests/test_backup_manifest_policy.cjs
           node tests/test_backup_date_range_policy.cjs
           node tests/test_weight_chart_layout_policy.cjs
+          node tests/test_fasting_science_stage_policy.cjs
       - name: Validate GitHub Pages artifact preparation without deployment
         run: |
           python3 tools/prepare_pages.py

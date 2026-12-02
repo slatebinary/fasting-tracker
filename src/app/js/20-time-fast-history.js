@@ -84,11 +84,6 @@
     });
   }
 
-  const SCIENCE_STAGES = [
-    { max: 8, key: 0 }, { max: 12, key: 1 }, { max: 24, key: 2 },
-    { max: 36, key: 3 }, { max: 48, key: 4 }, { max: Infinity, key: 5 }
-  ];
-
   function updateScienceCard() {
     const stages = [...document.querySelectorAll('.scienceStage')];
     stages.forEach(x => x.classList.remove('current'));
@@ -100,12 +95,10 @@
     }
     const startMs = new Date(data.activeStart).getTime();
     const hours = Math.max(0, (Date.now() - startMs) / 3600000);
-    let index = SCIENCE_STAGES.findIndex(stage => hours < stage.max);
-    if (index < 0) index = SCIENCE_STAGES.length - 1;
-    const stage = SCIENCE_STAGES[index];
-    el('scienceWindow').textContent = t(`science.stage${stage.key}`);
-    el('scienceEvidence').textContent = t(`science.stage${stage.key}e`);
-    el('scienceText').textContent = t(`science.stage${stage.key}t`);
+    const index = resolveFastingScienceStageIndex(hours);
+    el('scienceWindow').textContent = t(`science.stage${index}`);
+    el('scienceEvidence').textContent = t(`science.stage${index}e`);
+    el('scienceText').textContent = t(`science.stage${index}t`);
     if (stages[index]) stages[index].classList.add('current');
   }
 
