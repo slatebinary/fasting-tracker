@@ -485,7 +485,7 @@ stats_weekly_builder = (source / "js" / "43l-stats-weekly-summary-builder.js").r
 assert "function buildStatsWeeklySummaryRows" in stats_weekly_builder
 assert "completedFastingByStoredCalendarDay()" in specialized_charts
 assert "storedZoneCompatible" in specialized_charts
-assert "deviceZone===tz" in specialized_charts
+assert "sameZone(deviceZone,tz)" in specialized_charts
 assert "buildStatsWeeklySummaryRowsFromDayTotals(thisMonday,tz,summaries,dayKeyFast" in specialized_charts
 assert "function buildStatsWeeklySummaryRowsFromDayTotals" in stats_weekly_builder
 assert "),weekCount);" in specialized_charts
