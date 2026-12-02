@@ -1,3 +1,10 @@
+## v1.21.44 — 2026-12-02
+
+- Extract the Fast History month, half-year and year cutoff calculation into a standalone pure local-calendar policy.
+- Preserve the existing local-midnight cutoff, destination-month-end clamping and recent-seven fallback for unsupported ranges.
+- Add deterministic tests for leap years, month ends, half-year/year boundaries, unsupported ranges, invalid reference times and input immutability.
+- No user-facing behaviour, fasting or Weight records, storage schema or backup-format changes.
+
 ## v1.21.43 — 2026-12-02
 
 - Extract active-fast encouragement visibility, completion and progress-stage selection into a standalone pure policy.
