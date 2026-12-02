@@ -14,4 +14,14 @@ assert.equal(bounded.get('day').fastCount,1);
 assert.equal(context.build(null,'UTC',0,1,()=> 'x',()=>1).size,0);
 assert.equal(context.build([{start:0,end:1}], '', 0, 1,()=> 'x',()=>1).size,0);
 assert.equal(context.build([{start:2,end:1}], 'UTC', 0, 3,()=> 'x',()=>3).size,0);
-console.log('PASS: time-zone day-summary aggregation');
+
+
+const knownKeys=[];
+const keyReuse=context.build([{start:100,end:300}],'UTC',0,400,
+  ms=>ms<200?'2026-01-01':'2026-01-02',
+  (ms,zone,knownKey)=>{knownKeys.push(knownKey);return ms<200?200:300;}
+);
+assert.deepEqual(knownKeys,['2026-01-01','2026-01-02'],'the precomputed day key is reused by the next-day boundary calculation');
+assert.equal(keyReuse.get('2026-01-01').totalFastMs,100);
+assert.equal(keyReuse.get('2026-01-02').totalFastMs,100);
+console.log('PASS: time-zone day-summary aggregation and day-key reuse');

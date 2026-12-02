@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.44",
+  "version": "1.21.45",
   "released": "2026-12-02",
-  "notes": "Extract Fast History month, half-year and year cutoff calculation into a pure local-calendar policy with deterministic boundary coverage.",
+  "notes": "Show every available historical fasting week in Statistics Overview, preserve oldest-to-newest navigation, and optimize long-history aggregation and chart rendering.",
   "entry": "./index.html",
   "shell": [
     "./",

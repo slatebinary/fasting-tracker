@@ -69,6 +69,7 @@ on:
       - refactor/v1.21.42-active-fast-progress-policy
       - refactor/v1.21.43-fast-encouragement-policy
       - refactor/v1.21.44-fast-history-range-cutoff-policy
+      - feature/v1.21.45-full-history-weeks
       - test/v1.21.9-pwa-startup-rollback-regression
       - test/v1.21.10-snapshot-retention-regression
       - feat/v1.21.0-extend-nonfasting-period
@@ -120,6 +121,7 @@ jobs:
           python3 tests/test_v1190_edit_fast_presets.py
           node tests/test_stats_month_comparison_policy.cjs
           node tests/test_stats_weekly_summary_builder.cjs
+          node tests/test_zone_day_summaries.cjs
           node tests/test_backup_freshness_policy.cjs
           node tests/test_backup_reminder_policy.cjs
           node tests/test_backup_dataset_signature_policy.cjs

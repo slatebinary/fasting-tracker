@@ -472,13 +472,24 @@ assert "function markerStepForPlot" not in specialized_charts
 # Statistics weekly summaries use a pure local-noon Monday anchor policy.
 stats_week_anchor = (source / "js" / "43j-stats-week-anchor-policy.js").read_text(encoding="utf-8")
 assert "function startOfStatsWeekMonday" in stats_week_anchor
-assert "startOfStatsWeekMonday(new Date())" in specialized_charts
+assert "startOfStatsWeekMonday(new Date(nowMs))" in specialized_charts
+assert "allFastingIntervals()" in specialized_charts
 assert "function startOfWeekMonday" not in specialized_charts
 
 # Weekly Statistics summaries are assembled by a pure local-calendar policy.
+zone_day_summaries = (source / "js" / "43b-zone-day-summaries.js").read_text(encoding="utf-8")
+assert "nextDayBoundary(cursor, tz, key)" in zone_day_summaries
+stats_data_models = (source / "js" / "43-statistics-data-models.js").read_text(encoding="utf-8")
+assert "rangeEnd, dayKeyFast, nextZonedDayBoundary)" in stats_data_models
 stats_weekly_builder = (source / "js" / "43l-stats-weekly-summary-builder.js").read_text(encoding="utf-8")
 assert "function buildStatsWeeklySummaryRows" in stats_weekly_builder
-assert "buildStatsWeeklySummaryRows(thisMonday,tz,summaries,chartDayForAnchor,dayKey" in specialized_charts
+assert "completedFastingByStoredCalendarDay()" in specialized_charts
+assert "storedZoneCompatible" in specialized_charts
+assert "sameZone(deviceZone,tz)" in specialized_charts
+assert "buildStatsWeeklySummaryRowsFromDayTotals(thisMonday,tz,summaries,dayKeyFast" in specialized_charts
+assert "function buildStatsWeeklySummaryRowsFromDayTotals" in stats_weekly_builder
+assert "),weekCount);" in specialized_charts
+assert "chartWidth=Math.min(20000/(window.devicePixelRatio||1)" in specialized_charts
 assert "for(let wi=7;wi>=0;wi--)" not in specialized_charts
 
 # Monthly comparison period selection is a pure, index-stable policy.

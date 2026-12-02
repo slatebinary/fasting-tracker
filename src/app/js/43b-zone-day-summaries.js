@@ -10,7 +10,7 @@
       const intervalEnd = Math.min(interval.end, Number.isFinite(rangeEnd) ? rangeEnd : interval.end);
       while (cursor < intervalEnd && guard++ < 10000) {
         const key = dayKeyForTime(cursor, tz);
-        const boundary = Math.min(intervalEnd, nextDayBoundary(cursor, tz));
+        const boundary = Math.min(intervalEnd, nextDayBoundary(cursor, tz, key));
         if (typeof key === 'string' && key) {
           const item = map.get(key) || { totalFastMs:0, fastCount:0 };
           item.totalFastMs += Math.max(0, boundary - cursor);

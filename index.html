@@ -195,6 +195,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     #fastTrendChart, #fastCumulativeChart { touch-action:pan-y; }
     .statsVizView[hidden] { display:none !important; }
     .statsVizView canvas { width:100%; display:block; }
+    .weeksChartScroller { width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; }
     #statsTimelineView { padding-bottom:4px; }
     .timelineShell { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:start; width:100%; }
     .timelineScroller { min-width:0; overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; position:relative; }
@@ -1145,7 +1146,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
         <canvas id="fastTrendChart" width="660" height="260" role="img" tabindex="0" aria-label="Daily fasting hours trend for the last 30 days" data-i18n-aria="a11y.fastTrendChart"></canvas>
       </div>
       <div class="statsVizView" id="statsWeeksView" hidden>
-        <canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours for the last 8 weeks" data-i18n-aria="a11y.fastWeeksChart"></canvas>
+        <div class="weeksChartScroller" id="weeksChartScroller"><canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours across the available fasting history, oldest week first" data-i18n-aria="a11y.fastWeeksChart"></canvas></div>
       </div>
       <div class="statsVizView" id="statsMonthsView" hidden>
         <canvas id="fastMonthsChart" width="660" height="260" role="img" tabindex="0" aria-label="Monthly fasting hours" data-i18n-aria="a11y.fastMonthsChart"></canvas>
@@ -8538,17 +8539,38 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
 
   function buildWeeklySummaries() {
     if (weeklySummariesCache) return weeklySummariesCache;
-    const tz=currentTimeZone(),thisMonday=startOfStatsWeekMonday(new Date()),rangeStart=thisMonday.getTime()-8*7*86400000-2*86400000,rangeEnd=Date.now()+2*86400000,summaries=currentZoneDaySummaries(tz,rangeStart,rangeEnd);
-    weeklySummariesCache=buildStatsWeeklySummaryRows(thisMonday,tz,summaries,chartDayForAnchor,dayKey,start=>start.toLocaleDateString(currentLocale(),{day:'numeric',month:'short'}));
+    const tz=currentTimeZone(),nowMs=Date.now(),thisMonday=startOfStatsWeekMonday(new Date(nowMs)),records=Array.isArray(data.records)?data.records:[],storedTotals=completedFastingByStoredCalendarDay();
+    let firstMonday=new Date(thisMonday),summaries=null,weekCount=8;
+    let deviceZone='';try{deviceZone=normalizeTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);}catch{}
+    const utcZone=zone=>zone==='UTC'||zone==='Etc/UTC'||zone==='Etc/GMT',sameZone=(a,b)=>a===b||(utcZone(a)&&utcZone(b));
+    const storedZoneCompatible=!data.activeStart&&records.length>0&&storedTotals.size>0&&sameZone(deviceZone,tz)&&records.every(record=>record&&sameZone(record.timeZone,tz));
+    if(storedZoneCompatible){
+      let oldestDayKey='';
+      for(const key of storedTotals.keys())if(typeof key==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(key)&&(!oldestDayKey||key<oldestDayKey))oldestDayKey=key;
+      if(oldestDayKey){firstMonday=startOfStatsWeekMonday(new Date(oldestDayKey+'T12:00:00'));if(firstMonday>thisMonday)firstMonday=new Date(thisMonday);summaries=storedTotals;}
+    }
+    if(!summaries){
+      const intervals=allFastingIntervals();
+      if(intervals.length){firstMonday=startOfStatsWeekMonday(new Date(intervals[0].start));if(firstMonday>thisMonday)firstMonday=new Date(thisMonday);}
+      else firstMonday.setDate(firstMonday.getDate()-7*7);
+      const rangeStart=firstMonday.getTime()-2*86400000,rangeEnd=nowMs+2*86400000;
+      summaries=currentZoneDaySummaries(tz,rangeStart,rangeEnd);
+    }
+    const calendarDays=Math.round((Date.UTC(thisMonday.getFullYear(),thisMonday.getMonth(),thisMonday.getDate())-Date.UTC(firstMonday.getFullYear(),firstMonday.getMonth(),firstMonday.getDate()))/86400000);
+    weekCount=Math.max(1,Math.floor(calendarDays/7)+1);
+    const weekLabelFormatter=new Intl.DateTimeFormat(currentLocale(),{day:'numeric',month:'short'});
+    weeklySummariesCache=buildStatsWeeklySummaryRowsFromDayTotals(thisMonday,tz,summaries,dayKeyFast,start=>weekLabelFormatter.format(start),weekCount);
     return weeklySummariesCache;
   }
 
   function drawFastWeeksChart() {
-    const c=el('fastWeeksChart'),ctx=c.getContext('2d'),ratio=window.devicePixelRatio||1,cssW=c.clientWidth||660,cssH=c.clientHeight||220;c.width=Math.floor(cssW*ratio);c.height=Math.floor(cssH*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,cssW,cssH);
-    const weeks=buildWeeklySummaries(),top=18,bottom=34,left=38,right=8,w=cssW-left-right,h=cssH-top-bottom,maxH=Math.max(24,...weeks.map(x=>x.totalFastMs/3600000));
+    const c=el('fastWeeksChart'),weeks=buildWeeklySummaries(),chartWidth=Math.min(20000/(window.devicePixelRatio||1),Math.max(c.parentElement?.clientWidth||660,46+weeks.length*20));
+    c.style.width=chartWidth+'px';
+    const ctx=c.getContext('2d'),ratio=window.devicePixelRatio||1,cssW=c.clientWidth||660,cssH=c.clientHeight||220;c.width=Math.floor(cssW*ratio);c.height=Math.floor(cssH*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,cssW,cssH);
+    const top=18,bottom=34,left=38,right=8,w=cssW-left-right,h=cssH-top-bottom,maxH=Math.max(24,...weeks.map(x=>x.totalFastMs/3600000));
     const style=getComputedStyle(document.documentElement),line=style.getPropertyValue('--line').trim(),accent=style.getPropertyValue('--accent').trim(),muted=style.getPropertyValue('--muted').trim();ctx.strokeStyle=line;ctx.lineWidth=1;
     [0,.5,1].forEach(frac=>{const y=top+h-h*frac;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(cssW-right,y);ctx.stroke();ctx.fillStyle=muted;ctx.font='10px -apple-system';ctx.textAlign='right';ctx.fillText(`${formatNumber(maxH*frac,0,0)}${t('unit.h')}`,left-5,y+3);});
-    const gap=8,bw=(w-gap*7)/8,weekCenters=weeks.map((_,i)=>i*(bw+gap)+bw/2);ctx.font='9px -apple-system';const weekAxis=FTVisuals.axisLabelPlan(weeks,{positions:weekCenters,measureText:text=>ctx.measureText(String(text)).width,maxLabels:8,minGap:6}),weekAxisByIndex=new Map(weekAxis.map(x=>[x.index,x.text]));weekInteractiveLayout=[];weeks.forEach((week,i)=>{const hours=week.totalFastMs/3600000,bh=(hours/maxH)*h,x=left+i*(bw+gap),y=top+h-bh;ctx.fillStyle=accent;ctx.globalAlpha=.86;ctx.fillRect(x,y,bw,bh);ctx.globalAlpha=1;if(weekSelectedKey===week.key){const sy=Math.max(top,y-3),sh=Math.min(h,bh+6);ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.strokeRect(x-3,sy,bw+6,sh);ctx.strokeStyle=accent;ctx.lineWidth=1.5;ctx.strokeRect(x-1,Math.max(top,y-1),bw+2,Math.min(h,bh+2));}if(weekAxisByIndex.has(i)){ctx.fillStyle=muted;ctx.font='9px -apple-system';ctx.textAlign='center';ctx.fillText(weekAxisByIndex.get(i),x+bw/2,cssH-10);}weekInteractiveLayout.push({week,x,y:top,w:bw,h});});renderChartDetailForMode();
+    const slot=w/Math.max(1,weeks.length),gap=weeks.length<=8?8:Math.min(5,Math.max(0,slot*.22-.5)),bw=Math.max(.5,slot-gap),weekCenters=weeks.map((_,i)=>i*(bw+gap)+bw/2);ctx.font='9px -apple-system';const weekAxis=FTVisuals.axisLabelPlan(weeks,{positions:weekCenters,measureText:text=>ctx.measureText(String(text)).width,maxLabels:Math.min(8,weeks.length),minGap:6}),weekAxisByIndex=new Map(weekAxis.map(x=>[x.index,x.text]));weekInteractiveLayout=[];weeks.forEach((week,i)=>{const hours=week.totalFastMs/3600000,bh=(hours/maxH)*h,x=left+i*(bw+gap),y=top+h-bh;ctx.fillStyle=accent;ctx.globalAlpha=.86;ctx.fillRect(x,y,bw,bh);ctx.globalAlpha=1;if(weekSelectedKey===week.key){const sy=Math.max(top,y-3),sh=Math.min(h,bh+6);ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.strokeRect(x-3,sy,bw+6,sh);ctx.strokeStyle=accent;ctx.lineWidth=1.5;ctx.strokeRect(x-1,Math.max(top,y-1),bw+2,Math.min(h,bh+2));}if(weekAxisByIndex.has(i)){ctx.fillStyle=muted;ctx.font='9px -apple-system';ctx.textAlign='center';ctx.fillText(weekAxisByIndex.get(i),x+bw/2,cssH-10);}weekInteractiveLayout.push({week,x,y:top,w:bw,h});});renderChartDetailForMode();
   }
 
   function handleWeeksPointer(event) { const c=el('fastWeeksChart'),rect=c.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;const hit=weekInteractiveLayout.find(item=>x>=item.x&&x<=item.x+item.w&&y>=item.y&&y<=item.y+item.h);if(!hit)return;weekSelectedKey=hit.week.key;const tz=currentTimeZone(),start=zonedLocalToDate(`${hit.week.key}T00:00`,tz);let endMs=start?.getTime()||NaN;if(Number.isFinite(endMs))for(let i=0;i<7;i++)endMs=nextZonedDayBoundary(endMs,tz);statsDetailOverride={dayKey:hit.week.key,title:t('stats.weekOf',{date:hit.week.label}),text:t('stats.detailWeek',{duration:statisticsDuration(hit.week.totalFastMs),days:formatNumber(hit.week.daysWithFast)}),records:start&&Number.isFinite(endMs)?recordsOverlappingRange(start.getTime(),endMs):[]};drawFastWeeksChart(); }
@@ -8977,7 +8999,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     const activeMinute = data.activeStart ? Math.floor(Date.now() / 60000) : 0;
     const cacheKey = `${tz}|${Number.isFinite(rangeStart)?Math.floor(rangeStart/86400000):'all'}|${Number.isFinite(rangeEnd)?Math.ceil(rangeEnd/86400000):'all'}|${data.revision}|${activeMinute}`;
     if (currentZoneDaySummaryCache?.key === cacheKey) return currentZoneDaySummaryCache.map;
-    const map = buildCurrentZoneDaySummaries(allFastingIntervals(rangeStart, rangeEnd), tz, rangeStart, rangeEnd, dayKey, nextZonedDayBoundary);
+    const map = buildCurrentZoneDaySummaries(allFastingIntervals(rangeStart, rangeEnd), tz, rangeStart, rangeEnd, dayKeyFast, nextZonedDayBoundary);
     currentZoneDaySummaryCache = { key:cacheKey, map };
     return map;
   }
@@ -9061,7 +9083,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       const intervalEnd = Math.min(interval.end, Number.isFinite(rangeEnd) ? rangeEnd : interval.end);
       while (cursor < intervalEnd && guard++ < 10000) {
         const key = dayKeyForTime(cursor, tz);
-        const boundary = Math.min(intervalEnd, nextDayBoundary(cursor, tz));
+        const boundary = Math.min(intervalEnd, nextDayBoundary(cursor, tz, key));
         if (typeof key === 'string' && key) {
           const item = map.get(key) || { totalFastMs:0, fastCount:0 };
           item.totalFastMs += Math.max(0, boundary - cursor);
@@ -9214,6 +9236,41 @@ function buildStatsWeeklySummaryRows(monday,timeZone,summaries,chartDayForAnchor
       if(day){total+=day.totalFastMs;if(day.totalFastMs>0)daysWithFast++;}
     }
     weeks.push({key:dayKey(start,timeZone),start,totalFastMs:total,daysWithFast,label:formatLabel(start)});
+  }
+  return weeks;
+}
+
+function buildStatsWeeklySummaryRowsFromDayTotals(monday,timeZone,dayTotals,dayKey,formatLabel,weekCount=8){
+  const anchor=new Date(monday);
+  if(!Number.isFinite(anchor.getTime())||!dayTotals||typeof dayTotals.entries!=='function'||typeof dayKey!=='function'||typeof formatLabel!=='function')return[];
+  anchor.setHours(12,0,0,0);
+  const weekly=new Map();
+  for(const [rawKey,rawValue] of dayTotals.entries()){
+    const match=String(rawKey||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(!match)continue;
+    const date=new Date(Date.UTC(+match[1],+match[2]-1,+match[3]));
+    const shift=(date.getUTCDay()+6)%7;
+    date.setUTCDate(date.getUTCDate()-shift);
+    const key=`${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,'0')}-${String(date.getUTCDate()).padStart(2,'0')}`;
+    const totalFastMs=typeof rawValue==='number'?rawValue:Number(rawValue?.totalFastMs)||0;
+    if(!(totalFastMs>0))continue;
+    const row=weekly.get(key)||{totalFastMs:0,daysWithFast:0};
+    row.totalFastMs+=totalFastMs;
+    row.daysWithFast++;
+    weekly.set(key,row);
+  }
+  const count=Number.isInteger(weekCount)&&weekCount>0?weekCount:8,weeks=[];
+  for(let wi=count-1;wi>=0;wi--){
+    const start=new Date(anchor);start.setDate(start.getDate()-wi*7);
+    const dateKey=dayKey(start,timeZone),match=String(dateKey||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    let key=String(dateKey||'');
+    if(match){
+      const date=new Date(Date.UTC(+match[1],+match[2]-1,+match[3]));
+      date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));
+      key=`${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,'0')}-${String(date.getUTCDate()).padStart(2,'0')}`;
+    }
+    const row=weekly.get(key);
+    weeks.push({key,start,totalFastMs:row?.totalFastMs||0,daysWithFast:row?.daysWithFast||0,label:formatLabel(start)});
   }
   return weeks;
 }
