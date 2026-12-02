@@ -489,7 +489,7 @@ assert "sameZone(deviceZone,tz)" in specialized_charts
 assert "buildStatsWeeklySummaryRowsFromDayTotals(thisMonday,tz,summaries,dayKeyFast" in specialized_charts
 assert "function buildStatsWeeklySummaryRowsFromDayTotals" in stats_weekly_builder
 assert "),weekCount);" in specialized_charts
-assert "chartWidth=Math.min(10000/(window.devicePixelRatio||1)" in specialized_charts
+assert "chartWidth=Math.min(20000/(window.devicePixelRatio||1)" in specialized_charts
 assert "for(let wi=7;wi>=0;wi--)" not in specialized_charts
 
 # Monthly comparison period selection is a pure, index-stable policy.
