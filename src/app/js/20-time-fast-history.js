@@ -41,12 +41,7 @@
   // than stored separately, so it survives reloads and follows record edits.
   function nonFastingPeriodInfo(nowMs = Date.now()) {
     if (data.activeStart) return null;
-    const record = latestCompletedFast();
-    if (!record) return null;
-    const startMs = new Date(record.start).getTime();
-    const endMs = new Date(record.end).getTime();
-    if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs || endMs > nowMs) return null;
-    return { record, elapsedMs: Math.max(0, nowMs - endMs) };
+    return resolveNonFastingPeriodInfo(latestCompletedFast(), nowMs);
   }
 
   function updateNonFastingPeriodTimer(nowMs = Date.now()) {
