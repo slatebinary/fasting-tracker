@@ -72,6 +72,10 @@
   function handleTrendPointer(event) { selectTrendPoint(event.clientX,event.clientY); }
 
 
+  function weeklySummaryDayForAnchor(anchor,timeZone,summaries){
+    const summary=summaries.get(dayKeyFast(anchor,timeZone));
+    return summary?{totalFastMs:summary.totalFastMs||0}:null;
+  }
   function buildWeeklySummaries() {
     if (weeklySummariesCache) return weeklySummariesCache;
     const tz=currentTimeZone(),nowMs=Date.now(),thisMonday=startOfStatsWeekMonday(new Date(nowMs)),intervals=allFastingIntervals();
@@ -85,7 +89,7 @@
       firstMonday.setDate(firstMonday.getDate()-7*7);
     }
     const rangeStart=firstMonday.getTime()-2*86400000,rangeEnd=nowMs+2*86400000,summaries=currentZoneDaySummaries(tz,rangeStart,rangeEnd);
-    weeklySummariesCache=buildStatsWeeklySummaryRows(thisMonday,tz,summaries,chartDayForAnchor,dayKey,start=>start.toLocaleDateString(currentLocale(),{day:'numeric',month:'short'}),weekCount);
+    weeklySummariesCache=buildStatsWeeklySummaryRows(thisMonday,tz,summaries,weeklySummaryDayForAnchor,dayKeyFast,start=>start.toLocaleDateString(currentLocale(),{day:'numeric',month:'short'}),weekCount);
     return weeklySummariesCache;
   }
 
