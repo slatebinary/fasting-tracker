@@ -1,6 +1,6 @@
-  function recordMs(r) { return Math.max(0, new Date(r.end) - new Date(r.start)); }
+  function recordMs(r) { return fastingRecordDurationMs(r); }
   function goalMs(hours = data.goalHours) { return sanitizeGoal(hours, data.goalHours) * 3600000; }
-  function recordMetGoal(r) { return recordMs(r) >= goalMs(r.goalHours ?? data.goalHours); }
+  function recordMetGoal(r) { return fastingRecordMetGoal(r, data.goalHours, sanitizeGoal); }
   function activeTargetHours() { return data.activeStart ? sanitizeGoal(data.activeGoalHours, data.goalHours) : data.goalHours; }
 
   function updateGoalChips() {
