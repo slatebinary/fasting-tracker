@@ -1,3 +1,9 @@
+## v1.21.40 — 2026-12-02
+
+- Extract the fasting science-card stage selection into a standalone pure policy, preserving the existing 8, 12, 24, 36 and 48-hour thresholds and stage labels.
+- Add deterministic tests for exact threshold boundaries, values immediately below each threshold, negative elapsed time, and non-finite inputs.
+- No user-facing behaviour, fasting or Weight records, storage schema or backup-format changes.
+
 ## v1.21.39 — 2026-12-02
 
 - Extract the current non-fasting-period eligibility and elapsed-time calculation into a standalone pure policy, preserving the existing latest-completed-fast selection and display behaviour.
