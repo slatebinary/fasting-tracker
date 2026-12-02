@@ -81,7 +81,7 @@
     const storedZoneCompatible=!data.activeStart&&records.length>0&&storedTotals.size>0&&deviceZone===tz&&records.every(record=>record&&record.timeZone===tz);
     if(storedZoneCompatible){
       let oldestDayKey='';
-      for(const key of storedTotals.keys())if(typeof key==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(key)&&(!oldestDayKey||key<oldestDayKey))oldestDayKey=key;
+      for(const key of storedTotals.keys())if(typeof key==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(key)&&(!oldestDayKey||key<oldestDayKey))oldestDayKey=key;
       if(oldestDayKey){firstMonday=startOfStatsWeekMonday(new Date(oldestDayKey+'T12:00:00'));summaries=storedTotals;}
     }
     if(!summaries){
