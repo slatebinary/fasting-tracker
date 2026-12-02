@@ -10,7 +10,7 @@ except Exception as exc:
     print(f'SKIP: Playwright unavailable: {exc}'); sys.exit(0)
 
 VERSION=json.loads((Path(__file__).resolve().parents[1]/'version.json').read_text())['version']
-data=build_data(240)
+data=build_data(800)
 # Add a current-day fast so the latest Timeline column always has a selectable
 # fasting segment, independent of the wall-clock hour when CI runs.
 now=datetime.now(timezone.utc)
@@ -70,7 +70,20 @@ with sync_playwright() as p:
 
     assert_boundaries('timeline',minimum=100)
     assert_boundaries('trend','all',minimum=100)
-    assert_boundaries('weeks',minimum=7)
+    assert_boundaries('weeks',minimum=52)
+    # Full history remains navigable, while the weekly chart is capped at 52 bars.
+    if int(slider.get_attribute('max') or 0)<52:
+        raise AssertionError('Weeks navigator no longer spans the complete history')
+    chart=page.locator('#fastWeeksChart')
+    chart_width=chart.evaluate("(e)=>parseFloat(e.style.width)||e.clientWidth")
+    if chart_width>700:
+        raise AssertionError(f'Weeks chart exceeds its compact 52-week viewport ({chart_width}px)')
+    slider.fill('0');page.wait_for_timeout(60)
+    if chart.evaluate("(e)=>parseFloat(e.style.width)||e.clientWidth")>700:
+        raise AssertionError('Oldest-week selection expanded the weekly chart beyond its 52-week window')
+    slider.fill(slider.get_attribute('max'));page.wait_for_timeout(60)
+    if chart.evaluate("(e)=>parseFloat(e.style.width)||e.clientWidth")>700:
+        raise AssertionError('Newest-week selection expanded the weekly chart beyond its 52-week window')
     assert_boundaries('months','all',minimum=2)
     assert_boundaries('success','all',minimum=2)
     assert_boundaries('cumulative','all',minimum=100)
