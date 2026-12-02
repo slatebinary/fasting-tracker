@@ -27,6 +27,12 @@ assert.equal(beforeAutumn.getTimezoneOffset(),-180,'Bulgaria uses EEST before th
 assert.equal(afterAutumn.getTimezoneOffset(),-120,'Bulgaria uses EET after the autumn transition');
 expectAnchor(localDate(2026,10,25,3,30),2026,10,19);
 expectAnchor(localDate(2026,11,1,1,30),2026,10,26);
+// ISO weeks remain Monday–Sunday; the week-year follows the Thursday in each week.
+expectAnchor(localDate(2020,12,31,12),2020,12,28);
+expectAnchor(localDate(2021,1,1,12),2020,12,28);
+expectAnchor(localDate(2021,1,3,23,59),2020,12,28);
+expectAnchor(localDate(2021,1,4,0,0),2021,1,4);
+expectAnchor(localDate(2024,12,30,12),2024,12,30);
 const invalid=anchor(new Date(NaN));
 assert.ok(Number.isNaN(invalid.getTime()),'invalid input remains invalid');
 console.log('PASS: Statistics Monday week anchors, local-noon normalization, DST dates and input immutability');
