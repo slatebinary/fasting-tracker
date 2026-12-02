@@ -483,8 +483,11 @@ stats_data_models = (source / "js" / "43-statistics-data-models.js").read_text(e
 assert "rangeEnd, dayKeyFast, nextZonedDayBoundary)" in stats_data_models
 stats_weekly_builder = (source / "js" / "43l-stats-weekly-summary-builder.js").read_text(encoding="utf-8")
 assert "function buildStatsWeeklySummaryRows" in stats_weekly_builder
-assert "function weeklySummaryDayForAnchor" in specialized_charts
-assert "buildStatsWeeklySummaryRows(thisMonday,tz,summaries,weeklySummaryDayForAnchor,dayKeyFast" in specialized_charts
+assert "completedFastingByStoredCalendarDay()" in specialized_charts
+assert "storedZoneCompatible" in specialized_charts
+assert "deviceZone===tz" in specialized_charts
+assert "buildStatsWeeklySummaryRowsFromDayTotals(thisMonday,tz,summaries,dayKeyFast" in specialized_charts
+assert "function buildStatsWeeklySummaryRowsFromDayTotals" in stats_weekly_builder
 assert "),weekCount);" in specialized_charts
 assert "chartWidth=Math.min(10000/(window.devicePixelRatio||1)" in specialized_charts
 assert "for(let wi=7;wi>=0;wi--)" not in specialized_charts
