@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.45",
+  "version": "1.21.46",
   "released": "2026-12-02",
-  "notes": "Show every available historical fasting week in Statistics Overview, preserve oldest-to-newest navigation, and optimize long-history aggregation and chart rendering.",
+  "notes": "Keep full weekly history navigable while displaying a compact rolling 52-week chart window with ISO week-year markers and Monday–Sunday boundaries.",
   "entry": "./index.html",
   "shell": [
     "./",
