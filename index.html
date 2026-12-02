@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.39" />
+  <meta name="ft-app-version" content="1.21.40" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2032,7 +2032,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.39';
+  const APP_VERSION = '1.21.40';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -5024,11 +5024,6 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     });
   }
 
-  const SCIENCE_STAGES = [
-    { max: 8, key: 0 }, { max: 12, key: 1 }, { max: 24, key: 2 },
-    { max: 36, key: 3 }, { max: 48, key: 4 }, { max: Infinity, key: 5 }
-  ];
-
   function updateScienceCard() {
     const stages = [...document.querySelectorAll('.scienceStage')];
     stages.forEach(x => x.classList.remove('current'));
@@ -5040,12 +5035,10 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     }
     const startMs = new Date(data.activeStart).getTime();
     const hours = Math.max(0, (Date.now() - startMs) / 3600000);
-    let index = SCIENCE_STAGES.findIndex(stage => hours < stage.max);
-    if (index < 0) index = SCIENCE_STAGES.length - 1;
-    const stage = SCIENCE_STAGES[index];
-    el('scienceWindow').textContent = t(`science.stage${stage.key}`);
-    el('scienceEvidence').textContent = t(`science.stage${stage.key}e`);
-    el('scienceText').textContent = t(`science.stage${stage.key}t`);
+    const index = resolveFastingScienceStageIndex(hours);
+    el('scienceWindow').textContent = t(`science.stage${index}`);
+    el('scienceEvidence').textContent = t(`science.stage${index}e`);
+    el('scienceText').textContent = t(`science.stage${index}t`);
     if (stages[index]) stages[index].classList.add('current');
   }
 
@@ -9840,6 +9833,16 @@ function resolveNonFastingPeriodInfo(record, nowMs = Date.now()) {
   const endMs = new Date(record.end).getTime();
   if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs || endMs > nowMs) return null;
   return { record, elapsedMs: Math.max(0, nowMs - endMs) };
+}
+// Pure mapping from elapsed fasting hours to the existing science-card stage index.
+function resolveFastingScienceStageIndex(elapsedHours) {
+  const hours = Math.max(0, elapsedHours);
+  if (hours < 8) return 0;
+  if (hours < 12) return 1;
+  if (hours < 24) return 2;
+  if (hours < 36) return 3;
+  if (hours < 48) return 4;
+  return 5;
 }
   function compareVersions(a, b) {
     const pa = String(a).split('.').map(x => Number.parseInt(x, 10) || 0);
