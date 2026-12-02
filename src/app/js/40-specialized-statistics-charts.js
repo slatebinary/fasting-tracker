@@ -72,11 +72,7 @@
   function handleTrendPointer(event) { selectTrendPoint(event.clientX,event.clientY); }
 
 
-  function weeklySummaryDayForAnchor(anchor,timeZone,summaries){
-    const value=summaries.get(dayKeyFast(anchor,timeZone));
-    const totalFastMs=typeof value==='number'?value:(value?.totalFastMs||0);
-    return totalFastMs>0?{totalFastMs}:null;
-  }
+
   function buildWeeklySummaries() {
     if (weeklySummariesCache) return weeklySummariesCache;
     const tz=currentTimeZone(),nowMs=Date.now(),thisMonday=startOfStatsWeekMonday(new Date(nowMs)),records=Array.isArray(data.records)?data.records:[],storedTotals=completedFastingByStoredCalendarDay();
@@ -97,7 +93,7 @@
     }
     const calendarDays=Math.round((Date.UTC(thisMonday.getFullYear(),thisMonday.getMonth(),thisMonday.getDate())-Date.UTC(firstMonday.getFullYear(),firstMonday.getMonth(),firstMonday.getDate()))/86400000);
     weekCount=Math.max(1,Math.floor(calendarDays/7)+1);
-    weeklySummariesCache=buildStatsWeeklySummaryRows(thisMonday,tz,summaries,weeklySummaryDayForAnchor,dayKeyFast,start=>start.toLocaleDateString(currentLocale(),{day:'numeric',month:'short'}),weekCount);
+    weeklySummariesCache=buildStatsWeeklySummaryRowsFromDayTotals(thisMonday,tz,summaries,dayKeyFast,start=>start.toLocaleDateString(currentLocale(),{day:'numeric',month:'short'}),weekCount);
     return weeklySummariesCache;
   }
 
