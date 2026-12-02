@@ -1,3 +1,9 @@
+## v1.21.39 — 2026-12-02
+
+- Extract the current non-fasting-period eligibility and elapsed-time calculation into a standalone pure policy, preserving the existing latest-completed-fast selection and display behaviour.
+- Add deterministic regression coverage for exact end-time boundaries, elapsed-time calculation, active fasts, future-ended records, invalid dates, reversed intervals and missing records.
+- No user-facing behaviour, fasting or Weight records, storage schema or backup-format changes.
+
 ## v1.21.38 — 2026-12-02
 
 - Extract completed fasting-record duration and target-completion evaluation into a standalone pure policy, leaving the existing record workflow and goal-sanitization rules unchanged.
