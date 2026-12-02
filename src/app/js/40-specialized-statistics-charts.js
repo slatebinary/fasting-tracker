@@ -94,7 +94,8 @@
     }
     const calendarDays=Math.round((Date.UTC(thisMonday.getFullYear(),thisMonday.getMonth(),thisMonday.getDate())-Date.UTC(firstMonday.getFullYear(),firstMonday.getMonth(),firstMonday.getDate()))/86400000);
     weekCount=Math.max(1,Math.floor(calendarDays/7)+1);
-    weeklySummariesCache=buildStatsWeeklySummaryRowsFromDayTotals(thisMonday,tz,summaries,dayKeyFast,start=>start.toLocaleDateString(currentLocale(),{day:'numeric',month:'short'}),weekCount);
+    const weekLabelFormatter=new Intl.DateTimeFormat(currentLocale(),{day:'numeric',month:'short'});
+    weeklySummariesCache=buildStatsWeeklySummaryRowsFromDayTotals(thisMonday,tz,summaries,dayKeyFast,start=>weekLabelFormatter.format(start),weekCount);
     return weeklySummariesCache;
   }
 
