@@ -2,7 +2,7 @@
   "protocolVersion": 1,
   "version": "1.21.45",
   "released": "2026-12-02",
-  "notes": "Show every available historical fasting week in Statistics Overview, retain oldest-to-newest navigation and scale the weekly chart for long histories.",
+  "notes": "Show every available historical fasting week in Statistics Overview, preserve oldest-to-newest navigation, and optimize long-history aggregation and chart rendering.",
   "entry": "./index.html",
   "shell": [
     "./",
