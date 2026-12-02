@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.41" />
+  <meta name="ft-app-version" content="1.21.42" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2032,7 +2032,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.41';
+  const APP_VERSION = '1.21.42';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -5064,11 +5064,15 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       el('nextFastCard').hidden = true;
       const startMs = new Date(data.activeStart).getTime();
       const nowMs = Date.now();
-      const pendingStart = startMs > nowMs;
-      const remainingToStart = Math.max(0, startMs - nowMs);
-      const elapsed = Math.max(0, nowMs - startMs);
       const targetMs = goalMs(targetHours);
-      const pct = targetMs > 0 ? (elapsed / targetMs) * 100 : 0;
+      const progress = resolveActiveFastProgress(startMs, nowMs, targetMs);
+      const {
+        pendingStart,
+        remainingToStart,
+        elapsedMs: elapsed,
+        progressPercent: pct,
+        visualPercent: visualPct
+      } = progress;
       timer.textContent = exactDuration(pendingStart ? remainingToStart : elapsed);
       friendlyTimer.textContent = friendlyDuration(pendingStart ? remainingToStart : elapsed);
       statusText.textContent = pendingStart
@@ -5080,7 +5084,6 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       el('editActiveFastBtn').hidden = pendingStart;
       el('extendNonFastingBtn').hidden = !!recoveryMode || !resolvePostStartExtensionWindow(data.activeCreatedAt, nowMs).eligible;
       el('fastTimingBtn').hidden = true;
-      const visualPct = Math.min(100, Math.max(0, pct));
       fastProgressTrack.style.setProperty('--fast-progress-angle', `${visualPct * 3.6}deg`);
       fastProgressTrack.classList.toggle('reached', pct >= 100);
       fastProgressTrack.setAttribute('aria-valuenow', String(Math.round(visualPct)));
@@ -9848,6 +9851,15 @@ function resolveFastingScienceStageIndex(elapsedHours) {
 function resolveNextFastCycleBasisMinutes(durationMs) {
   const fastMinutes = Math.max(0, Math.min(1439, Math.floor(durationMs / 60000)));
   return {fastMinutes, nonFastMinutes:1440 - fastMinutes};
+}
+// Resolve the timer's scheduled-start, elapsed-time and target-progress values.
+function resolveActiveFastProgress(startMs, nowMs, targetMs) {
+  const pendingStart = startMs > nowMs;
+  const remainingToStart = Math.max(0, startMs - nowMs);
+  const elapsedMs = Math.max(0, nowMs - startMs);
+  const progressPercent = targetMs > 0 ? (elapsedMs / targetMs) * 100 : 0;
+  const visualPercent = Math.min(100, Math.max(0, progressPercent));
+  return {pendingStart, remainingToStart, elapsedMs, progressPercent, visualPercent};
 }
   function compareVersions(a, b) {
     const pa = String(a).split('.').map(x => Number.parseInt(x, 10) || 0);
