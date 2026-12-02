@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.38" />
+  <meta name="ft-app-version" content="1.21.39" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2032,7 +2032,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.38';
+  const APP_VERSION = '1.21.39';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -4981,12 +4981,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   // than stored separately, so it survives reloads and follows record edits.
   function nonFastingPeriodInfo(nowMs = Date.now()) {
     if (data.activeStart) return null;
-    const record = latestCompletedFast();
-    if (!record) return null;
-    const startMs = new Date(record.start).getTime();
-    const endMs = new Date(record.end).getTime();
-    if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs || endMs > nowMs) return null;
-    return { record, elapsedMs: Math.max(0, nowMs - endMs) };
+    return resolveNonFastingPeriodInfo(latestCompletedFast(), nowMs);
   }
 
   function updateNonFastingPeriodTimer(nowMs = Date.now()) {
@@ -9837,6 +9832,14 @@ function fastingRecordMetGoal(record, defaultGoalHours, sanitizeGoal) {
   const durationMs = fastingRecordDurationMs(record);
   const goalHours = sanitizeGoal(record.goalHours ?? defaultGoalHours, defaultGoalHours);
   return durationMs >= goalHours * 3600000;
+}
+// Pure eligibility and elapsed-time calculation for the current non-fasting period.
+function resolveNonFastingPeriodInfo(record, nowMs = Date.now()) {
+  if (!record || typeof record !== 'object') return null;
+  const startMs = new Date(record.start).getTime();
+  const endMs = new Date(record.end).getTime();
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs || endMs > nowMs) return null;
+  return { record, elapsedMs: Math.max(0, nowMs - endMs) };
 }
   function compareVersions(a, b) {
     const pa = String(a).split('.').map(x => Number.parseInt(x, 10) || 0);
