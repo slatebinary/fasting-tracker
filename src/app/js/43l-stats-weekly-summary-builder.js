@@ -23,7 +23,7 @@ function buildStatsWeeklySummaryRowsFromDayTotals(monday,timeZone,dayTotals,dayK
   anchor.setHours(12,0,0,0);
   const weekly=new Map();
   for(const [rawKey,rawValue] of dayTotals.entries()){
-    const match=String(rawKey||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    const match=String(rawKey||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if(!match)continue;
     const date=new Date(Date.UTC(+match[1],+match[2]-1,+match[3]));
     const shift=(date.getUTCDay()+6)%7;
@@ -39,7 +39,7 @@ function buildStatsWeeklySummaryRowsFromDayTotals(monday,timeZone,dayTotals,dayK
   const count=Number.isInteger(weekCount)&&weekCount>0?weekCount:8,weeks=[];
   for(let wi=count-1;wi>=0;wi--){
     const start=new Date(anchor);start.setDate(start.getDate()-wi*7);
-    const dateKey=dayKey(start,timeZone),match=String(dateKey||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    const dateKey=dayKey(start,timeZone),match=String(dateKey||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
     let key=String(dateKey||'');
     if(match){
       const date=new Date(Date.UTC(+match[1],+match[2]-1,+match[3]));
