@@ -472,13 +472,16 @@ assert "function markerStepForPlot" not in specialized_charts
 # Statistics weekly summaries use a pure local-noon Monday anchor policy.
 stats_week_anchor = (source / "js" / "43j-stats-week-anchor-policy.js").read_text(encoding="utf-8")
 assert "function startOfStatsWeekMonday" in stats_week_anchor
-assert "startOfStatsWeekMonday(new Date())" in specialized_charts
+assert "startOfStatsWeekMonday(new Date(nowMs))" in specialized_charts
+assert "allFastingIntervals()" in specialized_charts
 assert "function startOfWeekMonday" not in specialized_charts
 
 # Weekly Statistics summaries are assembled by a pure local-calendar policy.
 stats_weekly_builder = (source / "js" / "43l-stats-weekly-summary-builder.js").read_text(encoding="utf-8")
 assert "function buildStatsWeeklySummaryRows" in stats_weekly_builder
 assert "buildStatsWeeklySummaryRows(thisMonday,tz,summaries,chartDayForAnchor,dayKey" in specialized_charts
+assert "),weekCount);" in specialized_charts
+assert "chartWidth=Math.min(10000/(window.devicePixelRatio||1)" in specialized_charts
 assert "for(let wi=7;wi>=0;wi--)" not in specialized_charts
 
 # Monthly comparison period selection is a pure, index-stable policy.
