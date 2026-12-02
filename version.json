@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.37",
-  "released": "2026-12-01",
-  "notes": "Refresh Calendar Overview caches as an active fast progresses and across local midnight, preventing stale 23h 59m totals for completed uninterrupted days.",
+  "version": "1.21.38",
+  "released": "2026-12-02",
+  "notes": "Extract completed fasting-record duration and target-completion evaluation into a pure policy with independent boundary and malformed-input regression coverage.",
   "entry": "./index.html",
   "shell": [
     "./",
