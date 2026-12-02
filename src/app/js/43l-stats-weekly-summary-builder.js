@@ -1,4 +1,4 @@
-// Pure builder for the eight local-calendar weekly summaries shown in Statistics.
+// Pure builder for local-calendar weekly summaries shown in Statistics.
 function buildStatsWeeklySummaryRows(monday,timeZone,summaries,chartDayForAnchor,dayKey,formatLabel,weekCount=8){
   const anchor=new Date(monday);
   if(!Number.isFinite(anchor.getTime())||typeof chartDayForAnchor!=='function'||typeof dayKey!=='function'||typeof formatLabel!=='function')return[];

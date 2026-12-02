@@ -1,3 +1,10 @@
+## v1.21.46 — 2026-12-02
+
+- Keep the complete chronological weekly history and full-range Older/Newer navigation, while limiting the visible Statistics → Overview → Weeks chart to a rolling window of at most 52 weeks.
+- Keep the selected week in view as users move through older or newer history; use compact chart sizing and show ISO week-year labels at year transitions.
+- Standardize the calendar interpretation as Monday–Sunday ISO weeks, with the ISO week-year determined by the Thursday in each week.
+- Add browser regression coverage for histories exceeding 52 weeks, bounded chart width at both history boundaries, and ISO week-year transitions around New Year. No fasting or Weight records, storage schema or backup format are changed.
+
 ## v1.21.45 — 2026-12-02
 
 - Extend Statistics → Overview → Weeks from a fixed eight-week window to the complete available fasting history, ordered oldest to newest.
