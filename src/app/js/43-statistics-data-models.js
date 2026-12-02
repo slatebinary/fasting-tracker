@@ -16,7 +16,7 @@
     const activeMinute = data.activeStart ? Math.floor(Date.now() / 60000) : 0;
     const cacheKey = `${tz}|${Number.isFinite(rangeStart)?Math.floor(rangeStart/86400000):'all'}|${Number.isFinite(rangeEnd)?Math.ceil(rangeEnd/86400000):'all'}|${data.revision}|${activeMinute}`;
     if (currentZoneDaySummaryCache?.key === cacheKey) return currentZoneDaySummaryCache.map;
-    const map = buildCurrentZoneDaySummaries(allFastingIntervals(rangeStart, rangeEnd), tz, rangeStart, rangeEnd, dayKey, nextZonedDayBoundary);
+    const map = buildCurrentZoneDaySummaries(allFastingIntervals(rangeStart, rangeEnd), tz, rangeStart, rangeEnd, dayKeyFast, nextZonedDayBoundary);
     currentZoneDaySummaryCache = { key:cacheKey, map };
     return map;
   }
