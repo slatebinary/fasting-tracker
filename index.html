@@ -8549,6 +8549,11 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   function handleTrendPointer(event) { selectTrendPoint(event.clientX,event.clientY); }
 
 
+  function weeklySummaryDayForAnchor(anchor,timeZone,summaries){
+    const summary=summaries.get(dayKeyFast(anchor,timeZone));
+    return summary?{totalFastMs:summary.totalFastMs||0}:null;
+  }
+
   function buildWeeklySummaries() {
     if (weeklySummariesCache) return weeklySummariesCache;
     const tz=currentTimeZone(),nowMs=Date.now(),thisMonday=startOfStatsWeekMonday(new Date(nowMs)),intervals=allFastingIntervals();
@@ -8562,7 +8567,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       firstMonday.setDate(firstMonday.getDate()-7*7);
     }
     const rangeStart=firstMonday.getTime()-2*86400000,rangeEnd=nowMs+2*86400000,summaries=currentZoneDaySummaries(tz,rangeStart,rangeEnd);
-    weeklySummariesCache=buildStatsWeeklySummaryRows(thisMonday,tz,summaries,chartDayForAnchor,dayKey,start=>start.toLocaleDateString(currentLocale(),{day:'numeric',month:'short'}),weekCount);
+    weeklySummariesCache=buildStatsWeeklySummaryRows(thisMonday,tz,summaries,weeklySummaryDayForAnchor,dayKeyFast,start=>start.toLocaleDateString(currentLocale(),{day:'numeric',month:'short'}),weekCount);
     return weeklySummariesCache;
   }
 
@@ -9002,7 +9007,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     const activeMinute = data.activeStart ? Math.floor(Date.now() / 60000) : 0;
     const cacheKey = `${tz}|${Number.isFinite(rangeStart)?Math.floor(rangeStart/86400000):'all'}|${Number.isFinite(rangeEnd)?Math.ceil(rangeEnd/86400000):'all'}|${data.revision}|${activeMinute}`;
     if (currentZoneDaySummaryCache?.key === cacheKey) return currentZoneDaySummaryCache.map;
-    const map = buildCurrentZoneDaySummaries(allFastingIntervals(rangeStart, rangeEnd), tz, rangeStart, rangeEnd, dayKey, nextZonedDayBoundary);
+    const map = buildCurrentZoneDaySummaries(allFastingIntervals(rangeStart, rangeEnd), tz, rangeStart, rangeEnd, dayKeyFast, nextZonedDayBoundary);
     currentZoneDaySummaryCache = { key:cacheKey, map };
     return map;
   }
@@ -9086,7 +9091,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       const intervalEnd = Math.min(interval.end, Number.isFinite(rangeEnd) ? rangeEnd : interval.end);
       while (cursor < intervalEnd && guard++ < 10000) {
         const key = dayKeyForTime(cursor, tz);
-        const boundary = Math.min(intervalEnd, nextDayBoundary(cursor, tz));
+        const boundary = Math.min(intervalEnd, nextDayBoundary(cursor, tz, key));
         if (typeof key === 'string' && key) {
           const item = map.get(key) || { totalFastMs:0, fastCount:0 };
           item.totalFastMs += Math.max(0, boundary - cursor);
