@@ -22,22 +22,10 @@
   function weightFilterActive(spec=weightFilterSpec()) { return !!(spec.from||spec.to); }
   function weightPassesFilter(record,spec=weightFilterSpec()){const key=dayKey(record.when,record.timeZone);return !(spec.from&&key<spec.from)&&!(spec.to&&key>spec.to);}
 
-  function fastHistoryRangeCutoff(range) {
-    const months = ({month:1,halfyear:6,year:12})[range];
-    if (!months) return null;
-    const now = new Date();
-    const cutoff = new Date(now.getFullYear(), now.getMonth(), 1);
-    cutoff.setMonth(cutoff.getMonth() - months);
-    const day = Math.min(now.getDate(), new Date(cutoff.getFullYear(), cutoff.getMonth() + 1, 0).getDate());
-    cutoff.setDate(day);
-    cutoff.setHours(0, 0, 0, 0);
-    return cutoff.getTime();
-  }
-
   function fastHistoryRecordsForDisplay(sortedDesc) {
     if (historyRange === 'recent7') return sortedDesc.slice(0, 7);
     if (historyRange === 'all') return sortedDesc;
-    const cutoff = fastHistoryRangeCutoff(historyRange);
+    const cutoff = resolveFastHistoryRangeCutoff(historyRange);
     return cutoff == null ? sortedDesc.slice(0, 7) : sortedDesc.filter(record => {
       const timestamp = Date.parse(record.end);
       return Number.isFinite(timestamp) && timestamp >= cutoff;
