@@ -222,6 +222,7 @@ jobs:
           node tests/test_analytics.cjs
           node tests/test_duration_display.cjs
           node tests/test_highest_target_streak_policy.cjs
+          node tests/test_fasting_record_completion_policy.cjs
           node tests/test_comeback_achievement_policy.cjs
           node tests/test_time_primitives.cjs
           node tests/test_weight_calendar_primitives.cjs

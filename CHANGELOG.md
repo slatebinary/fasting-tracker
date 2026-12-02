@@ -1,3 +1,9 @@
+## v1.21.38 — 2026-12-02
+
+- Extract completed fasting-record duration and target-completion evaluation into a standalone pure policy, leaving the existing record workflow and goal-sanitization rules unchanged.
+- Add independent regression coverage for exact-target completion, just-below/above boundaries, invalid dates, reversed intervals, zero-length records and fallback goals.
+- No user-facing behaviour, fasting or weight records, storage schema, or backup format changes.
+
 ## v1.21.37 — 2026-12-01
 
 - Refresh Calendar Overview's cached fasting totals as an active fast advances, including across local midnight; a previously cached 23h 59m day now updates to the complete 24h total when the fast continues uninterrupted.
