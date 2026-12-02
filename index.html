@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.43" />
+  <meta name="ft-app-version" content="1.21.44" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2032,7 +2032,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.43';
+  const APP_VERSION = '1.21.44';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -5599,22 +5599,10 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   function weightFilterActive(spec=weightFilterSpec()) { return !!(spec.from||spec.to); }
   function weightPassesFilter(record,spec=weightFilterSpec()){const key=dayKey(record.when,record.timeZone);return !(spec.from&&key<spec.from)&&!(spec.to&&key>spec.to);}
 
-  function fastHistoryRangeCutoff(range) {
-    const months = ({month:1,halfyear:6,year:12})[range];
-    if (!months) return null;
-    const now = new Date();
-    const cutoff = new Date(now.getFullYear(), now.getMonth(), 1);
-    cutoff.setMonth(cutoff.getMonth() - months);
-    const day = Math.min(now.getDate(), new Date(cutoff.getFullYear(), cutoff.getMonth() + 1, 0).getDate());
-    cutoff.setDate(day);
-    cutoff.setHours(0, 0, 0, 0);
-    return cutoff.getTime();
-  }
-
   function fastHistoryRecordsForDisplay(sortedDesc) {
     if (historyRange === 'recent7') return sortedDesc.slice(0, 7);
     if (historyRange === 'all') return sortedDesc;
-    const cutoff = fastHistoryRangeCutoff(historyRange);
+    const cutoff = resolveFastHistoryRangeCutoff(historyRange);
     return cutoff == null ? sortedDesc.slice(0, 7) : sortedDesc.filter(record => {
       const timestamp = Date.parse(record.end);
       return Number.isFinite(timestamp) && timestamp >= cutoff;
@@ -9866,6 +9854,18 @@ function resolveFastEncouragementPolicy(pendingStart, elapsedMs, targetMs) {
   const progress = targetMs > 0 ? elapsedMs / targetMs : 0;
   const stage = progress < 0.25 ? 'early' : progress < 0.75 ? 'middle' : progress < 0.95 ? 'near' : 'almost';
   return {hidden:false, stage, remainingMs};
+}
+// Pure local-calendar cutoff calculation for Fast History ranges.
+function resolveFastHistoryRangeCutoff(range, nowMs = Date.now()) {
+  const months = ({month:1,halfyear:6,year:12})[range];
+  if (!months) return null;
+  const now = new Date(nowMs);
+  const cutoff = new Date(now.getFullYear(), now.getMonth(), 1);
+  cutoff.setMonth(cutoff.getMonth() - months);
+  const day = Math.min(now.getDate(), new Date(cutoff.getFullYear(), cutoff.getMonth() + 1, 0).getDate());
+  cutoff.setDate(day);
+  cutoff.setHours(0, 0, 0, 0);
+  return cutoff.getTime();
 }
   function compareVersions(a, b) {
     const pa = String(a).split('.').map(x => Number.parseInt(x, 10) || 0);
