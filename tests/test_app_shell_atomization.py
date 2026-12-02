@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 92, f"Expected ninety-two ordered app fragments, found {len(parts)}"
+assert len(parts) == 93, f"Expected ninety-three ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -359,6 +359,10 @@ next_fast_cycle = (source / "js" / "43n-next-fast-cycle-policy.js").read_text(en
 assert "function resolveNextFastCycleInfo" in next_fast_cycle
 assert "function resolveNextFastCycleInfo" not in time_fast
 assert "function nextFastCycleInfo" in time_fast
+next_fast_cycle_basis = (source / "js" / "43zp-next-fast-cycle-basis-policy.js").read_text(encoding="utf-8")
+assert "function resolveNextFastCycleBasisMinutes" in next_fast_cycle_basis
+assert "resolveNextFastCycleBasisMinutes(info.durationMs)" in time_fast
+assert "Math.floor(info.durationMs / 60000)" not in time_fast
 assert "function historyFilterSpec" not in time_fast and "function renderHistory" not in time_fast
 
 

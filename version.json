@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.40",
+  "version": "1.21.41",
   "released": "2026-12-02",
-  "notes": "Extract fasting science-card stage selection into a pure policy with deterministic coverage of the existing elapsed-hour thresholds.",
+  "notes": "Extract next-fast countdown whole-minute 24-hour basis allocation into a pure policy with deterministic boundary coverage.",
   "entry": "./index.html",
   "shell": [
     "./",

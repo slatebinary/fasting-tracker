@@ -76,8 +76,8 @@
     // Derive both displayed parts from the same completed whole-minute value so
     // the visible arithmetic always adds up to exactly 24h. The countdown itself
     // remains second-accurate.
-    const fastMinutes = Math.max(0, Math.min(1439, Math.floor(info.durationMs / 60000)));
-    const nonFastMinutes = 1440 - fastMinutes;
+    const basis = resolveNextFastCycleBasisMinutes(info.durationMs);
+    const {fastMinutes, nonFastMinutes} = basis;
     el('nextFastBasis').textContent = t('fasting.nextBasis', {
       fasted: totalHoursDuration(fastMinutes * 60000),
       nonfast: totalHoursDuration(nonFastMinutes * 60000)
