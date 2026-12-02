@@ -23,6 +23,16 @@ assert.equal(rows[1].daysWithFast,2);
 assert.equal(seen.length,14,'each weekly row resolves exactly seven calendar days');
 assert.equal(monday.getTime(),original,'the caller date is not mutated');
 assert.equal(rows[0].key<=rows[1].key,true,'weekly rows remain oldest-to-newest');
+const longSeen=[];
+const longRows=build(monday,'Europe/Sofia',{source:'unchanged'},(date,tz,summaries)=>{
+  longSeen.push(date.getTime());
+  return {totalFastMs:0};
+},(date,tz)=>date.toLocaleDateString('en-CA',{timeZone:tz}),date=>date.toLocaleDateString('en-GB',{day:'numeric',month:'short'}),60);
+assert.equal(longRows.length,60,'full-history input supports more than the former eight-week window');
+assert.equal(longSeen.length,420,'every day in every historical week is summarized');
+assert.equal(longRows[0].start.getDate(),1,'long histories remain anchored at the oldest Monday');
+assert.equal(longRows[59].start.getDate(),19,'the current anchor remains the final week');
+assert.equal(longRows[0].key<=longRows[59].key,true,'long weekly histories remain chronological');
 assert.equal(build('invalid','UTC',{},()=>null,()=>'',()=> '').length,0);
 assert.equal(build(monday,'UTC',{},null,()=>'',()=> '').length,0);
 assert.equal(build(monday,'UTC',{},()=>null,()=>'',()=>'',0).length,8,'invalid count retains the default eight-week window');
