@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 95, f"Expected ninety-five ordered app fragments, found {len(parts)}"
+assert len(parts) == 96, f"Expected ninety-six ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -354,6 +354,10 @@ for owned_function in ("migrateData", "normalizeRecord", "normalizeData", "prepa
 fast_history = (source / "js" / "21-fast-history-management.js").read_text(encoding="utf-8")
 assert "function historyFilterSpec" in fast_history and "function renderHistory" in fast_history
 assert "function bulkDeleteFasts" in fast_history and "function restoreDeletedFast" in fast_history
+fast_history_cutoff = (source / "js" / "43zs-fast-history-range-cutoff-policy.js").read_text(encoding="utf-8")
+assert "function resolveFastHistoryRangeCutoff" in fast_history_cutoff
+assert "resolveFastHistoryRangeCutoff(historyRange)" in fast_history
+assert "function fastHistoryRangeCutoff" not in fast_history
 time_fast = (source / "js" / "20-time-fast-history.js").read_text(encoding="utf-8")
 next_fast_cycle = (source / "js" / "43n-next-fast-cycle-policy.js").read_text(encoding="utf-8")
 assert "function resolveNextFastCycleInfo" in next_fast_cycle
