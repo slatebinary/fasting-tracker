@@ -67,6 +67,7 @@ on:
       - refactor/v1.21.40-fasting-science-stage-policy
       - refactor/v1.21.41-next-fast-cycle-basis-policy
       - refactor/v1.21.42-active-fast-progress-policy
+      - refactor/v1.21.43-fast-encouragement-policy
       - test/v1.21.9-pwa-startup-rollback-regression
       - test/v1.21.10-snapshot-retention-regression
       - feat/v1.21.0-extend-nonfasting-period
@@ -228,6 +229,7 @@ jobs:
           node tests/test_integrity_primitives.cjs
           node tests/test_analytics.cjs
           node tests/test_duration_display.cjs
+          node tests/test_fast_encouragement_policy.cjs
           node tests/test_highest_target_streak_policy.cjs
           node tests/test_fasting_record_completion_policy.cjs
           node tests/test_non_fasting_period_policy.cjs

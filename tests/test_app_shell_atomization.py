@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 94, f"Expected ninety-four ordered app fragments, found {len(parts)}"
+assert len(parts) == 95, f"Expected ninety-five ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -368,6 +368,10 @@ assert "function resolveActiveFastProgress" in active_fast_progress
 assert "resolveActiveFastProgress(startMs, nowMs, targetMs)" in time_fast
 assert "const pct = targetMs > 0" not in time_fast
 assert "const visualPct = Math.min(100, Math.max(0, pct))" not in time_fast
+fast_encouragement = (source / "js" / "43zr-fast-encouragement-policy.js").read_text(encoding="utf-8")
+assert "function resolveFastEncouragementPolicy" in fast_encouragement
+assert "resolveFastEncouragementPolicy(pendingStart, elapsed, targetMs)" in time_fast
+assert "progressForEncouragement" not in time_fast
 assert "function historyFilterSpec" not in time_fast and "function renderHistory" not in time_fast
 
 
