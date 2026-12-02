@@ -1,5 +1,6 @@
 // Pure completed-fast duration and target-completion calculations.
 function fastingRecordDurationMs(record) {
+  if (!record || typeof record !== 'object') return NaN;
   return Math.max(0, new Date(record.end) - new Date(record.start));
 }
 
