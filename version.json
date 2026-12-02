@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.38",
+  "version": "1.21.39",
   "released": "2026-12-02",
-  "notes": "Extract completed fasting-record duration and target-completion evaluation into a pure policy with independent boundary and malformed-input regression coverage.",
+  "notes": "Extract non-fasting-period eligibility and elapsed-time calculation into a pure policy with deterministic boundary and malformed-record regression coverage.",
   "entry": "./index.html",
   "shell": [
     "./",
