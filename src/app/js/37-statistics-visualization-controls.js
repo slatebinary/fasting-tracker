@@ -43,12 +43,23 @@
   function shiftWeeklyChart(direction) {
     const scroller=el('weeklyChartScroller'),canvas=el('fastWeeksChart');
     if(!scroller||!canvas||!Number.isFinite(direction)||direction===0)return;
-    // Match the weight chart navigator: each press advances exactly one data
-    // point. Weekly bars are laid out in equal slots across the plot width.
-    const weekCount=buildWeeklySummaries().length;
+    const weeks=buildWeeklySummaries();
     const plotWidth=Math.max(0,canvas.clientWidth-46); // 38px axis + 8px right inset
-    const barStep=weekCount>0?plotWidth/weekCount:0;
-    if(barStep<=0)return;
+    const barStep=weeks.length>0?plotWidth/weeks.length:0;
+    if(barStep<=0||weeks.length<1)return;
+
+    // Keep selection and navigation coupled: move the active week by one
+    // data point, while moving the viewport by the same one-bar distance.
+    const selectedIndex=weeks.findIndex(week=>week.key===weekSelectedKey);
+    const viewportCenter=scroller.scrollLeft+scroller.clientWidth/2;
+    const centerIndex=Math.max(0,Math.min(weeks.length-1,
+      Math.round((viewportCenter-38)/barStep-.5)));
+    const selectedCenter=selectedIndex>=0?38+(selectedIndex+.5)*barStep:-1;
+    const selectedIsVisible=selectedIndex>=0&&selectedCenter>=scroller.scrollLeft+38&&selectedCenter<=scroller.scrollLeft+scroller.clientWidth;
+    const currentIndex=selectedIsVisible?selectedIndex:centerIndex;
+    const nextIndex=Math.max(0,Math.min(weeks.length-1,currentIndex+Math.sign(direction)));
+    if(nextIndex===currentIndex)return;
+    if(!selectWeeklySummary(weeks[nextIndex]))return;
     scroller.scrollBy({left:Math.sign(direction)*barStep,behavior:'smooth'});
   }
 
