@@ -33,34 +33,41 @@
   }
 
   function syncWeeklyChartNavigation() {
-    const scroller=el('weeklyChartScroller'),older=el('statsWeeksOlderBtn'),newer=el('statsWeeksNewerBtn');
-    if(!scroller||!older||!newer)return;
-    const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth),position=scroller.scrollLeft;
-    older.disabled=position<=1;
-    newer.disabled=position>=maxScroll-1;
+    const older=el('statsWeeksOlderBtn'),newer=el('statsWeeksNewerBtn');
+    if(!older||!newer)return;
+    const weeks=buildWeeklySummaries();
+    if(!weeks.length){older.disabled=true;newer.disabled=true;return;}
+    // The buttons follow the selected data point, never the viewport edges.
+    // With no explicit selection, navigation starts from the newest week.
+    const selectedIndex=weeks.findIndex(week=>week.key===weekSelectedKey);
+    const currentIndex=selectedIndex>=0?selectedIndex:weeks.length-1;
+    older.disabled=currentIndex<=0;
+    newer.disabled=currentIndex>=weeks.length-1;
   }
 
   function shiftWeeklyChart(direction) {
     const scroller=el('weeklyChartScroller'),canvas=el('fastWeeksChart');
     if(!scroller||!canvas||!Number.isFinite(direction)||direction===0)return;
     const weeks=buildWeeklySummaries();
-    const plotWidth=Math.max(0,canvas.clientWidth-46); // 38px axis + 8px right inset
-    const barStep=weeks.length>0?plotWidth/weeks.length:0;
-    if(barStep<=0||weeks.length<1)return;
-
-    // Keep selection and navigation coupled: move the active week by one
-    // data point, while moving the viewport by the same one-bar distance.
+    if(!weeks.length)return;
     const selectedIndex=weeks.findIndex(week=>week.key===weekSelectedKey);
-    const viewportCenter=scroller.scrollLeft+scroller.clientWidth/2;
-    const centerIndex=Math.max(0,Math.min(weeks.length-1,
-      Math.round((viewportCenter-38)/barStep-.5)));
-    const selectedCenter=selectedIndex>=0?38+(selectedIndex+.5)*barStep:-1;
-    const selectedIsVisible=selectedIndex>=0&&selectedCenter>=scroller.scrollLeft+38&&selectedCenter<=scroller.scrollLeft+scroller.clientWidth;
-    const currentIndex=selectedIsVisible?selectedIndex:centerIndex;
+    const currentIndex=selectedIndex>=0?selectedIndex:weeks.length-1;
     const nextIndex=Math.max(0,Math.min(weeks.length-1,currentIndex+Math.sign(direction)));
     if(nextIndex===currentIndex)return;
     if(!selectWeeklySummary(weeks[nextIndex]))return;
-    scroller.scrollBy({left:Math.sign(direction)*barStep,behavior:'smooth'});
+
+    // Keep the selected bar visible even when it lies outside the 12-week
+    // viewport. Manual scrolling remains independent of navigation state.
+    const barStep=Math.max(0,canvas.clientWidth-46)/weeks.length;
+    const barLeft=38+nextIndex*barStep,barRight=barLeft+barStep;
+    const viewportLeft=scroller.scrollLeft,viewportRight=viewportLeft+scroller.clientWidth;
+    let target=viewportLeft;
+    if(barLeft<viewportLeft)target=barLeft;
+    else if(barRight>viewportRight)target=barRight-scroller.clientWidth;
+    const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth);
+    target=Math.max(0,Math.min(maxScroll,target));
+    if(Math.abs(target-scroller.scrollLeft)>1)scroller.scrollTo({left:target,behavior:'smooth'});
+    syncWeeklyChartNavigation();
   }
 
   function redrawWeeklyStats() {
