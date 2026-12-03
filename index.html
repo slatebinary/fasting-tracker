@@ -8667,7 +8667,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   function drawFastWeeksChart() {
     const c=el('fastWeeksChart'),allWeeks=buildWeeklySummaries(),weeks=statsWeeksVisibleWindow(allWeeks);
     syncWeeklyStatsControls(allWeeks);
-    const chartWidth=Math.min(20000/(window.devicePixelRatio||1),Math.max(c.parentElement?.clientWidth||660,46+weeks.length*10));
+    const chartWidth=Math.min(20000/(window.devicePixelRatio||1),Math.max(c.parentElement?.clientWidth||660,46+weeks.length*22));
     c.style.width=chartWidth+'px';
     const ctx=c.getContext('2d'),ratio=window.devicePixelRatio||1,cssW=c.clientWidth||660,cssH=c.clientHeight||220;c.width=Math.floor(cssW*ratio);c.height=Math.floor(cssH*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,cssW,cssH);
     const top=18,bottom=34,left=38,right=8,w=cssW-left-right,h=cssH-top-bottom,maxH=Math.max(24,...weeks.map(x=>x.totalFastMs/3600000));
