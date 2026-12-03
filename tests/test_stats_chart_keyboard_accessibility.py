@@ -26,6 +26,7 @@ with sync_playwright() as p:
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.evaluate(STORAGE_SHIM)
+    page.evaluate("() => localStorage.setItem('fastingTracker.statsVizSelection', JSON.stringify({weeksVisible:4}))")
     page.evaluate("""d => {
       __seedFastingDbV2(d, []);
       localStorage.setItem('fastingTracker.appMeta', JSON.stringify({lastAppVersion:'1.12.2'}));
