@@ -122,7 +122,27 @@
     const slot=w/Math.max(1,weeks.length),gap=weeks.length<=8?8:Math.min(5,Math.max(0,slot*.22-.5)),bw=Math.max(.5,slot-gap),weekCenters=weeks.map((_,i)=>i*(bw+gap)+bw/2);ctx.font='9px -apple-system';let previousCalendarYear=null;const axisWeeks=weeks.map(week=>{const calendarYear=week.start.getFullYear(),yearChanged=previousCalendarYear===null||calendarYear!==previousCalendarYear;previousCalendarYear=calendarYear;return {...week,label:yearChanged?`${week.label} '${String(calendarYear).slice(-2)}`:week.label};});const weekAxis=FTVisuals.axisLabelPlan(axisWeeks,{positions:weekCenters,measureText:text=>ctx.measureText(String(text)).width,maxLabels:Math.min(8,weeks.length),minGap:6}),weekAxisByIndex=new Map(weekAxis.map(x=>[x.index,x.text]));weekInteractiveLayout=[];weeks.forEach((week,i)=>{const hours=week.totalFastMs/3600000,bh=(hours/maxH)*h,x=left+i*(bw+gap),y=top+h-bh;ctx.fillStyle=accent;ctx.globalAlpha=.86;ctx.fillRect(x,y,bw,bh);ctx.globalAlpha=1;if(weekSelectedKey===week.key){const sy=Math.max(top,y-3),sh=Math.min(h,bh+6);ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.strokeRect(x-3,sy,bw+6,sh);ctx.strokeStyle=accent;ctx.lineWidth=1.5;ctx.strokeRect(x-1,Math.max(top,y-1),bw+2,Math.min(h,bh+2));}if(weekAxisByIndex.has(i)){ctx.fillStyle=muted;ctx.font='9px -apple-system';ctx.textAlign='center';ctx.fillText(weekAxisByIndex.get(i),x+bw/2,cssH-10);}weekInteractiveLayout.push({week,x,y:top,w:bw,h});});renderChartDetailForMode();
   }
 
-  function handleWeeksPointer(event) { const c=el('fastWeeksChart'),rect=c.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;const hit=weekInteractiveLayout.find(item=>x>=item.x&&x<=item.x+item.w&&y>=item.y&&y<=item.y+item.h);if(!hit)return;weekSelectedKey=hit.week.key;const tz=currentTimeZone(),start=zonedLocalToDate(`${hit.week.key}T00:00`,tz);let endMs=start?.getTime()||NaN;if(Number.isFinite(endMs))for(let i=0;i<7;i++)endMs=nextZonedDayBoundary(endMs,tz);statsDetailOverride={dayKey:hit.week.key,title:t('stats.weekOf',{date:hit.week.label}),text:t('stats.detailWeek',{duration:statisticsDuration(hit.week.totalFastMs),days:formatNumber(hit.week.daysWithFast)}),records:start&&Number.isFinite(endMs)?recordsOverlappingRange(start.getTime(),endMs):[]};drawFastWeeksChart(); }
+  function selectWeeklySummary(week) {
+    if(!week)return false;
+    weekSelectedKey=week.key;
+    const tz=currentTimeZone(),start=zonedLocalToDate(`${week.key}T00:00`,tz);
+    let endMs=start?.getTime()||NaN;
+    if(Number.isFinite(endMs))for(let i=0;i<7;i++)endMs=nextZonedDayBoundary(endMs,tz);
+    const title=t('stats.weekOf',{date:week.label});
+    const detail=t('stats.detailWeek',{duration:statisticsDuration(week.totalFastMs),days:formatNumber(week.daysWithFast)});
+    statsDetailOverride={dayKey:week.key,title,text:detail,records:start&&Number.isFinite(endMs)?recordsOverlappingRange(start.getTime(),endMs):[]};
+    const canvas=el('fastWeeksChart');
+    if(canvas)canvas.setAttribute('aria-label',`${title}. ${detail}`);
+    drawFastWeeksChart();
+    if(el('statsChartData')&&!el('statsChartData').hidden)renderStatsChartData();
+    return true;
+  }
+
+  function handleWeeksPointer(event) {
+    const c=el('fastWeeksChart'),rect=c.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+    const hit=weekInteractiveLayout.find(item=>x>=item.x&&x<=item.x+item.w&&y>=item.y&&y<=item.y+item.h);
+    if(hit)selectWeeklySummary(hit.week);
+  }
 
 
   function buildMonthSummaries(mode='months'){
