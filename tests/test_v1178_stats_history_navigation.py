@@ -71,8 +71,10 @@ with sync_playwright() as p:
     assert_boundaries('timeline',minimum=100)
     assert_boundaries('trend','all',minimum=100)
     # Weekly history uses its own continuous horizontal scroller, not the
-    # generic Older/Newer navigator. The full series must extend beyond the
-    # viewport and remain scrollable in both directions.
+    # generic Older/Newer navigator. Select the Weeks view before inspecting it.
+    page.locator('#statsVizSelect').select_option('weeks');page.wait_for_timeout(180)
+    # The full series must extend beyond the viewport and remain scrollable
+    # in both directions.
     weekly_scroller=page.locator('#weeklyChartScroller')
     if weekly_scroller.is_hidden():
         raise AssertionError('Weekly chart horizontal scroller is not visible')
