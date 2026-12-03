@@ -469,12 +469,14 @@ assert "statsChartMarkerStep(days.length,w,chartRange('trend'))" in specialized_
 assert "statsChartMarkerStep(days.length,w,chartRange('cumulative'))" in specialized_charts
 assert "function markerStepForPlot" not in specialized_charts
 
-# Statistics weekly summaries use a pure local-noon Monday anchor policy.
+# Statistics weekly summaries use a configurable local-noon week anchor.
 stats_week_anchor = (source / "js" / "43j-stats-week-anchor-policy.js").read_text(encoding="utf-8")
+assert "function startOfStatsWeek(date, firstDay=1)" in stats_week_anchor
 assert "function startOfStatsWeekMonday" in stats_week_anchor
-assert "startOfStatsWeekMonday(new Date(nowMs))" in specialized_charts
+assert "startOfStatsWeek(new Date(nowMs),firstDay)" in specialized_charts
 assert "allFastingIntervals()" in specialized_charts
 assert "function startOfWeekMonday" not in specialized_charts
+assert "const shift=(d.getDay()-normalized+7)%7;" in stats_week_anchor
 
 # Weekly Statistics summaries are assembled by a pure local-calendar policy.
 zone_day_summaries = (source / "js" / "43b-zone-day-summaries.js").read_text(encoding="utf-8")
@@ -486,11 +488,22 @@ assert "function buildStatsWeeklySummaryRows" in stats_weekly_builder
 assert "completedFastingByStoredCalendarDay()" in specialized_charts
 assert "storedZoneCompatible" in specialized_charts
 assert "sameZone(deviceZone,tz)" in specialized_charts
-assert "buildStatsWeeklySummaryRowsFromDayTotals(thisMonday,tz,summaries,dayKeyFast" in specialized_charts
+assert "buildStatsWeeklySummaryRowsFromDayTotals(thisWeekStart,tz,summaries,dayKeyFast" in specialized_charts
 assert "function buildStatsWeeklySummaryRowsFromDayTotals" in stats_weekly_builder
-assert "),weekCount);" in specialized_charts
+assert "),weekCount,firstDay);" in specialized_charts
 assert "chartWidth=Math.min(20000/(window.devicePixelRatio||1)" in specialized_charts
 assert "for(let wi=7;wi>=0;wi--)" not in specialized_charts
+
+# Weekly chart display preferences are compact by default and user-configurable.
+stats_viz_controls = (source / "js" / "37-statistics-visualization-controls.js").read_text(encoding="utf-8")
+assert "weeksVisible:12, weekStartsOn:1" in stats_viz_controls
+assert "function statsWeeksVisibleWindow(allWeeks)" in stats_viz_controls
+assert "function setStatsWeeksRange(value)" in stats_viz_controls
+assert "function setStatsWeekStart(value)" in stats_viz_controls
+assert "function shiftStatsWeeksPeriod(direction)" in stats_viz_controls
+weekly_template = (source / "index.template.html").read_text(encoding="utf-8")
+for control_id in ("statsWeeksRangeSelect","statsWeekStartSelect","statsWeeksOlderBtn","statsWeeksNewerBtn","statsWeeksLatestBtn"):
+    assert f'id="{control_id}"' in weekly_template
 
 # Monthly comparison period selection is a pure, index-stable policy.
 stats_month_comparison = (source / "js" / "43k-stats-month-comparison-policy.js").read_text(encoding="utf-8")
