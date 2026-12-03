@@ -32,6 +32,21 @@
     if(start&&start.value!==String(statsVizPrefs.weekStartsOn))start.value=String(statsVizPrefs.weekStartsOn);
   }
 
+  function syncWeeklyChartNavigation() {
+    const scroller=el('weeklyChartScroller'),older=el('statsWeeksOlderBtn'),newer=el('statsWeeksNewerBtn');
+    if(!scroller||!older||!newer)return;
+    const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth),position=scroller.scrollLeft;
+    older.disabled=position<=1;
+    newer.disabled=position>=maxScroll-1;
+  }
+
+  function shiftWeeklyChart(direction) {
+    const scroller=el('weeklyChartScroller');
+    if(!scroller||!Number.isFinite(direction)||direction===0)return;
+    const distance=Math.max(120,Math.floor(scroller.clientWidth*.85));
+    scroller.scrollBy({left:Math.sign(direction)*distance,behavior:'smooth'});
+  }
+
   function redrawWeeklyStats() {
     statsDetailOverride=null;
     if(statsWeeksRedrawFrame)cancelAnimationFrame(statsWeeksRedrawFrame);
