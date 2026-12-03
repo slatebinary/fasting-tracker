@@ -1,3 +1,10 @@
+## v1.21.48 — 2026-12-03
+
+- Add clear, localized Recovery Mode guidance: fully close and reopen the PWA, restart the device if needed, and check available iPhone storage.
+- Warn users not to clear Safari website data, reinstall the PWA, start fresh or overwrite current data with an older backup while recovery may still be possible.
+- Defer weekly chart redraws until after the navigation layout has been committed, coalesce rapid navigation taps, and remove paint containment from the weekly canvas to avoid stale iOS Safari canvas rendering.
+- No fasting or Weight records, IndexedDB schema, or backup format changes.
+
 ## v1.21.47 — 2026-12-03
 
 - Set the Statistics → Overview → Weeks chart to a compact 12-week default, with selectable 4, 8, 12, 26, 52-week and all-history views.
