@@ -68,7 +68,7 @@
     const day=Number(value);
     if(!Number.isInteger(day)||day<0||day>6||statsVizPrefs.weekStartsOn===day)return;
     statsVizPrefs.weekStartsOn=day;
-    statsWeeksPeriodOffset=0;
+    statsWeeksScrollInitialized=false;
     weekSelectedKey=null;
     weeklySummariesCache=null;
     saveStatsVizPrefs();
