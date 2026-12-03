@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.48" />
+  <meta name="ft-app-version" content="1.21.49" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -194,12 +194,11 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     #chart, #fastTrendChart, #fastMonthsChart, #fastDistributionChart, #fastSuccessChart, #fastStartPatternChart, #fastCumulativeChart, #weightChart { contain:layout paint; }
     #fastWeeksChart { contain:layout; }
     #fastTrendChart, #fastCumulativeChart { touch-action:pan-y; }
-    #statsWeeksView { overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; }
     .weeklyStatsControls { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; margin:0 0 10px; }
     .weeklyStatsControl { display:flex; flex:1 1 135px; flex-direction:column; gap:4px; min-width:0; color:var(--muted); font-size:calc(.7647rem * var(--ft-text-scale)); font-weight:600; }
     .weeklyStatsControl select { width:100%; min-width:0; margin:0; }
-    .weeklyStatsNavigation { display:flex; flex:1 1 100%; flex-wrap:wrap; gap:6px; }
-    .weeklyStatsNavigation button { flex:1 1 auto; min-width:0; }
+    .weeklyChartScroller { min-width:0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; scrollbar-width:thin; }
+    .weeklyChartScroller #fastWeeksChart { display:block; width:auto; min-width:100%; height:260px; touch-action:pan-x pan-y; } 
     .statsVizView[hidden] { display:none !important; }
     .statsVizView canvas { width:100%; display:block; }
     #statsTimelineView { padding-bottom:4px; }
@@ -1174,13 +1173,10 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
               <option value="0" data-i18n="stats.weekStartSunday">Sunday</option>
             </select>
           </label>
-          <div class="weeklyStatsNavigation" role="group" aria-label="Weekly period navigation" data-i18n-aria="stats.weeksNavigation">
-            <button type="button" class="secondary" id="statsWeeksOlderBtn" data-i18n="stats.weeksOlder">Older</button>
-            <button type="button" class="secondary" id="statsWeeksNewerBtn" data-i18n="stats.weeksNewer">Newer</button>
-            <button type="button" class="secondary" id="statsWeeksLatestBtn" data-i18n="stats.weeksLatest">Latest</button>
-          </div>
         </div>
-        <canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours for the last 8 weeks" data-i18n-aria="a11y.fastWeeksChart"></canvas>
+        <div class="weeklyChartScroller" id="weeklyChartScroller" role="region" tabindex="0" aria-label="Scrollable weekly fasting chart" data-i18n-aria="a11y.fastWeeksScroller">
+          <canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours" data-i18n-aria="a11y.fastWeeksChart"></canvas>
+        </div>
       </div>
       <div class="statsVizView" id="statsMonthsView" hidden>
         <canvas id="fastMonthsChart" width="660" height="260" role="img" tabindex="0" aria-label="Monthly fasting hours" data-i18n-aria="a11y.fastMonthsChart"></canvas>
@@ -2067,7 +2063,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.48';
+  const APP_VERSION = '1.21.49';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -2255,7 +2251,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
   let genericChartSelectedKey = null;
   let trendSelectedDayKey = null;
   let weekSelectedKey = null;
-  let statsWeeksPeriodOffset = 0;
+  let statsWeeksScrollInitialized = false;
   let statsWeeksRedrawFrame = 0;
   let statsWeeksRedrawTimer = 0;
   let timelinePointerStart = null;
@@ -6847,7 +6843,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   function chartRangeRecords(mode=statsVizMode){return FTAnalytics.filterRecords(data.records,chartRange(mode));}
   function chartRangeLabel(range){return t(`stats.range.${range}`);}
   function updateStatsRangeControl(){const bar=el('statsRangeBar'),sel=el('statsRangeSelect'),summary=el('statsRangeSummary');const enabled=RANGE_MODES.has(statsVizMode);if(bar)bar.hidden=!enabled;if(!enabled)return;if(sel)sel.value=chartRange(statsVizMode);if(summary){const n=chartRangeRecords(statsVizMode).length;summary.textContent=t('stats.rangeSummary',{range:chartRangeLabel(chartRange(statsVizMode)),n});}}
-  const STATS_HISTORY_NAV_MODES=new Set(['timeline','trend','weeks','months','success','cumulative']);
+  const STATS_HISTORY_NAV_MODES=new Set(['timeline','trend','months','success','cumulative']);
   function statsHistoryNavigationItems(mode=statsVizMode){
     if(mode==='timeline')return timelineChartDays;
     if(mode==='trend')return buildTrendDays();
@@ -6970,24 +6966,10 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     try { localStorage.setItem(STATS_VIZ_PREF_KEY,JSON.stringify(statsVizPrefs)); } catch {}
   }
 
-  function statsWeeksVisibleWindow(allWeeks) {
-    const count=statsVizPrefs.weeksVisible==='all'?allWeeks.length:Math.max(1,Number(statsVizPrefs.weeksVisible)||12);
-    const maxOffset=Math.max(0,allWeeks.length-count);
-    statsWeeksPeriodOffset=Math.min(maxOffset,Math.max(0,Number(statsWeeksPeriodOffset)||0));
-    const end=Math.max(0,allWeeks.length-statsWeeksPeriodOffset);
-    return allWeeks.slice(Math.max(0,end-count),end);
-  }
-
-  function syncWeeklyStatsControls(allWeeks=weeklySummariesCache||[]) {
+  function syncWeeklyStatsControls() {
     const range=el('statsWeeksRangeSelect'),start=el('statsWeekStartSelect');
     if(range&&range.value!==String(statsVizPrefs.weeksVisible))range.value=String(statsVizPrefs.weeksVisible);
     if(start&&start.value!==String(statsVizPrefs.weekStartsOn))start.value=String(statsVizPrefs.weekStartsOn);
-    const count=statsVizPrefs.weeksVisible==='all'?allWeeks.length:Math.max(1,Number(statsVizPrefs.weeksVisible)||12);
-    const maxOffset=Math.max(0,allWeeks.length-count),offset=Math.min(maxOffset,Math.max(0,statsWeeksPeriodOffset));
-    const older=el('statsWeeksOlderBtn'),newer=el('statsWeeksNewerBtn'),latest=el('statsWeeksLatestBtn');
-    if(older)older.disabled=statsVizPrefs.weeksVisible==='all'||offset>=maxOffset;
-    if(newer)newer.disabled=offset===0;
-    if(latest)latest.disabled=offset===0;
   }
 
   function redrawWeeklyStats() {
@@ -6997,7 +6979,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     statsWeeksRedrawFrame=0;statsWeeksRedrawTimer=0;
     if(statsVizMode!=='weeks')return;
     // Let iOS Safari commit the navigation/scroll layout before repainting the
-    // horizontally scrollable canvas. Coalesce rapid range and Older/Newer taps.
+    // horizontally scrollable canvas. Coalesce rapid range and period changes.
     statsWeeksRedrawFrame=requestAnimationFrame(()=>{
       statsWeeksRedrawFrame=0;
       statsWeeksRedrawTimer=setTimeout(()=>{
@@ -7015,7 +6997,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     if(!allowed.includes(normalized))return;
     if(statsVizPrefs.weeksVisible===normalized)return;
     statsVizPrefs.weeksVisible=normalized;
-    statsWeeksPeriodOffset=0;
+    statsWeeksScrollInitialized=false;
     weekSelectedKey=null;
     saveStatsVizPrefs();
     syncWeeklyStatsControls();
@@ -7026,19 +7008,10 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     const day=Number(value);
     if(!Number.isInteger(day)||day<0||day>6||statsVizPrefs.weekStartsOn===day)return;
     statsVizPrefs.weekStartsOn=day;
-    statsWeeksPeriodOffset=0;
+    statsWeeksScrollInitialized=false;
     weekSelectedKey=null;
     weeklySummariesCache=null;
     saveStatsVizPrefs();
-    redrawWeeklyStats();
-  }
-
-  function shiftStatsWeeksPeriod(direction) {
-    if(statsVizPrefs.weeksVisible==='all')return;
-    const count=Math.max(1,Number(statsVizPrefs.weeksVisible)||12);
-    const allWeeks=buildWeeklySummaries(),maxOffset=Math.max(0,allWeeks.length-count);
-    statsWeeksPeriodOffset=Math.min(maxOffset,Math.max(0,statsWeeksPeriodOffset+Math.sign(direction)*count));
-    syncWeeklyStatsControls(allWeeks);
     redrawWeeklyStats();
   }
 
@@ -8679,11 +8652,21 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   }
 
   function drawFastWeeksChart() {
-    const c=el('fastWeeksChart'),allWeeks=buildWeeklySummaries(),weeks=statsWeeksVisibleWindow(allWeeks);
-    syncWeeklyStatsControls(allWeeks);
-    const chartWidth=Math.min(20000/(window.devicePixelRatio||1),Math.max(c.parentElement?.clientWidth||660,46+weeks.length*22));
+    const c=el('fastWeeksChart'),scroller=el('weeklyChartScroller'),weeks=buildWeeklySummaries();
+    syncWeeklyStatsControls();
+    const previousRightGap=scroller?Math.max(0,scroller.scrollWidth-scroller.clientWidth-scroller.scrollLeft):0;
+    const ratio=window.devicePixelRatio||1,viewportW=scroller?.clientWidth||c.parentElement?.clientWidth||660;
+    const visibleCount=statsVizPrefs.weeksVisible==='all'?Math.max(1,weeks.length):Math.max(1,Number(statsVizPrefs.weeksVisible)||12);
+    const desiredWidth=statsVizPrefs.weeksVisible==='all'||!weeks.length?viewportW:46+Math.max(0,viewportW-46)*weeks.length/visibleCount;
+    const chartWidth=Math.min(Math.max(viewportW,20000/ratio),Math.max(viewportW,desiredWidth));
     c.style.width=chartWidth+'px';
-    const ctx=c.getContext('2d'),ratio=window.devicePixelRatio||1,cssW=c.clientWidth||660,cssH=c.clientHeight||220;c.width=Math.floor(cssW*ratio);c.height=Math.floor(cssH*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,cssW,cssH);
+    const ctx=c.getContext('2d'),cssW=Math.max(viewportW,c.clientWidth||viewportW),cssH=c.clientHeight||260;
+    c.width=Math.floor(cssW*ratio);c.height=Math.floor(cssH*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,cssW,cssH);
+    if(scroller){
+      const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth);
+      scroller.scrollLeft=statsWeeksScrollInitialized?Math.max(0,maxScroll-previousRightGap):maxScroll;
+      statsWeeksScrollInitialized=true;
+    }
     const top=18,bottom=34,left=38,right=8,w=cssW-left-right,h=cssH-top-bottom,maxH=Math.max(24,...weeks.map(x=>x.totalFastMs/3600000));
     const style=getComputedStyle(document.documentElement),line=style.getPropertyValue('--line').trim(),accent=style.getPropertyValue('--accent').trim(),muted=style.getPropertyValue('--muted').trim();ctx.strokeStyle=line;ctx.lineWidth=1;
     [0,.5,1].forEach(frac=>{const y=top+h-h*frac;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(cssW-right,y);ctx.stroke();ctx.fillStyle=muted;ctx.font='10px -apple-system';ctx.textAlign='right';ctx.fillText(`${formatNumber(maxH*frac,0,0)}${t('unit.h')}`,left-5,y+3);});
@@ -9125,7 +9108,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     const box=el('statsChartData'); if(!box||box.hidden)return; box.replaceChildren(); const ul=document.createElement('ul');
     if(statsVizMode==='timeline'){for(const d of [...timelineChartDays].reverse()){const li=document.createElement('li');const clockNote=clockChangeNoteForDetail({dayKey:d.key},'timeline');li.textContent=`${d.label||localDateLabel(d.startMs,d.timeZone)||d.key||''} — ${statisticsDuration(d.totalFastMs||0)}${clockNote?' • '+clockNote:''}`;ul.append(li);}}
     else if(statsVizMode==='trend'){for(const d of [...buildTrendDays()].reverse()){const li=document.createElement('li');const clockNote=clockChangeNoteForDetail({dayKey:d.key},'trend');li.textContent=`${d.label||d.key||''} — ${statisticsDuration((d.hours||0)*3600000)} • 7d ${statisticsDuration((d.avg7||0)*3600000)} • 30d ${statisticsDuration((d.avg30||0)*3600000)}${clockNote?' • '+clockNote:''}`;ul.append(li);}}
-    else if(statsVizMode==='weeks'){for(const w of [...statsWeeksVisibleWindow(weeklySummariesCache||[])].reverse()){const li=document.createElement('li');li.textContent=`${w.label||w.key||''} — ${statisticsDuration(w.totalFastMs||0)}`;ul.append(li);}}
+    else if(statsVizMode==='weeks'){for(const w of [...buildWeeklySummaries()].reverse()){const li=document.createElement('li');li.textContent=`${w.label||w.key||''} — ${statisticsDuration(w.totalFastMs||0)}`;ul.append(li);}}
     else if(statsVizMode==='months'){for(const x of [...buildMonthSummaries()].reverse()){const li=document.createElement('li');li.textContent=`${x.label} — ${statisticsDuration((x.hours||0)*3600000)} • ${x.count}`;ul.append(li);}}
     else if(statsVizMode==='success'){for(const x of [...buildTargetSuccessSummaries()].reverse()){const li=document.createElement('li');li.textContent=`${x.label} — ${formatNumber(x.successRate,0,0)}% • ${x.reached}/${x.count}`;ul.append(li);}}
     else if(statsVizMode==='distribution'){for(const x of buildDurationDistribution()){const li=document.createElement('li');li.textContent=`${x.label} — ${t('stats.detailDistribution',{count:formatNumber(x.count),total:statisticsDuration((x.totalHours||0)*3600000),average:statisticsDuration((x.averageHours||0)*3600000)})}`;ul.append(li);}}
@@ -10349,9 +10332,6 @@ function mergeImportedData(imported) {
   el('timeZoneSearch').addEventListener('input', renderTimeZoneOptions);
   el('statsWeeksRangeSelect').addEventListener('change', () => setStatsWeeksRange(el('statsWeeksRangeSelect').value));
   el('statsWeekStartSelect').addEventListener('change', () => setStatsWeekStart(el('statsWeekStartSelect').value));
-  el('statsWeeksOlderBtn').addEventListener('click', () => shiftStatsWeeksPeriod(1));
-  el('statsWeeksNewerBtn').addEventListener('click', () => shiftStatsWeeksPeriod(-1));
-  el('statsWeeksLatestBtn').addEventListener('click', () => { statsWeeksPeriodOffset=0; syncWeeklyStatsControls(buildWeeklySummaries()); redrawWeeklyStats(); });
   el('timeZoneSelect').addEventListener('change', () => {
     const value = el('timeZoneSelect').value;
     preferredTimeZone = value === 'system' ? null : (isValidTimeZone(value) ? value : null);
