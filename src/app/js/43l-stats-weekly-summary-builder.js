@@ -1,7 +1,10 @@
 // Pure builder for local-calendar weekly summaries shown in Statistics.
 function buildStatsWeeklySummaryRows(monday,timeZone,summaries,chartDayForAnchor,dayKey,formatLabel,weekCount=8,firstDay=1){
-  const anchor=startOfStatsWeek(monday,firstDay);
+  const anchor=new Date(monday);
   if(!Number.isFinite(anchor.getTime())||typeof chartDayForAnchor!=='function'||typeof dayKey!=='function'||typeof formatLabel!=='function')return[];
+  anchor.setHours(12,0,0,0);
+  const normalizedFirstDay=Number.isInteger(firstDay)&&firstDay>=0&&firstDay<=6?firstDay:1;
+  anchor.setDate(anchor.getDate()-((anchor.getDay()-normalizedFirstDay+7)%7));
   const count=Number.isInteger(weekCount)&&weekCount>0?weekCount:8,weeks=[];
   for(let wi=count-1;wi>=0;wi--){
     const start=new Date(anchor);start.setDate(start.getDate()-wi*7);
@@ -17,9 +20,12 @@ function buildStatsWeeklySummaryRows(monday,timeZone,summaries,chartDayForAnchor
 }
 
 function buildStatsWeeklySummaryRowsFromDayTotals(monday,timeZone,dayTotals,dayKey,formatLabel,weekCount=8,firstDay=1){
-  const anchor=startOfStatsWeek(monday,firstDay);
+  const anchor=new Date(monday);
   if(!Number.isFinite(anchor.getTime())||!dayTotals||typeof dayTotals.entries!=='function'||typeof dayKey!=='function'||typeof formatLabel!=='function')return[];
-  const weekly=new Map(),normalizedFirstDay=Number.isInteger(firstDay)&&firstDay>=0&&firstDay<=6?firstDay:1;
+  anchor.setHours(12,0,0,0);
+  const normalizedFirstDay=Number.isInteger(firstDay)&&firstDay>=0&&firstDay<=6?firstDay:1;
+  anchor.setDate(anchor.getDate()-((anchor.getDay()-normalizedFirstDay+7)%7));
+  const weekly=new Map();
   for(const [rawKey,rawValue] of dayTotals.entries()){
     const match=String(rawKey||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if(!match)continue;
