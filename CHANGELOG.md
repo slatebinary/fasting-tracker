@@ -1,3 +1,9 @@
+## v1.21.53 — 2026-12-03
+
+- Make the selected weekly-statistics bar easier to distinguish in every appearance mode by using the active theme's surface and text colours for its double outline instead of a fixed white stroke.
+- Add browser regression coverage for the theme-aware selected-week outline.
+- No fasting or Weight records, IndexedDB schema or backup format changes.
+
 ## v1.21.52 — 2026-12-03
 
 - Make the weekly Statistics Older and Newer buttons select and visibly highlight the corresponding week as they move the chart by exactly one weekly bar per press.
