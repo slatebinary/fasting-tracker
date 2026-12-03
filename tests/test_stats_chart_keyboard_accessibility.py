@@ -58,6 +58,16 @@ with sync_playwright() as p:
     if len(rows) < 2:
         raise AssertionError("Keyboard disclosure should expose chart data rows")
 
+    page.locator("#statsVizSelect").select_option("weeks")
+    page.wait_for_timeout(120)
+    for selector in ("#statsWeeksOlderBtn", "#statsWeeksNewerBtn"):
+        button = page.locator(selector)
+        if button.get_attribute("type") != "button" or not button.get_attribute("data-i18n"):
+            raise AssertionError(f"{selector}: navigation control must be a localized native button")
+        button.focus()
+        if page.evaluate("document.activeElement?.id") != selector.lstrip("#"):
+            raise AssertionError(f"{selector}: navigation control is not keyboard focusable")
+
     # Each chart mode should have a text alternative through the same disclosure.
     for mode in ["trend", "weeks", "months", "distribution", "success", "startpattern", "cumulative"]:
         page.locator("#statsVizSelect").select_option(mode)
