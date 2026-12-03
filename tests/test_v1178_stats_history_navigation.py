@@ -105,7 +105,14 @@ with sync_playwright() as p:
     newest_left=weekly_scroller.evaluate("(e)=>e.scrollLeft")
     older_button.click()
     page.wait_for_function("(x)=>{const s=document.querySelector('#weeklyChartScroller'),b=document.querySelector('#statsWeeksNewerBtn');return s.scrollLeft<x-2&&!b.disabled}",arg=newest_left,timeout=3000)
+    # Wait for the smooth one-bar animation to finish; the first scroll event
+    # only proves movement has started, not that the full bar step is complete.
+    page.wait_for_timeout(350)
     older_left=weekly_scroller.evaluate("(e)=>e.scrollLeft")
+    one_week_step=(weekly_scroller.evaluate("(e)=>e.clientWidth")-46)/12
+    actual_step=newest_left-older_left
+    if abs(actual_step-one_week_step)>2:
+        raise AssertionError(f'Older button must move exactly one weekly bar: expected {one_week_step:.2f}px, moved {actual_step:.2f}px')
     newer_button.click()
     page.wait_for_function("(x)=>{const s=document.querySelector('#weeklyChartScroller'),b=document.querySelector('#statsWeeksNewerBtn');return s.scrollLeft>=x-2&&b.disabled}",arg=newest_left,timeout=3000)
     if weekly_scroller.evaluate("(e)=>e.scrollLeft")<=older_left:

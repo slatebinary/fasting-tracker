@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.50",
+  "version": "1.21.51",
   "released": "2026-12-03",
-  "notes": "Restore Older and Newer buttons alongside manual horizontal scrolling in the weekly chart; buttons move by one visible chart window and disable at history boundaries.",
+  "notes": "Make the weekly Statistics Older and Newer buttons advance exactly one weekly bar per press while preserving manual horizontal scrolling.",
   "entry": "./index.html",
   "shell": [
     "./",
