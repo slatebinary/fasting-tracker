@@ -114,6 +114,7 @@
       const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth);
       scroller.scrollLeft=statsWeeksScrollInitialized?Math.max(0,maxScroll-previousRightGap):maxScroll;
       statsWeeksScrollInitialized=true;
+      syncWeeklyChartNavigation();
     }
     const top=18,bottom=34,left=38,right=8,w=cssW-left-right,h=cssH-top-bottom,maxH=Math.max(24,...weeks.map(x=>x.totalFastMs/3600000));
     const style=getComputedStyle(document.documentElement),line=style.getPropertyValue('--line').trim(),accent=style.getPropertyValue('--accent').trim(),muted=style.getPropertyValue('--muted').trim();ctx.strokeStyle=line;ctx.lineWidth=1;
