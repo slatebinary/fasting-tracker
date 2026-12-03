@@ -226,6 +226,8 @@
   let trendSelectedDayKey = null;
   let weekSelectedKey = null;
   let statsWeeksPeriodOffset = 0;
+  let statsWeeksRedrawFrame = 0;
+  let statsWeeksRedrawTimer = 0;
   let timelinePointerStart = null;
   let timelineScrollToLatestPending = true;
   let timelineScrollFrame = 0;

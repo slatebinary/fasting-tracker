@@ -397,7 +397,7 @@
   "help.appVersion": "Versión de la app",
   "help.versionHelp": "Útil para comprobar qué versión está instalada",
   "recovery.title": "Modo de recuperación",
-  "recovery.text": "Los datos guardados de la app no se pudieron leer de forma segura. Los cambios normales están bloqueados para no sobrescribir los datos originales. Exporta los datos sin procesar o restaura una copia de recuperación antes de continuar.",
+  "recovery.text": "Primero, cierra por completo esta app y vuelve a abrirla. Si el modo de recuperación continúa, reinicia el dispositivo. En iPhone, comprueba el espacio disponible en Ajustes → General → Almacenamiento del iPhone. No borres los datos de sitios web de Safari, no desinstales ni reinstales esta app, no elijas «Empezar de cero» ni restaures una copia antigua sobre los datos actuales. Estas acciones pueden eliminar permanentemente datos que aún podrían recuperarse. Si el modo continúa, conserva la app instalada y contacta con soporte indicando el motivo mostrado.",
   "recovery.reason": "Motivo",
   "recovery.exportRaw": "Exportar datos sin procesar",
   "recovery.snapshots": "Copias de recuperación",

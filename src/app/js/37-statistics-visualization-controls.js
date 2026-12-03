@@ -48,10 +48,21 @@
 
   function redrawWeeklyStats() {
     statsDetailOverride=null;
-    if(statsVizMode==='weeks'){
-      drawFastWeeksChart();
-      if(el('statsChartData')&&!el('statsChartData').hidden)renderStatsChartData();
-    }
+    if(statsWeeksRedrawFrame)cancelAnimationFrame(statsWeeksRedrawFrame);
+    if(statsWeeksRedrawTimer)clearTimeout(statsWeeksRedrawTimer);
+    statsWeeksRedrawFrame=0;statsWeeksRedrawTimer=0;
+    if(statsVizMode!=='weeks')return;
+    // Let iOS Safari commit the navigation/scroll layout before repainting the
+    // horizontally scrollable canvas. Coalesce rapid range and Older/Newer taps.
+    statsWeeksRedrawFrame=requestAnimationFrame(()=>{
+      statsWeeksRedrawFrame=0;
+      statsWeeksRedrawTimer=setTimeout(()=>{
+        statsWeeksRedrawTimer=0;
+        if(statsVizMode!=='weeks')return;
+        drawFastWeeksChart();
+        if(el('statsChartData')&&!el('statsChartData').hidden)renderStatsChartData();
+      },0);
+    });
   }
 
   function setStatsWeeksRange(value) {

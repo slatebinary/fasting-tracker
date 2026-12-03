@@ -397,7 +397,7 @@
   "help.appVersion": "App version",
   "help.versionHelp": "Useful when checking which release is installed",
   "recovery.title": "Recovery mode",
-  "recovery.text": "Stored app data could not be read safely. Normal changes are blocked so the original data is not overwritten. Export the raw data or restore a recovery snapshot before continuing.",
+  "recovery.text": "First, fully close this app and open it again. If Recovery Mode remains, restart your device. On iPhone, check available space in Settings → General → iPhone Storage. Do not clear Safari website data, uninstall or reinstall this app, choose Start fresh, or restore an older backup over the current data. These actions may permanently remove data that could still be recovered. If Recovery Mode remains, keep the app installed and contact support with the displayed reason.",
   "recovery.reason": "Reason",
   "recovery.exportRaw": "Export raw data",
   "recovery.snapshots": "Recovery snapshots",

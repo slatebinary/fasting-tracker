@@ -110,7 +110,8 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     .vizViewChooser .vizViewLabel { color:var(--muted); font-size:calc(0.7647rem * var(--ft-text-scale)); font-weight:700; white-space:nowrap; }
     .vizViewChooser select { flex:1; min-width:0; margin:0; padding:10px 34px 10px 12px; font-weight:700; }
     .screen:not(.active) { content-visibility:hidden; contain-intrinsic-size:1px 900px; }
-    #chart, #fastTrendChart, #fastWeeksChart, #fastMonthsChart, #fastDistributionChart, #fastSuccessChart, #fastStartPatternChart, #fastCumulativeChart, #weightChart { contain:layout paint; }
+    #chart, #fastTrendChart, #fastMonthsChart, #fastDistributionChart, #fastSuccessChart, #fastStartPatternChart, #fastCumulativeChart, #weightChart { contain:layout paint; }
+    #fastWeeksChart { contain:layout; }
     #fastTrendChart, #fastCumulativeChart { touch-action:pan-y; }
     #statsWeeksView { overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; }
     .weeklyStatsControls { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; margin:0 0 10px; }
