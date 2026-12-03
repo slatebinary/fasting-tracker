@@ -1233,5 +1233,6 @@
   "stats.weeksOlder": "По-стари",
   "stats.weeksNewer": "По-нови",
   "stats.weeksLatest": "Последни",
-  "stats.weeksNavigation": "Навигация по седмичния период"
+  "stats.weeksNavigation": "Навигация по седмичния период",
+  "a11y.fastWeeksScroller": "Седмична диаграма. Превъртете хоризонтално, за да разгледате по-старите седмици."
 }
