@@ -609,7 +609,7 @@ ok('setTimeout(() => {' in index and 'renderStatsVisualizationMode(requestedMode
 ok('const statsVizRendered = new Set();' in index, 'statistics visualization render cache missing')
 ok('.calendarDay.selected { outline:3px solid #fff' in index, 'calendar selection needs high-contrast white border')
 ok("ctx.fillStyle=selected?'#ffffff':accent" in index, 'trend selection needs a white selected dot')
-ok("ctx.strokeStyle='#ffffff';ctx.lineWidth=4" in index, 'weekly selection needs a high-contrast white border')
+ok("ctx.strokeStyle=card;ctx.lineWidth=4" in index and "ctx.strokeStyle=textColor;ctx.lineWidth=2" in index, 'weekly selection needs a theme-aware high-contrast double outline')
 
 
 # v1.7.6 fasting-target preset regression checks

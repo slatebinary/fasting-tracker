@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.52",
+  "version": "1.21.53",
   "released": "2026-12-03",
-  "notes": "Make Older and Newer weekly navigation select and visibly highlight the corresponding week, update its details and accessible label, and move the chart by exactly one week per press.",
+  "notes": "Improve weekly selection contrast and make Older/Newer navigate every consecutive week across the complete history, bringing off-screen selections into view and stopping only at the true history boundaries.",
   "entry": "./index.html",
   "shell": [
     "./",

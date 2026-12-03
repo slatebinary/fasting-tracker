@@ -70,63 +70,99 @@ with sync_playwright() as p:
 
     assert_boundaries('timeline',minimum=100)
     assert_boundaries('trend','all',minimum=100)
-    # Weekly history uses its own continuous horizontal scroller, not the
-    # generic Older/Newer navigator. Select the Weeks view before inspecting it.
+    # Weekly navigation must traverse the complete data series, regardless
+    # of whether the next week is currently inside the horizontally visible chart.
     page.locator('#statsVizSelect').select_option('weeks');page.wait_for_timeout(180)
-    # The full series must extend beyond the viewport and remain scrollable
-    # in both directions.
     weekly_scroller=page.locator('#weeklyChartScroller')
-    if weekly_scroller.is_hidden():
-        raise AssertionError('Weekly chart horizontal scroller is not visible')
     chart=page.locator('#fastWeeksChart')
-    if chart.is_hidden():
-        raise AssertionError('Weekly chart is not visible')
-    dimensions=weekly_scroller.evaluate("(e)=>({client:e.clientWidth,scroll:e.scrollWidth,chart:e.querySelector('#fastWeeksChart')?.getBoundingClientRect().width||0})")
-    if dimensions['scroll']<=dimensions['client'] or dimensions['chart']<=dimensions['client']:
-        raise AssertionError(f'Weekly history does not overflow its viewport for horizontal scrolling: {dimensions}')
-    weekly_scroller.evaluate("e=>{e.scrollLeft=e.scrollWidth}")
-    page.wait_for_timeout(60)
-    if weekly_scroller.evaluate("(e)=>e.scrollLeft")<=0:
-        raise AssertionError('Weekly chart cannot scroll to older history')
-    weekly_scroller.evaluate("e=>{e.scrollLeft=0}")
-    page.wait_for_timeout(60)
-    if weekly_scroller.evaluate("(e)=>e.scrollLeft")!=0:
-        raise AssertionError('Weekly chart cannot return to its leftmost history edge')
-    # The chart is ordered oldest-to-newest from left to right; navigation
-    # should initially be at the newest edge, with Older enabled.
-    weekly_scroller.evaluate("(e)=>{e.scrollLeft=e.scrollWidth}")
-    page.wait_for_timeout(80)
     older_button=page.locator('#statsWeeksOlderBtn')
     newer_button=page.locator('#statsWeeksNewerBtn')
-    if older_button.is_hidden() or newer_button.is_hidden():
-        raise AssertionError('Weekly chart Older/Newer controls are missing')
+    if weekly_scroller.is_hidden() or chart.is_hidden() or older_button.is_hidden() or newer_button.is_hidden():
+        raise AssertionError('Weekly chart or its navigation controls are missing')
+    dimensions=weekly_scroller.evaluate("(e)=>({client:e.clientWidth,scroll:e.scrollWidth,chart:e.querySelector('#fastWeeksChart')?.getBoundingClientRect().width||0})")
+    if dimensions['scroll']<=dimensions['client'] or dimensions['chart']<=dimensions['client']:
+        raise AssertionError(f'Weekly history does not overflow its viewport: {dimensions}')
+
+    # Navigation state is tied to the selected week, not to manual scroll position.
+    weekly_scroller.evaluate("e=>{e.scrollLeft=0;}")
+    page.wait_for_timeout(60)
     if older_button.is_disabled() or not newer_button.is_disabled():
-        raise AssertionError('Weekly chart navigation buttons have incorrect newest-edge states')
-    newest_left=weekly_scroller.evaluate("(e)=>e.scrollLeft")
-    older_button.click()
-    page.wait_for_function("(x)=>{const s=document.querySelector('#weeklyChartScroller'),b=document.querySelector('#statsWeeksNewerBtn');return s.scrollLeft<x-2&&!b.disabled}",arg=newest_left,timeout=3000)
-    # Wait for the smooth one-bar animation to finish; the first scroll event
-    # only proves movement has started, not that the full bar step is complete.
-    page.wait_for_timeout(350)
-    older_left=weekly_scroller.evaluate("(e)=>e.scrollLeft")
-    one_week_step=(weekly_scroller.evaluate("(e)=>e.clientWidth")-46)/12
-    actual_step=newest_left-older_left
-    if abs(actual_step-one_week_step)>2:
-        raise AssertionError(f'Older button must move exactly one weekly bar: expected {one_week_step:.2f}px, moved {actual_step:.2f}px')
-    older_title=page.locator('#chartDetailTitle').inner_text().strip()
-    older_detail=page.locator('#chartDetailText').inner_text().strip()
-    selected_label=chart.get_attribute('aria-label') or ''
-    if not older_title or not older_detail or older_title not in selected_label:
-        raise AssertionError('Older navigation did not select and highlight a week with accessible details')
-    newer_button.click()
-    page.wait_for_function("(x)=>{const s=document.querySelector('#weeklyChartScroller'),b=document.querySelector('#statsWeeksNewerBtn');return s.scrollLeft>=x-2&&b.disabled}",arg=newest_left,timeout=3000)
-    if weekly_scroller.evaluate("(e)=>e.scrollLeft")<=older_left:
-        raise AssertionError('Newer button did not return toward the newest weeks')
-    newer_title=page.locator('#chartDetailTitle').inner_text().strip()
-    if not newer_title or newer_title==older_title:
-        raise AssertionError('Newer navigation did not move the selected week forward by one bar')
-    if not (chart.get_attribute('aria-label') or '').startswith(newer_title):
-        raise AssertionError('Selected week accessibility label was not updated after Newer navigation')
+        raise AssertionError('At the initial newest selection, Older/Newer boundary states are incorrect')
+
+    def move_one_week(button, opposite, direction):
+        previous=page.locator('#chartDetailTitle').inner_text().strip()
+        button.click()
+        page.wait_for_function(
+            "(old)=>{const title=document.querySelector('#chartDetailTitle')?.textContent?.trim()||'';return title.length>0&&title!==old}",
+            arg=previous,timeout=3000
+        )
+        current=page.locator('#chartDetailTitle').inner_text().strip()
+        detail=page.locator('#chartDetailText').inner_text().strip()
+        label=chart.get_attribute('aria-label') or ''
+        if not current or not detail or current not in label:
+            raise AssertionError(f'{direction}: selected-week details or accessible label did not update')
+        return current
+
+    # Reach the oldest week by repeatedly pressing Older, including weeks
+    # that lie beyond the visible chart window.
+    oldest_steps=0
+    last_title=''
+    while not older_button.is_disabled():
+        last_title=move_one_week(older_button,newer_button,'Older')
+        oldest_steps+=1
+        if oldest_steps>200:
+            raise AssertionError('Older navigation did not stop at the actual oldest week')
+        page.wait_for_timeout(35)
+    if oldest_steps<100:
+        raise AssertionError(f'Older stopped too early; only {oldest_steps} weeks were reachable')
+    if newer_button.is_disabled():
+        raise AssertionError('Newer should be enabled at the oldest history boundary')
+    oldest_bar_visible=weekly_scroller.evaluate("""(e,count)=>{
+        const c=e.querySelector('#fastWeeksChart'),r=e.getBoundingClientRect(),cr=c.getBoundingClientRect();
+        const slot=Math.max(0,c.clientWidth-46)/count;
+        const center=cr.left+38+slot/2;
+        return center>=r.left&&center<=r.right;
+    }""",oldest_steps+1)
+    if not oldest_bar_visible:
+        raise AssertionError('Selecting the oldest week did not bring its bar into the visible chart viewport')
+
+    # Newer must reverse the selection by exactly one week and remain usable
+    # until the true newest week, even when the viewport has been scrolled.
+    first_newer=move_one_week(newer_button,older_button,'Newer')
+    if first_newer==last_title or older_button.is_disabled():
+        raise AssertionError('Newer did not advance from the oldest week by one week')
+    newer_steps=1
+    while not newer_button.is_disabled():
+        last_title=move_one_week(newer_button,older_button,'Newer')
+        newer_steps+=1
+        if newer_steps>200:
+            raise AssertionError('Newer navigation did not stop at the actual newest week')
+        page.wait_for_timeout(35)
+    if newer_steps<100 or older_button.is_disabled():
+        raise AssertionError('Newer did not reach the true newest week through consecutive steps')
+    if not (chart.get_attribute('aria-label') or '').strip():
+        raise AssertionError('Newest selected week is missing its accessible chart label')
+
+    # A final Older/Newer pair verifies exact one-week selection in both directions.
+    newest_title=page.locator('#chartDetailTitle').inner_text().strip()
+    previous_title=move_one_week(older_button,newer_button,'Older')
+    if previous_title==newest_title:
+        raise AssertionError('Older did not select a different week')
+    returned_title=move_one_week(newer_button,older_button,'Newer')
+    if returned_title!=newest_title:
+        raise AssertionError('Newer did not return to the previously selected newest week')
+
+    # The selected-week outline must use the active theme's text colour, not a hard-coded white stroke.
+    has_theme_border=chart.evaluate("""c=>{
+        const raw=getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+        const match=raw.match(/^#([0-9a-f]{6})$/i);if(!match)return false;
+        const rgb=[0,2,4].map(i=>parseInt(match[1].slice(i,i+2),16));
+        const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        for(let i=0;i<pixels.length;i+=4)if(pixels[i]===rgb[0]&&pixels[i+1]===rgb[1]&&pixels[i+2]===rgb[2]&&pixels[i+3]>240)return true;
+        return false;
+    }""")
+    if not has_theme_border:
+        raise AssertionError('Selected weekly bar is missing its theme-aware high-contrast outline')
     if not nav.is_hidden():
         raise AssertionError('Weekly chart still exposes the obsolete generic Older/Newer navigator')
     assert_boundaries('months','all',minimum=2)

@@ -1,3 +1,10 @@
+## v1.21.53 — 2026-12-03
+
+- Make the selected weekly-statistics bar easier to distinguish in every appearance mode by using the active theme's surface and text colours for its double outline instead of a fixed white stroke.
+- Make Older/Newer navigate the complete weekly history one consecutive week at a time, independently of the visible chart window; automatically bring an off-screen selected week into view and disable controls only at the actual history boundaries.
+- Add browser regression coverage for theme-aware selection contrast and complete oldest-to-newest weekly navigation.
+- No fasting or Weight records, IndexedDB schema or backup format changes.
+
 ## v1.21.52 — 2026-12-03
 
 - Make the weekly Statistics Older and Newer buttons select and visibly highlight the corresponding week as they move the chart by exactly one weekly bar per press.
