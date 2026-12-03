@@ -1233,5 +1233,6 @@
   "stats.weeksOlder": "Older",
   "stats.weeksNewer": "Newer",
   "stats.weeksLatest": "Latest",
-  "stats.weeksNavigation": "Weekly period navigation"
+  "stats.weeksNavigation": "Weekly period navigation",
+  "a11y.fastWeeksScroller": "Weekly chart. Scroll horizontally to browse older weeks."
 }
