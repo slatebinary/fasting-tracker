@@ -58,15 +58,20 @@
 
     // Keep the selected bar visible even when it lies outside the 12-week
     // viewport. Manual scrolling remains independent of navigation state.
-    const barStep=Math.max(0,canvas.clientWidth-46)/weeks.length;
-    const barLeft=38+nextIndex*barStep,barRight=barLeft+barStep;
-    const viewportLeft=scroller.scrollLeft,viewportRight=viewportLeft+scroller.clientWidth;
-    let target=viewportLeft;
-    if(barLeft<viewportLeft)target=barLeft;
-    else if(barRight>viewportRight)target=barRight-scroller.clientWidth;
-    const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth);
-    target=Math.max(0,Math.min(maxScroll,target));
-    if(Math.abs(target-scroller.scrollLeft)>1)scroller.scrollTo({left:target,behavior:'smooth'});
+    // Use the chart's actual post-redraw bar geometry. The rendered slot can
+    // differ from a simple width/count estimate because the chart applies gaps.
+    // Assign scrollLeft directly so rapid consecutive taps cannot interrupt a
+    // smooth-scroll animation and leave the selected bar off-screen.
+    const bar=weekInteractiveLayout[nextIndex];
+    if(bar){
+      const barLeft=bar.x,barRight=bar.x+bar.w;
+      const viewportLeft=scroller.scrollLeft,viewportRight=viewportLeft+scroller.clientWidth;
+      let target=viewportLeft;
+      if(barLeft<viewportLeft)target=barLeft;
+      else if(barRight>viewportRight)target=barRight-scroller.clientWidth;
+      const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth);
+      scroller.scrollLeft=Math.max(0,Math.min(maxScroll,target));
+    }
     syncWeeklyChartNavigation();
   }
 
