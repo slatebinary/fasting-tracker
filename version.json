@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.49",
+  "version": "1.21.50",
   "released": "2026-12-03",
-  "notes": "Replace weekly page navigation with one horizontally scrollable chart containing all weeks; the selected period controls bar density and the choice remains saved.",
+  "notes": "Restore Older and Newer buttons alongside manual horizontal scrolling in the weekly chart; buttons move by one visible chart window and disable at history boundaries.",
   "entry": "./index.html",
   "shell": [
     "./",
