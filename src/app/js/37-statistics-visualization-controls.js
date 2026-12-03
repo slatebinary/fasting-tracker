@@ -26,24 +26,10 @@
     try { localStorage.setItem(STATS_VIZ_PREF_KEY,JSON.stringify(statsVizPrefs)); } catch {}
   }
 
-  function statsWeeksVisibleWindow(allWeeks) {
-    const count=statsVizPrefs.weeksVisible==='all'?allWeeks.length:Math.max(1,Number(statsVizPrefs.weeksVisible)||12);
-    const maxOffset=Math.max(0,allWeeks.length-count);
-    statsWeeksPeriodOffset=Math.min(maxOffset,Math.max(0,Number(statsWeeksPeriodOffset)||0));
-    const end=Math.max(0,allWeeks.length-statsWeeksPeriodOffset);
-    return allWeeks.slice(Math.max(0,end-count),end);
-  }
-
-  function syncWeeklyStatsControls(allWeeks=weeklySummariesCache||[]) {
+  function syncWeeklyStatsControls() {
     const range=el('statsWeeksRangeSelect'),start=el('statsWeekStartSelect');
     if(range&&range.value!==String(statsVizPrefs.weeksVisible))range.value=String(statsVizPrefs.weeksVisible);
     if(start&&start.value!==String(statsVizPrefs.weekStartsOn))start.value=String(statsVizPrefs.weekStartsOn);
-    const count=statsVizPrefs.weeksVisible==='all'?allWeeks.length:Math.max(1,Number(statsVizPrefs.weeksVisible)||12);
-    const maxOffset=Math.max(0,allWeeks.length-count),offset=Math.min(maxOffset,Math.max(0,statsWeeksPeriodOffset));
-    const older=el('statsWeeksOlderBtn'),newer=el('statsWeeksNewerBtn'),latest=el('statsWeeksLatestBtn');
-    if(older)older.disabled=statsVizPrefs.weeksVisible==='all'||offset>=maxOffset;
-    if(newer)newer.disabled=offset===0;
-    if(latest)latest.disabled=offset===0;
   }
 
   function redrawWeeklyStats() {
@@ -53,7 +39,7 @@
     statsWeeksRedrawFrame=0;statsWeeksRedrawTimer=0;
     if(statsVizMode!=='weeks')return;
     // Let iOS Safari commit the navigation/scroll layout before repainting the
-    // horizontally scrollable canvas. Coalesce rapid range and Older/Newer taps.
+    // horizontally scrollable canvas. Coalesce rapid range and period changes.
     statsWeeksRedrawFrame=requestAnimationFrame(()=>{
       statsWeeksRedrawFrame=0;
       statsWeeksRedrawTimer=setTimeout(()=>{
@@ -71,7 +57,7 @@
     if(!allowed.includes(normalized))return;
     if(statsVizPrefs.weeksVisible===normalized)return;
     statsVizPrefs.weeksVisible=normalized;
-    statsWeeksPeriodOffset=0;
+    statsWeeksScrollInitialized=false;
     weekSelectedKey=null;
     saveStatsVizPrefs();
     syncWeeklyStatsControls();
@@ -86,15 +72,6 @@
     weekSelectedKey=null;
     weeklySummariesCache=null;
     saveStatsVizPrefs();
-    redrawWeeklyStats();
-  }
-
-  function shiftStatsWeeksPeriod(direction) {
-    if(statsVizPrefs.weeksVisible==='all')return;
-    const count=Math.max(1,Number(statsVizPrefs.weeksVisible)||12);
-    const allWeeks=buildWeeklySummaries(),maxOffset=Math.max(0,allWeeks.length-count);
-    statsWeeksPeriodOffset=Math.min(maxOffset,Math.max(0,statsWeeksPeriodOffset+Math.sign(direction)*count));
-    syncWeeklyStatsControls(allWeeks);
     redrawWeeklyStats();
   }
 
