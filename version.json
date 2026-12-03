@@ -2,7 +2,7 @@
   "protocolVersion": 1,
   "version": "1.21.53",
   "released": "2026-12-03",
-  "notes": "Improve the selected weekly bar outline with theme-aware surface and text colours for clear contrast across light, dark and accessibility appearance modes.",
+  "notes": "Improve weekly selection contrast and make Older/Newer navigate every consecutive week across the complete history, bringing off-screen selections into view and stopping only at the true history boundaries.",
   "entry": "./index.html",
   "shell": [
     "./",
