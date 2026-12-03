@@ -127,6 +127,17 @@ with sync_playwright() as p:
         raise AssertionError('Newer navigation did not move the selected week forward by one bar')
     if not (chart.get_attribute('aria-label') or '').startswith(newer_title):
         raise AssertionError('Selected week accessibility label was not updated after Newer navigation')
+    # The selected-week outline must use the active theme's text colour, not a hard-coded white stroke.
+    has_theme_border=chart.evaluate("""c=>{
+        const raw=getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+        const match=raw.match(/^#([0-9a-f]{6})$/i);if(!match)return false;
+        const rgb=[0,2,4].map(i=>parseInt(match[1].slice(i,i+2),16));
+        const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        for(let i=0;i<pixels.length;i+=4)if(pixels[i]===rgb[0]&&pixels[i+1]===rgb[1]&&pixels[i+2]===rgb[2]&&pixels[i+3]>240)return true;
+        return false;
+    }""")
+    if not has_theme_border:
+        raise AssertionError('Selected weekly bar is missing its theme-aware high-contrast outline')
     if not nav.is_hidden():
         raise AssertionError('Weekly chart still exposes the obsolete generic Older/Newer navigator')
     assert_boundaries('months','all',minimum=2)
