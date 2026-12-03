@@ -92,6 +92,22 @@ with sync_playwright() as p:
     page.wait_for_timeout(60)
     if weekly_scroller.evaluate("(e)=>e.scrollLeft")!=0:
         raise AssertionError('Weekly chart cannot return to its newest-history edge')
+    older_button=page.locator('#statsWeeksOlderBtn')
+    newer_button=page.locator('#statsWeeksNewerBtn')
+    if older_button.is_hidden() or newer_button.is_hidden():
+        raise AssertionError('Weekly chart Older/Newer controls are missing')
+    if older_button.is_disabled() or not newer_button.is_disabled():
+        raise AssertionError('Weekly chart navigation buttons have incorrect newest-edge states')
+    newest_left=weekly_scroller.evaluate("(e)=>e.scrollLeft")
+    older_button.click()
+    page.wait_for_function("(x)=>document.querySelector('#weeklyChartScroller').scrollLeft<x-2",arg=newest_left,timeout=3000)
+    if newer_button.is_disabled():
+        raise AssertionError('Newer button was not enabled after moving to older weeks')
+    older_left=weekly_scroller.evaluate("(e)=>e.scrollLeft")
+    newer_button.click()
+    page.wait_for_function("(x)=>document.querySelector('#weeklyChartScroller').scrollLeft>=x-2",arg=newest_left,timeout=3000)
+    if weekly_scroller.evaluate("(e)=>e.scrollLeft")<=older_left:
+        raise AssertionError('Newer button did not return toward the newest weeks')
     if not nav.is_hidden():
         raise AssertionError('Weekly chart still exposes the obsolete generic Older/Newer navigator')
     assert_boundaries('months','all',minimum=2)
