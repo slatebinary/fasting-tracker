@@ -63,8 +63,12 @@ with sync_playwright() as p:
     page.wait_for_timeout(120)
     page.locator("#weeklyChartScroller").evaluate("(e)=>{e.scrollLeft=(e.scrollWidth-e.clientWidth)/2}")
     page.wait_for_timeout(60)
-    # At the newest boundary, Newer is intentionally disabled. Move one week
-    # older first so both native buttons are enabled before testing keyboard focus.
+    # The initial selection is the newest week: only Newer should be disabled.
+    if not page.locator("#statsWeeksNewerBtn").is_disabled():
+        raise AssertionError("Newer must be disabled at the newest history boundary")
+    if page.locator("#statsWeeksOlderBtn").is_disabled():
+        raise AssertionError("Older must remain enabled when earlier history exists")
+    # Move one week older so both native buttons are enabled before testing keyboard focus.
     page.locator("#statsWeeksOlderBtn").click()
     page.wait_for_timeout(80)
     for selector in ("#statsWeeksOlderBtn", "#statsWeeksNewerBtn"):
