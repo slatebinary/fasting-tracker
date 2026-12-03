@@ -1,6 +1,6 @@
 {
-  "sourceRevision": 50,
-  "appVersion": "1.21.46",
+  "sourceRevision": 51,
+  "appVersion": "1.21.47",
   "language": "en",
   "strings": {
     "backup.tierMonthly": "monthly",
@@ -244,7 +244,7 @@
     "stats.timelineHelp": "Timeline shows each day's 24 hours vertically: colored sections are fasting and gaps are eating/non-fasting time. When a segment is selected, any continuation of the same fast or non-fasting gap on adjacent days is highlighted more subtly.",
     "stats.calendarHelp": "Calendar intensity shows how much of each day was spent fasting. Tap any day for its total.",
     "stats.trendHelp": "Trend shows daily fasting hours over the last 30 days. Tap a point for that day's total.",
-    "stats.weeksHelp": "Weeks compares total fasting time across your available fasting history, from the oldest week to the current week. Tap a week for details.",
+    "stats.weeksHelp": "Compare total fasting time across your selected weekly period. Choose how many weeks to display and which day starts each week. Older periods remain available through navigation or All history.",
     "stats.chartDetailDefaultTitle": "Chart details",
     "stats.chartDetailDefaultText": "Tap a date, segment, point, week or bar for details.",
     "stats.detailTotal": "Total fasting: {duration}. Fasting sections: {count}.",
@@ -454,7 +454,7 @@
     "safety.continue": "Use this target",
     "a11y.fastProgress": "Fasting target progress",
     "a11y.fastTrendChart": "Daily fasting hours trend for the last 30 days",
-    "a11y.fastWeeksChart": "Weekly fasting hours across the available fasting history, oldest week first",
+    "a11y.fastWeeksChart": "Weekly fasting hours for the selected period.",
     "a11y.xpProgress": "Consistency level progress",
     "a11y.weightUnit": "Weight unit",
     "a11y.fastChart": "Fasting timeline for all recorded fasting history",
@@ -1218,6 +1218,25 @@
     "backdate.15m": "15m ago",
     "backdate.30m": "30m ago",
     "backdate.45m": "45m ago",
-    "stats.highestStreak": "Highest target streak"
+    "stats.highestStreak": "Highest target streak",
+    "stats.weeksRangeLabel": "Visible period",
+    "stats.weeksRange4": "4 weeks",
+    "stats.weeksRange8": "8 weeks",
+    "stats.weeksRange12": "12 weeks",
+    "stats.weeksRange26": "26 weeks",
+    "stats.weeksRange52": "52 weeks",
+    "stats.weeksRangeAll": "All history",
+    "stats.weekStartsOn": "Week starts on",
+    "stats.weekStartMonday": "Monday",
+    "stats.weekStartTuesday": "Tuesday",
+    "stats.weekStartWednesday": "Wednesday",
+    "stats.weekStartThursday": "Thursday",
+    "stats.weekStartFriday": "Friday",
+    "stats.weekStartSaturday": "Saturday",
+    "stats.weekStartSunday": "Sunday",
+    "stats.weeksOlder": "Older",
+    "stats.weeksNewer": "Newer",
+    "stats.weeksLatest": "Latest",
+    "stats.weeksNavigation": "Weekly period navigation"
   }
 }
