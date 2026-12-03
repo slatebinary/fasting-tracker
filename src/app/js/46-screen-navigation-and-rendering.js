@@ -110,6 +110,11 @@
     if (el('weight').classList.contains('active')) renderScreen('weight', { force:true });
   });
   el('timeZoneSearch').addEventListener('input', renderTimeZoneOptions);
+  el('statsWeeksRangeSelect').addEventListener('change', () => setStatsWeeksRange(el('statsWeeksRangeSelect').value));
+  el('statsWeekStartSelect').addEventListener('change', () => setStatsWeekStart(el('statsWeekStartSelect').value));
+  el('statsWeeksOlderBtn').addEventListener('click', () => shiftStatsWeeksPeriod(1));
+  el('statsWeeksNewerBtn').addEventListener('click', () => shiftStatsWeeksPeriod(-1));
+  el('statsWeeksLatestBtn').addEventListener('click', () => { statsWeeksPeriodOffset=0; syncWeeklyStatsControls(buildWeeklySummaries()); redrawWeeklyStats(); });
   el('timeZoneSelect').addEventListener('change', () => {
     const value = el('timeZoneSelect').value;
     preferredTimeZone = value === 'system' ? null : (isValidTimeZone(value) ? value : null);
