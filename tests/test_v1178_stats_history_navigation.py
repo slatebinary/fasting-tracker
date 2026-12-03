@@ -91,7 +91,11 @@ with sync_playwright() as p:
     weekly_scroller.evaluate("e=>{e.scrollLeft=0}")
     page.wait_for_timeout(60)
     if weekly_scroller.evaluate("(e)=>e.scrollLeft")!=0:
-        raise AssertionError('Weekly chart cannot return to its newest-history edge')
+        raise AssertionError('Weekly chart cannot return to its leftmost history edge')
+    # The chart is ordered oldest-to-newest from left to right; navigation
+    # should initially be at the newest edge, with Older enabled.
+    weekly_scroller.evaluate("(e)=>{e.scrollLeft=e.scrollWidth}")
+    page.wait_for_timeout(80)
     older_button=page.locator('#statsWeeksOlderBtn')
     newer_button=page.locator('#statsWeeksNewerBtn')
     if older_button.is_hidden() or newer_button.is_hidden():
