@@ -41,10 +41,15 @@
   }
 
   function shiftWeeklyChart(direction) {
-    const scroller=el('weeklyChartScroller');
-    if(!scroller||!Number.isFinite(direction)||direction===0)return;
-    const distance=Math.max(120,Math.floor(scroller.clientWidth*.85));
-    scroller.scrollBy({left:Math.sign(direction)*distance,behavior:'smooth'});
+    const scroller=el('weeklyChartScroller'),canvas=el('fastWeeksChart');
+    if(!scroller||!canvas||!Number.isFinite(direction)||direction===0)return;
+    // Match the weight chart navigator: each press advances exactly one data
+    // point. Weekly bars are laid out in equal slots across the plot width.
+    const weekCount=buildWeeklySummaries().length;
+    const plotWidth=Math.max(0,canvas.clientWidth-46); // 38px axis + 8px right inset
+    const barStep=weekCount>0?plotWidth/weekCount:0;
+    if(barStep<=0)return;
+    scroller.scrollBy({left:Math.sign(direction)*barStep,behavior:'smooth'});
   }
 
   function redrawWeeklyStats() {
