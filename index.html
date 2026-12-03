@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.51" />
+  <meta name="ft-app-version" content="1.21.52" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2070,7 +2070,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.51';
+  const APP_VERSION = '1.21.52';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -6990,12 +6990,23 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   function shiftWeeklyChart(direction) {
     const scroller=el('weeklyChartScroller'),canvas=el('fastWeeksChart');
     if(!scroller||!canvas||!Number.isFinite(direction)||direction===0)return;
-    // Match the weight chart navigator: each press advances exactly one data
-    // point. Weekly bars are laid out in equal slots across the plot width.
-    const weekCount=buildWeeklySummaries().length;
+    const weeks=buildWeeklySummaries();
     const plotWidth=Math.max(0,canvas.clientWidth-46); // 38px axis + 8px right inset
-    const barStep=weekCount>0?plotWidth/weekCount:0;
-    if(barStep<=0)return;
+    const barStep=weeks.length>0?plotWidth/weeks.length:0;
+    if(barStep<=0||weeks.length<1)return;
+
+    // Keep selection and navigation coupled: move the active week by one
+    // data point, while moving the viewport by the same one-bar distance.
+    const selectedIndex=weeks.findIndex(week=>week.key===weekSelectedKey);
+    const viewportCenter=scroller.scrollLeft+scroller.clientWidth/2;
+    const centerIndex=Math.max(0,Math.min(weeks.length-1,
+      Math.round((viewportCenter-38)/barStep-.5)));
+    const selectedCenter=selectedIndex>=0?38+(selectedIndex+.5)*barStep:-1;
+    const selectedIsVisible=selectedIndex>=0&&selectedCenter>=scroller.scrollLeft+38&&selectedCenter<=scroller.scrollLeft+scroller.clientWidth;
+    const currentIndex=selectedIsVisible?selectedIndex:centerIndex;
+    const nextIndex=Math.max(0,Math.min(weeks.length-1,currentIndex+Math.sign(direction)));
+    if(nextIndex===currentIndex)return;
+    if(!selectWeeklySummary(weeks[nextIndex]))return;
     scroller.scrollBy({left:Math.sign(direction)*barStep,behavior:'smooth'});
   }
 
@@ -8701,7 +8712,27 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     const slot=w/Math.max(1,weeks.length),gap=weeks.length<=8?8:Math.min(5,Math.max(0,slot*.22-.5)),bw=Math.max(.5,slot-gap),weekCenters=weeks.map((_,i)=>i*(bw+gap)+bw/2);ctx.font='9px -apple-system';let previousCalendarYear=null;const axisWeeks=weeks.map(week=>{const calendarYear=week.start.getFullYear(),yearChanged=previousCalendarYear===null||calendarYear!==previousCalendarYear;previousCalendarYear=calendarYear;return {...week,label:yearChanged?`${week.label} '${String(calendarYear).slice(-2)}`:week.label};});const weekAxis=FTVisuals.axisLabelPlan(axisWeeks,{positions:weekCenters,measureText:text=>ctx.measureText(String(text)).width,maxLabels:Math.min(8,weeks.length),minGap:6}),weekAxisByIndex=new Map(weekAxis.map(x=>[x.index,x.text]));weekInteractiveLayout=[];weeks.forEach((week,i)=>{const hours=week.totalFastMs/3600000,bh=(hours/maxH)*h,x=left+i*(bw+gap),y=top+h-bh;ctx.fillStyle=accent;ctx.globalAlpha=.86;ctx.fillRect(x,y,bw,bh);ctx.globalAlpha=1;if(weekSelectedKey===week.key){const sy=Math.max(top,y-3),sh=Math.min(h,bh+6);ctx.strokeStyle='#ffffff';ctx.lineWidth=4;ctx.strokeRect(x-3,sy,bw+6,sh);ctx.strokeStyle=accent;ctx.lineWidth=1.5;ctx.strokeRect(x-1,Math.max(top,y-1),bw+2,Math.min(h,bh+2));}if(weekAxisByIndex.has(i)){ctx.fillStyle=muted;ctx.font='9px -apple-system';ctx.textAlign='center';ctx.fillText(weekAxisByIndex.get(i),x+bw/2,cssH-10);}weekInteractiveLayout.push({week,x,y:top,w:bw,h});});renderChartDetailForMode();
   }
 
-  function handleWeeksPointer(event) { const c=el('fastWeeksChart'),rect=c.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;const hit=weekInteractiveLayout.find(item=>x>=item.x&&x<=item.x+item.w&&y>=item.y&&y<=item.y+item.h);if(!hit)return;weekSelectedKey=hit.week.key;const tz=currentTimeZone(),start=zonedLocalToDate(`${hit.week.key}T00:00`,tz);let endMs=start?.getTime()||NaN;if(Number.isFinite(endMs))for(let i=0;i<7;i++)endMs=nextZonedDayBoundary(endMs,tz);statsDetailOverride={dayKey:hit.week.key,title:t('stats.weekOf',{date:hit.week.label}),text:t('stats.detailWeek',{duration:statisticsDuration(hit.week.totalFastMs),days:formatNumber(hit.week.daysWithFast)}),records:start&&Number.isFinite(endMs)?recordsOverlappingRange(start.getTime(),endMs):[]};drawFastWeeksChart(); }
+  function selectWeeklySummary(week) {
+    if(!week)return false;
+    weekSelectedKey=week.key;
+    const tz=currentTimeZone(),start=zonedLocalToDate(`${week.key}T00:00`,tz);
+    let endMs=start?.getTime()||NaN;
+    if(Number.isFinite(endMs))for(let i=0;i<7;i++)endMs=nextZonedDayBoundary(endMs,tz);
+    const title=t('stats.weekOf',{date:week.label});
+    const detail=t('stats.detailWeek',{duration:statisticsDuration(week.totalFastMs),days:formatNumber(week.daysWithFast)});
+    statsDetailOverride={dayKey:week.key,title,text:detail,records:start&&Number.isFinite(endMs)?recordsOverlappingRange(start.getTime(),endMs):[]};
+    const canvas=el('fastWeeksChart');
+    if(canvas)canvas.setAttribute('aria-label',`${title}. ${detail}`);
+    drawFastWeeksChart();
+    if(el('statsChartData')&&!el('statsChartData').hidden)renderStatsChartData();
+    return true;
+  }
+
+  function handleWeeksPointer(event) {
+    const c=el('fastWeeksChart'),rect=c.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
+    const hit=weekInteractiveLayout.find(item=>x>=item.x&&x<=item.x+item.w&&y>=item.y&&y<=item.y+item.h);
+    if(hit)selectWeeklySummary(hit.week);
+  }
 
 
   function buildMonthSummaries(mode='months'){
