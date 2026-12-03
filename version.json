@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.52",
+  "version": "1.21.53",
   "released": "2026-12-03",
-  "notes": "Make Older and Newer weekly navigation select and visibly highlight the corresponding week, update its details and accessible label, and move the chart by exactly one week per press.",
+  "notes": "Improve the selected weekly bar outline with theme-aware surface and text colours for clear contrast across light, dark and accessibility appearance modes.",
   "entry": "./index.html",
   "shell": [
     "./",
