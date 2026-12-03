@@ -1215,7 +1215,7 @@
   "backdate.30m": "30m ago",
   "backdate.45m": "45m ago",
   "stats.highestStreak": "Highest target streak",
-  "stats.weeksRangeLabel": "Visible period",
+  "stats.weeksRangeLabel": "Weeks visible at once",
   "stats.weeksRange4": "4 weeks",
   "stats.weeksRange8": "8 weeks",
   "stats.weeksRange12": "12 weeks",
