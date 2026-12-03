@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.51",
+  "version": "1.21.52",
   "released": "2026-12-03",
-  "notes": "Make the weekly Statistics Older and Newer buttons advance exactly one weekly bar per press while preserving manual horizontal scrolling.",
+  "notes": "Make Older and Newer weekly navigation select and visibly highlight the corresponding week, update its details and accessible label, and move the chart by exactly one week per press.",
   "entry": "./index.html",
   "shell": [
     "./",
