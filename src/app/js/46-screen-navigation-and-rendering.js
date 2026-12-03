@@ -112,6 +112,10 @@
   el('timeZoneSearch').addEventListener('input', renderTimeZoneOptions);
   el('statsWeeksRangeSelect').addEventListener('change', () => setStatsWeeksRange(el('statsWeeksRangeSelect').value));
   el('statsWeekStartSelect').addEventListener('change', () => setStatsWeekStart(el('statsWeekStartSelect').value));
+  el('statsWeeksOlderBtn').addEventListener('click', () => shiftWeeklyChart(-1));
+  el('statsWeeksNewerBtn').addEventListener('click', () => shiftWeeklyChart(1));
+  el('weeklyChartScroller').addEventListener('scroll', syncWeeklyChartNavigation, {passive:true});
+
   el('timeZoneSelect').addEventListener('change', () => {
     const value = el('timeZoneSelect').value;
     preferredTimeZone = value === 'system' ? null : (isValidTimeZone(value) ? value : null);

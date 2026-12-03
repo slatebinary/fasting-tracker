@@ -419,6 +419,10 @@ layout: null
             </select>
           </label>
         </div>
+        <div class="weeklyChartNavigation" id="weeklyChartNavigation" role="group" aria-label="Weekly period navigation" data-i18n-aria="stats.weeksNavigation">
+          <button type="button" class="weeklyChartNavButton" id="statsWeeksOlderBtn" data-i18n="stats.weeksOlder">Older</button>
+          <button type="button" class="weeklyChartNavButton" id="statsWeeksNewerBtn" data-i18n="stats.weeksNewer">Newer</button>
+        </div>
         <div class="weeklyChartScroller" id="weeklyChartScroller" role="region" tabindex="0" aria-label="Scrollable weekly fasting chart" data-i18n-aria="a11y.fastWeeksScroller">
           <canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours" data-i18n-aria="a11y.fastWeeksChart"></canvas>
         </div>

@@ -508,8 +508,11 @@ assert "statsWeeksVisibleWindow" not in stats_viz_controls and "shiftStatsWeeksP
 weekly_template = (source / "index.template.html").read_text(encoding="utf-8")
 assert 'id="weeklyChartScroller"' in weekly_template
 assert 'id="statsWeeksRangeSelect"' in weekly_template and 'id="statsWeekStartSelect"' in weekly_template
-for obsolete_id in ("statsWeeksOlderBtn","statsWeeksNewerBtn","statsWeeksLatestBtn"):
-    assert f'id="{obsolete_id}"' not in weekly_template
+for required_id in ("statsWeeksOlderBtn","statsWeeksNewerBtn"):
+    assert f'id="{required_id}"' in weekly_template
+assert 'id="statsWeeksLatestBtn"' not in weekly_template
+assert "function syncWeeklyChartNavigation()" in stats_viz_controls
+assert "function shiftWeeklyChart(direction)" in stats_viz_controls
 weekly_styles = (source / "styles.css").read_text(encoding="utf-8")
 assert ".weeklyChartScroller" in weekly_styles and "#statsWeeksView { overflow-x:auto" not in weekly_styles
 

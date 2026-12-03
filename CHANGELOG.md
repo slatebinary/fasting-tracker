@@ -1,3 +1,9 @@
+## v1.21.50 — 2026-12-03
+
+- Restore Older and Newer buttons alongside manual horizontal scrolling in the weekly chart; each moves approximately one visible chart window.
+- Keep the buttons synchronized with the scroll position and disable them at the newest and oldest history boundaries.
+- Preserve the 12-week default, selectable chart density, saved preferences, and complete weekly history. No fasting or Weight records, IndexedDB schema or backup format changes.
+
 ## v1.21.49 — 2026-12-03
 
 - Replace the separate Older, Newer and Latest weekly-statistics buttons with one horizontally scrollable weekly chart, matching the continuous browsing interaction used by the weight graph.
