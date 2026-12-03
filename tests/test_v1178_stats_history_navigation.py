@@ -117,8 +117,14 @@ with sync_playwright() as p:
         raise AssertionError(f'Older stopped too early; only {oldest_steps} weeks were reachable')
     if newer_button.is_disabled():
         raise AssertionError('Newer should be enabled at the oldest history boundary')
-    if weekly_scroller.evaluate("(e)=>e.scrollLeft")>3:
-        raise AssertionError('Selecting the oldest week did not bring it into view')
+    oldest_bar_visible=weekly_scroller.evaluate("""(e,count)=>{
+        const c=e.querySelector('#fastWeeksChart'),r=e.getBoundingClientRect(),cr=c.getBoundingClientRect();
+        const slot=Math.max(0,c.clientWidth-46)/count;
+        const center=cr.left+38+slot/2;
+        return center>=r.left+38&&center<=r.right;
+    }""",oldest_steps+1)
+    if not oldest_bar_visible:
+        raise AssertionError('Selecting the oldest week did not bring its bar into the visible chart viewport')
 
     # Newer must reverse the selection by exactly one week and remain usable
     # until the true newest week, even when the viewport has been scrolled.
