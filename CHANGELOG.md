@@ -1,3 +1,9 @@
+## v1.21.52 — 2026-12-03
+
+- Make the weekly Statistics Older and Newer buttons select and visibly highlight the corresponding week as they move the chart by exactly one weekly bar per press.
+- Update the selected week's detail panel and accessible chart label on every navigation step; direct bar selection continues to work.
+- Preserve manual horizontal scrolling, navigation boundaries, the 12-week default, selectable chart density and saved preferences. No fasting or Weight records, IndexedDB schema or backup format changes.
+
 ## v1.21.51 — 2026-12-03
 
 - Change the weekly Statistics Older/Newer buttons to advance or retreat exactly one weekly bar per press, matching the point-by-point navigation in the weight chart.
