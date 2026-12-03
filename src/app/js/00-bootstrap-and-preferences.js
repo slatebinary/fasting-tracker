@@ -30,7 +30,7 @@
   const BACKUP_VERSION = 2;
   const BACKUP_MIN_VERSION = 1; // Keep one older external-backup generation importable.
   // Increment only when canonical English source wording intentionally changes.
-  const I18N_SOURCE_REVISION = 50;
+  const I18N_SOURCE_REVISION = 51;
   const LANGUAGE_META = Object.freeze({
     en: Object.freeze({ locale: 'en', dir: 'ltr', label: 'English', manifestSuffix: '', appTitle: 'Fasting' }),
     bg: Object.freeze({ locale: 'bg', dir: 'ltr', label: 'Български', manifestSuffix: '-bg', appTitle: 'Гладуване' }),
@@ -225,6 +225,7 @@
   let genericChartSelectedKey = null;
   let trendSelectedDayKey = null;
   let weekSelectedKey = null;
+  let statsWeeksPeriodOffset = 0;
   let timelinePointerStart = null;
   let timelineScrollToLatestPending = true;
   let timelineScrollFrame = 0;

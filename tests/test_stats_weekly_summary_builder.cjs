@@ -37,6 +37,11 @@ assert.equal(build('invalid','UTC',{},()=>null,()=>'',()=> '').length,0);
 assert.equal(build(monday,'UTC',{},null,()=>'',()=> '').length,0);
 assert.equal(build(monday,'UTC',{},()=>null,()=>'',()=>'',0).length,8,'invalid count retains the default eight-week window');
 
+const sundayRows=build(monday,'Europe/Sofia',{source:'unchanged'},(date)=>({totalFastMs:date.getDay()===0?3600000:0}),(date,tz)=>date.toLocaleDateString('en-CA',{timeZone:tz}),date=>date.toLocaleDateString('en-GB',{day:'numeric',month:'short'}),1,0);
+assert.equal(sundayRows.length,1,'a Sunday-first week produces one requested weekly row');
+assert.equal(sundayRows[0].start.getDay(),0,'the chosen Sunday is the week anchor');
+assert.equal(sundayRows[0].start.getDate(),18,'Sunday-first anchoring moves Monday 19 October back to Sunday 18 October');
+
 const fromTotals=context.buildFromTotals(monday,'Europe/Sofia',new Map([
   ['2026-10-12',3600000],
   ['2026-10-13',{totalFastMs:7200000}],
@@ -51,4 +56,12 @@ assert.equal(fromTotals[1].key,'2026-10-19');
 assert.equal(fromTotals[1].totalFastMs,2700000);
 assert.equal(fromTotals[1].daysWithFast,2);
 assert.equal(context.buildFromTotals(monday,'UTC',{},()=>'',()=>'',2).length,0,'invalid day-total input is rejected');
+const sundayTotals=context.buildFromTotals(monday,'Europe/Sofia',new Map([
+  ['2026-10-18',3600000],
+  ['2026-10-19',{totalFastMs:7200000}]
+]),(date,tz)=>date.toLocaleDateString('en-CA',{timeZone:tz}),date=>date.toLocaleDateString('en-GB',{day:'numeric',month:'short'}),1,0);
+assert.equal(sundayTotals.length,1,'day totals use the selected first day of week');
+assert.equal(sundayTotals[0].key,'2026-10-18');
+assert.equal(sundayTotals[0].totalFastMs,3*3600000,'Sunday and Monday totals belong to the same Sunday-first week');
+assert.equal(sundayTotals[0].daysWithFast,2);
 console.log('PASS: Statistics weekly-summary builder');

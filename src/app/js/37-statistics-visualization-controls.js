@@ -4,7 +4,7 @@
   }
 
   function defaultStatsVizPrefs() {
-    return { activeGroup:'overview', lastByGroup:{ overview:'timeline', timing:'startpattern', goals:'success', longterm:'cumulative' } };
+    return { activeGroup:'overview', lastByGroup:{ overview:'timeline', timing:'startpattern', goals:'success', longterm:'cumulative' }, weeksVisible:12, weekStartsOn:1 };
   }
 
   function loadStatsVizPrefs() {
@@ -15,12 +15,76 @@
       const activeGroup=Object.hasOwn(STATS_VIZ_GROUPS,parsed.activeGroup)?parsed.activeGroup:'overview';
       const lastByGroup={...fallback.lastByGroup};
       for(const [group,modes] of Object.entries(STATS_VIZ_GROUPS)){const candidate=parsed.lastByGroup?.[group];if(modes.includes(candidate))lastByGroup[group]=candidate;}
-      return {activeGroup,lastByGroup};
+      const allowedRanges=[4,8,12,26,52,'all'];
+      const weeksVisible=allowedRanges.includes(parsed.weeksVisible)?parsed.weeksVisible:12;
+      const weekStartsOn=Number.isInteger(parsed.weekStartsOn)&&parsed.weekStartsOn>=0&&parsed.weekStartsOn<=6?parsed.weekStartsOn:1;
+      return {activeGroup,lastByGroup,weeksVisible,weekStartsOn};
     } catch { return fallback; }
   }
 
   function saveStatsVizPrefs() {
     try { localStorage.setItem(STATS_VIZ_PREF_KEY,JSON.stringify(statsVizPrefs)); } catch {}
+  }
+
+  function statsWeeksVisibleWindow(allWeeks) {
+    const count=statsVizPrefs.weeksVisible==='all'?allWeeks.length:Math.max(1,Number(statsVizPrefs.weeksVisible)||12);
+    const maxOffset=Math.max(0,allWeeks.length-count);
+    statsWeeksPeriodOffset=Math.min(maxOffset,Math.max(0,Number(statsWeeksPeriodOffset)||0));
+    const end=Math.max(0,allWeeks.length-statsWeeksPeriodOffset);
+    return allWeeks.slice(Math.max(0,end-count),end);
+  }
+
+  function syncWeeklyStatsControls(allWeeks=weeklySummariesCache||[]) {
+    const range=el('statsWeeksRangeSelect'),start=el('statsWeekStartSelect');
+    if(range&&range.value!==String(statsVizPrefs.weeksVisible))range.value=String(statsVizPrefs.weeksVisible);
+    if(start&&start.value!==String(statsVizPrefs.weekStartsOn))start.value=String(statsVizPrefs.weekStartsOn);
+    const count=statsVizPrefs.weeksVisible==='all'?allWeeks.length:Math.max(1,Number(statsVizPrefs.weeksVisible)||12);
+    const maxOffset=Math.max(0,allWeeks.length-count),offset=Math.min(maxOffset,Math.max(0,statsWeeksPeriodOffset));
+    const older=el('statsWeeksOlderBtn'),newer=el('statsWeeksNewerBtn'),latest=el('statsWeeksLatestBtn');
+    if(older)older.disabled=statsVizPrefs.weeksVisible==='all'||offset>=maxOffset;
+    if(newer)newer.disabled=offset===0;
+    if(latest)latest.disabled=offset===0;
+  }
+
+  function redrawWeeklyStats() {
+    statsDetailOverride=null;
+    if(statsVizMode==='weeks'){
+      drawFastWeeksChart();
+      if(el('statsChartData')&&!el('statsChartData').hidden)renderStatsChartData();
+    }
+  }
+
+  function setStatsWeeksRange(value) {
+    const allowed=[4,8,12,26,52,'all'];
+    const normalized=value==='all'?'all':Number(value);
+    if(!allowed.includes(normalized))return;
+    if(statsVizPrefs.weeksVisible===normalized)return;
+    statsVizPrefs.weeksVisible=normalized;
+    statsWeeksPeriodOffset=0;
+    weekSelectedKey=null;
+    saveStatsVizPrefs();
+    syncWeeklyStatsControls();
+    redrawWeeklyStats();
+  }
+
+  function setStatsWeekStart(value) {
+    const day=Number(value);
+    if(!Number.isInteger(day)||day<0||day>6||statsVizPrefs.weekStartsOn===day)return;
+    statsVizPrefs.weekStartsOn=day;
+    statsWeeksPeriodOffset=0;
+    weekSelectedKey=null;
+    weeklySummariesCache=null;
+    saveStatsVizPrefs();
+    redrawWeeklyStats();
+  }
+
+  function shiftStatsWeeksPeriod(direction) {
+    if(statsVizPrefs.weeksVisible==='all')return;
+    const count=Math.max(1,Number(statsVizPrefs.weeksVisible)||12);
+    const allWeeks=buildWeeklySummaries(),maxOffset=Math.max(0,allWeeks.length-count);
+    statsWeeksPeriodOffset=Math.min(maxOffset,Math.max(0,statsWeeksPeriodOffset+Math.sign(direction)*count));
+    syncWeeklyStatsControls(allWeeks);
+    redrawWeeklyStats();
   }
 
   function syncStatsVizNavigator() {
@@ -71,6 +135,7 @@
   }
 
   function renderStatsVisualizationMode(mode = statsVizMode) {
+    syncWeeklyStatsControls();
     if (mode === 'calendar') renderFastCalendar();
     else if (mode === 'trend') drawFastTrendChart();
     else if (mode === 'weeks') drawFastWeeksChart();
@@ -136,6 +201,7 @@
 
   function renderStatsVisualizations() {
     syncStatsVizNavigator();
+    syncWeeklyStatsControls();
     // Always re-apply the remembered panel before drawing. A persisted non-default
     // view can otherwise remain hidden while its chart is rendered off-screen.
     showStatsVizView(statsVizMode);

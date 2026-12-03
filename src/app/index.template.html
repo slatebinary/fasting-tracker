@@ -396,6 +396,34 @@ layout: null
         <canvas id="fastTrendChart" width="660" height="260" role="img" tabindex="0" aria-label="Daily fasting hours trend for the last 30 days" data-i18n-aria="a11y.fastTrendChart"></canvas>
       </div>
       <div class="statsVizView" id="statsWeeksView" hidden>
+        <div class="weeklyStatsControls">
+          <label class="weeklyStatsControl"><span data-i18n="stats.weeksRangeLabel">Visible period</span>
+            <select id="statsWeeksRangeSelect" aria-label="Weekly chart period" data-i18n-aria="stats.weeksRangeLabel">
+              <option value="4" data-i18n="stats.weeksRange4">4 weeks</option>
+              <option value="8" data-i18n="stats.weeksRange8">8 weeks</option>
+              <option value="12" data-i18n="stats.weeksRange12">12 weeks</option>
+              <option value="26" data-i18n="stats.weeksRange26">26 weeks</option>
+              <option value="52" data-i18n="stats.weeksRange52">52 weeks</option>
+              <option value="all" data-i18n="stats.weeksRangeAll">All history</option>
+            </select>
+          </label>
+          <label class="weeklyStatsControl"><span data-i18n="stats.weekStartsOn">Week starts on</span>
+            <select id="statsWeekStartSelect" aria-label="Week starts on" data-i18n-aria="stats.weekStartsOn">
+              <option value="1" data-i18n="stats.weekStartMonday">Monday</option>
+              <option value="2" data-i18n="stats.weekStartTuesday">Tuesday</option>
+              <option value="3" data-i18n="stats.weekStartWednesday">Wednesday</option>
+              <option value="4" data-i18n="stats.weekStartThursday">Thursday</option>
+              <option value="5" data-i18n="stats.weekStartFriday">Friday</option>
+              <option value="6" data-i18n="stats.weekStartSaturday">Saturday</option>
+              <option value="0" data-i18n="stats.weekStartSunday">Sunday</option>
+            </select>
+          </label>
+          <div class="weeklyStatsNavigation" role="group" aria-label="Weekly period navigation" data-i18n-aria="stats.weeksNavigation">
+            <button type="button" class="secondary" id="statsWeeksOlderBtn" data-i18n="stats.weeksOlder">Older</button>
+            <button type="button" class="secondary" id="statsWeeksNewerBtn" data-i18n="stats.weeksNewer">Newer</button>
+            <button type="button" class="secondary" id="statsWeeksLatestBtn" data-i18n="stats.weeksLatest">Latest</button>
+          </div>
+        </div>
         <canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours for the last 8 weeks" data-i18n-aria="a11y.fastWeeksChart"></canvas>
       </div>
       <div class="statsVizView" id="statsMonthsView" hidden>
