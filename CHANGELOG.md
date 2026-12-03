@@ -1,3 +1,10 @@
+## v1.21.47 — 2026-12-03
+
+- Set the Statistics → Overview → Weeks chart to a compact 12-week default, with selectable 4, 8, 12, 26, 52-week and all-history views.
+- Remember each user's selected period across app restarts; provide Older, Newer and Latest navigation without deleting or hiding older fasting records from the underlying history.
+- Let users choose any weekday as the start of the week, remember that choice, and recalculate weekly boundaries without modifying fasting records.
+- Update English, Bulgarian and Spanish controls, help text and accessibility labels. No fasting or Weight records, storage schema or backup format are changed.
+
 ## v1.21.46 — 2026-12-02
 
 - Keep the complete chronological weekly history and full-range Older/Newer navigation, while limiting the visible Statistics → Overview → Weeks chart to a rolling window of at most 52 weeks.
