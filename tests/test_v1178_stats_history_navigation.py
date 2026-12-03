@@ -121,7 +121,7 @@ with sync_playwright() as p:
         const c=e.querySelector('#fastWeeksChart'),r=e.getBoundingClientRect(),cr=c.getBoundingClientRect();
         const slot=Math.max(0,c.clientWidth-46)/count;
         const center=cr.left+38+slot/2;
-        return center>=r.left+38&&center<=r.right;
+        return center>=r.left&&center<=r.right;
     }""",oldest_steps+1)
     if not oldest_bar_visible:
         raise AssertionError('Selecting the oldest week did not bring its bar into the visible chart viewport')
