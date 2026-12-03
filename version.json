@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.48",
+  "version": "1.21.49",
   "released": "2026-12-03",
-  "notes": "Improve localized Recovery Mode guidance and refresh weekly Statistics chart rendering after navigation without changing stored data or the IndexedDB schema.",
+  "notes": "Replace weekly page navigation with one horizontally scrollable chart containing all weeks; the selected period controls bar density and the choice remains saved.",
   "entry": "./index.html",
   "shell": [
     "./",

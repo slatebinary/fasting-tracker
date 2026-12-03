@@ -1215,7 +1215,7 @@
   "backdate.30m": "hace 30 min",
   "backdate.45m": "hace 45 min",
   "stats.highestStreak": "Mayor racha alcanzando el objetivo",
-  "stats.weeksRangeLabel": "Periodo visible",
+  "stats.weeksRangeLabel": "Semanas visibles a la vez",
   "stats.weeksRange4": "4 semanas",
   "stats.weeksRange8": "8 semanas",
   "stats.weeksRange12": "12 semanas",
@@ -1233,5 +1233,6 @@
   "stats.weeksOlder": "Anteriores",
   "stats.weeksNewer": "Siguientes",
   "stats.weeksLatest": "Más recientes",
-  "stats.weeksNavigation": "Navegación del periodo semanal"
+  "stats.weeksNavigation": "Navegación del periodo semanal",
+  "a11y.fastWeeksScroller": "Gráfico semanal. Desplázate horizontalmente para consultar semanas anteriores."
 }

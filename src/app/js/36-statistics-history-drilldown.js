@@ -5,7 +5,7 @@
   function chartRangeRecords(mode=statsVizMode){return FTAnalytics.filterRecords(data.records,chartRange(mode));}
   function chartRangeLabel(range){return t(`stats.range.${range}`);}
   function updateStatsRangeControl(){const bar=el('statsRangeBar'),sel=el('statsRangeSelect'),summary=el('statsRangeSummary');const enabled=RANGE_MODES.has(statsVizMode);if(bar)bar.hidden=!enabled;if(!enabled)return;if(sel)sel.value=chartRange(statsVizMode);if(summary){const n=chartRangeRecords(statsVizMode).length;summary.textContent=t('stats.rangeSummary',{range:chartRangeLabel(chartRange(statsVizMode)),n});}}
-  const STATS_HISTORY_NAV_MODES=new Set(['timeline','trend','weeks','months','success','cumulative']);
+  const STATS_HISTORY_NAV_MODES=new Set(['timeline','trend','months','success','cumulative']);
   function statsHistoryNavigationItems(mode=statsVizMode){
     if(mode==='timeline')return timelineChartDays;
     if(mode==='trend')return buildTrendDays();

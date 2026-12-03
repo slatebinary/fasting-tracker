@@ -491,19 +491,27 @@ assert "sameZone(deviceZone,tz)" in specialized_charts
 assert "buildStatsWeeklySummaryRowsFromDayTotals(thisWeekStart,tz,summaries,dayKeyFast" in specialized_charts
 assert "function buildStatsWeeklySummaryRowsFromDayTotals" in stats_weekly_builder
 assert "),weekCount,firstDay);" in specialized_charts
-assert "chartWidth=Math.min(20000/(window.devicePixelRatio||1)" in specialized_charts
+assert "desiredWidth=statsVizPrefs.weeksVisible==='all'||!weeks.length?viewportW" in specialized_charts
+assert "chartWidth=Math.min(Math.max(viewportW,20000/ratio)" in specialized_charts
 assert "for(let wi=7;wi>=0;wi--)" not in specialized_charts
 
 # Weekly chart display preferences are compact by default and user-configurable.
 stats_viz_controls = (source / "js" / "37-statistics-visualization-controls.js").read_text(encoding="utf-8")
 assert "weeksVisible:12, weekStartsOn:1" in stats_viz_controls
-assert "function statsWeeksVisibleWindow(allWeeks)" in stats_viz_controls
 assert "function setStatsWeeksRange(value)" in stats_viz_controls
 assert "function setStatsWeekStart(value)" in stats_viz_controls
-assert "function shiftStatsWeeksPeriod(direction)" in stats_viz_controls
+assert "statsWeeksScrollInitialized" in (source / "js" / "00-bootstrap-and-preferences.js").read_text(encoding="utf-8")
+weekly_chart = (source / "js" / "40-specialized-statistics-charts.js").read_text(encoding="utf-8")
+assert "weeks=buildWeeklySummaries()" in weekly_chart, "weekly chart must render the complete history"
+assert "weeklyChartScroller" in weekly_chart and "previousRightGap" in weekly_chart
+assert "statsWeeksVisibleWindow" not in stats_viz_controls and "shiftStatsWeeksPeriod" not in stats_viz_controls
 weekly_template = (source / "index.template.html").read_text(encoding="utf-8")
-for control_id in ("statsWeeksRangeSelect","statsWeekStartSelect","statsWeeksOlderBtn","statsWeeksNewerBtn","statsWeeksLatestBtn"):
-    assert f'id="{control_id}"' in weekly_template
+assert 'id="weeklyChartScroller"' in weekly_template
+assert 'id="statsWeeksRangeSelect"' in weekly_template and 'id="statsWeekStartSelect"' in weekly_template
+for obsolete_id in ("statsWeeksOlderBtn","statsWeeksNewerBtn","statsWeeksLatestBtn"):
+    assert f'id="{obsolete_id}"' not in weekly_template
+weekly_styles = (source / "styles.css").read_text(encoding="utf-8")
+assert ".weeklyChartScroller" in weekly_styles and "#statsWeeksView { overflow-x:auto" not in weekly_styles
 
 # Monthly comparison period selection is a pure, index-stable policy.
 stats_month_comparison = (source / "js" / "43k-stats-month-comparison-policy.js").read_text(encoding="utf-8")

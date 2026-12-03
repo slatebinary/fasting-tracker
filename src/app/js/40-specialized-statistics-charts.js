@@ -100,11 +100,21 @@
   }
 
   function drawFastWeeksChart() {
-    const c=el('fastWeeksChart'),allWeeks=buildWeeklySummaries(),weeks=statsWeeksVisibleWindow(allWeeks);
-    syncWeeklyStatsControls(allWeeks);
-    const chartWidth=Math.min(20000/(window.devicePixelRatio||1),Math.max(c.parentElement?.clientWidth||660,46+weeks.length*22));
+    const c=el('fastWeeksChart'),scroller=el('weeklyChartScroller'),weeks=buildWeeklySummaries();
+    syncWeeklyStatsControls();
+    const previousRightGap=scroller?Math.max(0,scroller.scrollWidth-scroller.clientWidth-scroller.scrollLeft):0;
+    const ratio=window.devicePixelRatio||1,viewportW=scroller?.clientWidth||c.parentElement?.clientWidth||660;
+    const visibleCount=statsVizPrefs.weeksVisible==='all'?Math.max(1,weeks.length):Math.max(1,Number(statsVizPrefs.weeksVisible)||12);
+    const desiredWidth=statsVizPrefs.weeksVisible==='all'||!weeks.length?viewportW:46+Math.max(0,viewportW-46)*weeks.length/visibleCount;
+    const chartWidth=Math.min(Math.max(viewportW,20000/ratio),Math.max(viewportW,desiredWidth));
     c.style.width=chartWidth+'px';
-    const ctx=c.getContext('2d'),ratio=window.devicePixelRatio||1,cssW=c.clientWidth||660,cssH=c.clientHeight||220;c.width=Math.floor(cssW*ratio);c.height=Math.floor(cssH*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,cssW,cssH);
+    const ctx=c.getContext('2d'),cssW=Math.max(viewportW,c.clientWidth||viewportW),cssH=c.clientHeight||260;
+    c.width=Math.floor(cssW*ratio);c.height=Math.floor(cssH*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,cssW,cssH);
+    if(scroller){
+      const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth);
+      scroller.scrollLeft=statsWeeksScrollInitialized?Math.max(0,maxScroll-previousRightGap):maxScroll;
+      statsWeeksScrollInitialized=true;
+    }
     const top=18,bottom=34,left=38,right=8,w=cssW-left-right,h=cssH-top-bottom,maxH=Math.max(24,...weeks.map(x=>x.totalFastMs/3600000));
     const style=getComputedStyle(document.documentElement),line=style.getPropertyValue('--line').trim(),accent=style.getPropertyValue('--accent').trim(),muted=style.getPropertyValue('--muted').trim();ctx.strokeStyle=line;ctx.lineWidth=1;
     [0,.5,1].forEach(frac=>{const y=top+h-h*frac;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(cssW-right,y);ctx.stroke();ctx.fillStyle=muted;ctx.font='10px -apple-system';ctx.textAlign='right';ctx.fillText(`${formatNumber(maxH*frac,0,0)}${t('unit.h')}`,left-5,y+3);});

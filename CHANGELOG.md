@@ -1,3 +1,10 @@
+## v1.21.49 — 2026-12-03
+
+- Replace the separate Older, Newer and Latest weekly-statistics buttons with one horizontally scrollable weekly chart, matching the continuous browsing interaction used by the weight graph.
+- Render all recorded weeks on the same chart; the saved 4, 8, 12, 26, 52 or All selection controls how many weeks fit in the viewport at once.
+- Open the chart at the newest weeks, preserve the user's scroll position when selecting a week or redrawing, and keep the selected density and week-start preference.
+- No fasting or Weight records, IndexedDB schema or backup format changes.
+
 ## v1.21.48 — 2026-12-03
 
 - Add clear, localized Recovery Mode guidance: fully close and reopen the PWA, restart the device if needed, and check available iPhone storage.

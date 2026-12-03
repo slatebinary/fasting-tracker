@@ -225,7 +225,7 @@
   let genericChartSelectedKey = null;
   let trendSelectedDayKey = null;
   let weekSelectedKey = null;
-  let statsWeeksPeriodOffset = 0;
+  let statsWeeksScrollInitialized = false;
   let statsWeeksRedrawFrame = 0;
   let statsWeeksRedrawTimer = 0;
   let timelinePointerStart = null;
