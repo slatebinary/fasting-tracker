@@ -61,6 +61,8 @@ with sync_playwright() as p:
 
     page.locator("#statsVizSelect").select_option("weeks")
     page.wait_for_timeout(120)
+    page.locator("#weeklyChartScroller").evaluate("(e)=>{e.scrollLeft=(e.scrollWidth-e.clientWidth)/2}")
+    page.wait_for_timeout(60)
     for selector in ("#statsWeeksOlderBtn", "#statsWeeksNewerBtn"):
         button = page.locator(selector)
         if button.get_attribute("type") != "button" or not button.get_attribute("data-i18n"):
