@@ -113,10 +113,20 @@ with sync_playwright() as p:
     actual_step=newest_left-older_left
     if abs(actual_step-one_week_step)>2:
         raise AssertionError(f'Older button must move exactly one weekly bar: expected {one_week_step:.2f}px, moved {actual_step:.2f}px')
+    older_title=page.locator('#chartDetailTitle').inner_text().strip()
+    older_detail=page.locator('#chartDetailText').inner_text().strip()
+    selected_label=chart.get_attribute('aria-label') or ''
+    if not older_title or not older_detail or older_title not in selected_label:
+        raise AssertionError('Older navigation did not select and highlight a week with accessible details')
     newer_button.click()
     page.wait_for_function("(x)=>{const s=document.querySelector('#weeklyChartScroller'),b=document.querySelector('#statsWeeksNewerBtn');return s.scrollLeft>=x-2&&b.disabled}",arg=newest_left,timeout=3000)
     if weekly_scroller.evaluate("(e)=>e.scrollLeft")<=older_left:
         raise AssertionError('Newer button did not return toward the newest weeks')
+    newer_title=page.locator('#chartDetailTitle').inner_text().strip()
+    if not newer_title or newer_title==older_title:
+        raise AssertionError('Newer navigation did not move the selected week forward by one bar')
+    if not (chart.get_attribute('aria-label') or '').startswith(newer_title):
+        raise AssertionError('Selected week accessibility label was not updated after Newer navigation')
     if not nav.is_hidden():
         raise AssertionError('Weekly chart still exposes the obsolete generic Older/Newer navigator')
     assert_boundaries('months','all',minimum=2)
