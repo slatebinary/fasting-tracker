@@ -193,6 +193,12 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     .screen:not(.active) { content-visibility:hidden; contain-intrinsic-size:1px 900px; }
     #chart, #fastTrendChart, #fastWeeksChart, #fastMonthsChart, #fastDistributionChart, #fastSuccessChart, #fastStartPatternChart, #fastCumulativeChart, #weightChart { contain:layout paint; }
     #fastTrendChart, #fastCumulativeChart { touch-action:pan-y; }
+    #statsWeeksView { overflow-x:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; }
+    .weeklyStatsControls { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; margin:0 0 10px; }
+    .weeklyStatsControl { display:flex; flex:1 1 135px; flex-direction:column; gap:4px; min-width:0; color:var(--muted); font-size:calc(.7647rem * var(--ft-text-scale)); font-weight:600; }
+    .weeklyStatsControl select { width:100%; min-width:0; margin:0; }
+    .weeklyStatsNavigation { display:flex; flex:1 1 100%; flex-wrap:wrap; gap:6px; }
+    .weeklyStatsNavigation button { flex:1 1 auto; min-width:0; }
     .statsVizView[hidden] { display:none !important; }
     .statsVizView canvas { width:100%; display:block; }
     #statsTimelineView { padding-bottom:4px; }
