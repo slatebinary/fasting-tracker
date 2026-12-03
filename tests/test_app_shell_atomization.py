@@ -491,7 +491,8 @@ assert "sameZone(deviceZone,tz)" in specialized_charts
 assert "buildStatsWeeklySummaryRowsFromDayTotals(thisWeekStart,tz,summaries,dayKeyFast" in specialized_charts
 assert "function buildStatsWeeklySummaryRowsFromDayTotals" in stats_weekly_builder
 assert "),weekCount,firstDay);" in specialized_charts
-assert "chartWidth=Math.min(20000/(window.devicePixelRatio||1)" in specialized_charts
+assert "desiredWidth=statsVizPrefs.weeksVisible==='all'||!weeks.length?viewportW" in specialized_charts
+assert "chartWidth=Math.min(Math.max(viewportW,20000/ratio)" in specialized_charts
 assert "for(let wi=7;wi>=0;wi--)" not in specialized_charts
 
 # Weekly chart display preferences are compact by default and user-configurable.
