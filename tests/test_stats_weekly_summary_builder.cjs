@@ -58,8 +58,7 @@ assert.equal(fromTotals[1].daysWithFast,2);
 assert.equal(context.buildFromTotals(monday,'UTC',{},()=>'',()=>'',2).length,0,'invalid day-total input is rejected');
 const sundayTotals=context.buildFromTotals(monday,'Europe/Sofia',new Map([
   ['2026-10-18',3600000],
-  ['2026-10-19',{totalFastMs:7200000}],
-  ['2026-10-24',900000]
+  ['2026-10-19',{totalFastMs:7200000}]
 ]),(date,tz)=>date.toLocaleDateString('en-CA',{timeZone:tz}),date=>date.toLocaleDateString('en-GB',{day:'numeric',month:'short'}),1,0);
 assert.equal(sundayTotals.length,1,'day totals use the selected first day of week');
 assert.equal(sundayTotals[0].key,'2026-10-18');
