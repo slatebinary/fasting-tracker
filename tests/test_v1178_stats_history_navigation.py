@@ -104,12 +104,10 @@ with sync_playwright() as p:
         raise AssertionError('Weekly chart navigation buttons have incorrect newest-edge states')
     newest_left=weekly_scroller.evaluate("(e)=>e.scrollLeft")
     older_button.click()
-    page.wait_for_function("(x)=>document.querySelector('#weeklyChartScroller').scrollLeft<x-2",arg=newest_left,timeout=3000)
-    if newer_button.is_disabled():
-        raise AssertionError('Newer button was not enabled after moving to older weeks')
+    page.wait_for_function("(x)=>{const s=document.querySelector('#weeklyChartScroller'),b=document.querySelector('#statsWeeksNewerBtn');return s.scrollLeft<x-2&&!b.disabled}",arg=newest_left,timeout=3000)
     older_left=weekly_scroller.evaluate("(e)=>e.scrollLeft")
     newer_button.click()
-    page.wait_for_function("(x)=>document.querySelector('#weeklyChartScroller').scrollLeft>=x-2",arg=newest_left,timeout=3000)
+    page.wait_for_function("(x)=>{const s=document.querySelector('#weeklyChartScroller'),b=document.querySelector('#statsWeeksNewerBtn');return s.scrollLeft>=x-2&&b.disabled}",arg=newest_left,timeout=3000)
     if weekly_scroller.evaluate("(e)=>e.scrollLeft")<=older_left:
         raise AssertionError('Newer button did not return toward the newest weeks')
     if not nav.is_hidden():
