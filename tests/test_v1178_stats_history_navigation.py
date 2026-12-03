@@ -70,20 +70,28 @@ with sync_playwright() as p:
 
     assert_boundaries('timeline',minimum=100)
     assert_boundaries('trend','all',minimum=100)
-    assert_boundaries('weeks',minimum=52)
-    # Full history remains navigable, while the weekly chart is capped at 52 bars.
-    if int(slider.get_attribute('max') or 0)<52:
-        raise AssertionError('Weeks navigator no longer spans the complete history')
+    # Weekly history uses its own continuous horizontal scroller, not the
+    # generic Older/Newer navigator. The full series must extend beyond the
+    # viewport and remain scrollable in both directions.
+    weekly_scroller=page.locator('#weeklyChartScroller')
+    if weekly_scroller.is_hidden():
+        raise AssertionError('Weekly chart horizontal scroller is not visible')
     chart=page.locator('#fastWeeksChart')
-    chart_width=chart.evaluate("(e)=>parseFloat(e.style.width)||e.clientWidth")
-    if chart_width>700:
-        raise AssertionError(f'Weeks chart exceeds its compact 52-week viewport ({chart_width}px)')
-    slider.fill('0');page.wait_for_timeout(60)
-    if chart.evaluate("(e)=>parseFloat(e.style.width)||e.clientWidth")>700:
-        raise AssertionError('Oldest-week selection expanded the weekly chart beyond its 52-week window')
-    slider.fill(slider.get_attribute('max'));page.wait_for_timeout(60)
-    if chart.evaluate("(e)=>parseFloat(e.style.width)||e.clientWidth")>700:
-        raise AssertionError('Newest-week selection expanded the weekly chart beyond its 52-week window')
+    if chart.is_hidden():
+        raise AssertionError('Weekly chart is not visible')
+    dimensions=weekly_scroller.evaluate("(e)=>({client:e.clientWidth,scroll:e.scrollWidth,chart:e.querySelector('#fastWeeksChart')?.getBoundingClientRect().width||0})")
+    if dimensions['scroll']<=dimensions['client'] or dimensions['chart']<=dimensions['client']:
+        raise AssertionError(f'Weekly history does not overflow its viewport for horizontal scrolling: {dimensions}')
+    weekly_scroller.evaluate("e=>{e.scrollLeft=e.scrollWidth}")
+    page.wait_for_timeout(60)
+    if weekly_scroller.evaluate("(e)=>e.scrollLeft")<=0:
+        raise AssertionError('Weekly chart cannot scroll to older history')
+    weekly_scroller.evaluate("e=>{e.scrollLeft=0}")
+    page.wait_for_timeout(60)
+    if weekly_scroller.evaluate("(e)=>e.scrollLeft")!=0:
+        raise AssertionError('Weekly chart cannot return to its newest-history edge')
+    if not nav.is_hidden():
+        raise AssertionError('Weekly chart still exposes the obsolete generic Older/Newer navigator')
     assert_boundaries('months','all',minimum=2)
     assert_boundaries('success','all',minimum=2)
     assert_boundaries('cumulative','all',minimum=100)
