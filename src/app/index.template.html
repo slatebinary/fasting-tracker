@@ -418,13 +418,10 @@ layout: null
               <option value="0" data-i18n="stats.weekStartSunday">Sunday</option>
             </select>
           </label>
-          <div class="weeklyStatsNavigation" role="group" aria-label="Weekly period navigation" data-i18n-aria="stats.weeksNavigation">
-            <button type="button" class="secondary" id="statsWeeksOlderBtn" data-i18n="stats.weeksOlder">Older</button>
-            <button type="button" class="secondary" id="statsWeeksNewerBtn" data-i18n="stats.weeksNewer">Newer</button>
-            <button type="button" class="secondary" id="statsWeeksLatestBtn" data-i18n="stats.weeksLatest">Latest</button>
-          </div>
         </div>
-        <canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours for the last 8 weeks" data-i18n-aria="a11y.fastWeeksChart"></canvas>
+        <div class="weeklyChartScroller" id="weeklyChartScroller" role="region" tabindex="0" aria-label="Scrollable weekly fasting chart" data-i18n-aria="a11y.fastWeeksScroller">
+          <canvas id="fastWeeksChart" width="660" height="260" role="img" tabindex="0" aria-label="Weekly fasting hours" data-i18n-aria="a11y.fastWeeksChart"></canvas>
+        </div>
       </div>
       <div class="statsVizView" id="statsMonthsView" hidden>
         <canvas id="fastMonthsChart" width="660" height="260" role="img" tabindex="0" aria-label="Monthly fasting hours" data-i18n-aria="a11y.fastMonthsChart"></canvas>
