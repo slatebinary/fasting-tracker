@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.54" />
+  <meta name="ft-app-version" content="1.21.55" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2075,7 +2075,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.54';
+  const APP_VERSION = '1.21.55';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -5632,12 +5632,13 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   }
 
   function fastPassesHistoryFilter(record, spec=historyFilterSpec()) {
-    const key=dayKey(record.end,record.timeZone);
-    if(spec.from&&key<spec.from)return false; if(spec.to&&key>spec.to)return false;
-    const hours=recordMs(record)/3600000; if(spec.min!=null&&hours<spec.min)return false; if(spec.max!=null&&hours>spec.max)return false;
-    const met=recordMetGoal(record); if(spec.target==='reached'&&!met)return false; if(spec.target==='missed'&&met)return false; if(spec.target==='excused'&&!isExcusedStop(record))return false;
-    const edited=Array.isArray(record.editHistory)&&record.editHistory.length>0; if(spec.edited==='edited'&&!edited)return false; if(spec.edited==='original'&&edited)return false;
-    return true;
+    return fastHistoryRecordPassesFilter({
+      dayKey:dayKey(record.end,record.timeZone),
+      durationMs:recordMs(record),
+      metGoal:recordMetGoal(record),
+      excused:isExcusedStop(record),
+      edited:Array.isArray(record.editHistory)&&record.editHistory.length>0
+    },spec);
   }
 
   function historyFilterActive(spec=historyFilterSpec()) { return !!(spec.from||spec.to||spec.min!=null||spec.max!=null||spec.target!=='all'||spec.edited!=='all'); }
@@ -10131,6 +10132,24 @@ function resolveFastHistoryRangeCutoff(range, nowMs = Date.now()) {
   cutoff.setDate(day);
   cutoff.setHours(0, 0, 0, 0);
   return cutoff.getTime();
+}
+// Pure Fast History filter matching. Date-key and duration calculations remain in the app adapter.
+function fastHistoryRecordPassesFilter(record, spec = {}) {
+  if (!record) return false;
+  const key = record.dayKey;
+  if (spec.from && key < spec.from) return false;
+  if (spec.to && key > spec.to) return false;
+  const hours = Number(record.durationMs) / 3600000;
+  if (spec.min != null && hours < spec.min) return false;
+  if (spec.max != null && hours > spec.max) return false;
+  const met = !!record.metGoal;
+  if (spec.target === 'reached' && !met) return false;
+  if (spec.target === 'missed' && met) return false;
+  if (spec.target === 'excused' && !record.excused) return false;
+  const edited = !!record.edited;
+  if (spec.edited === 'edited' && !edited) return false;
+  if (spec.edited === 'original' && edited) return false;
+  return true;
 }
   function compareVersions(a, b) {
     const pa = String(a).split('.').map(x => Number.parseInt(x, 10) || 0);
