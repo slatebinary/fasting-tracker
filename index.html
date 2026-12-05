@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.53" />
+  <meta name="ft-app-version" content="1.21.54" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -197,9 +197,13 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     .weeklyStatsControls { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; margin:0 0 10px; }
     .weeklyStatsControl { display:flex; flex:1 1 135px; flex-direction:column; gap:4px; min-width:0; color:var(--muted); font-size:calc(.7647rem * var(--ft-text-scale)); font-weight:600; }
     .weeklyStatsControl select { width:100%; min-width:0; margin:0; }
-    .weeklyChartNavigation { display:flex; justify-content:space-between; gap:8px; margin:6px 0 8px; }
-    .weeklyChartNavButton { min-width:84px; padding:7px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); font:600 calc(.82rem * var(--ft-text-scale)) -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .weeklyChartNavigation { display:grid; grid-template-columns:auto minmax(60px,1fr) auto; align-items:center; gap:8px; margin:10px 0 4px; }
+    .weeklyChartNavButton { min-width:84px; min-height:42px; padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); font:600 calc(.82rem * var(--ft-text-scale)) -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; white-space:nowrap; }
     .weeklyChartNavButton:disabled { opacity:.42; }
+    .weeklyChartNavigation input[type="range"] { display:block; width:100%; min-width:0; margin:0; accent-color:var(--accent); cursor:pointer; touch-action:pan-x pan-y; }
+    .weeklyChartNavigation input[type="range"]:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+    .weeklyChartNavigation button { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+    @media (max-width:360px) { .weeklyChartNavigation { grid-template-columns:auto minmax(40px,1fr) auto; gap:5px; } .weeklyChartNavButton { min-width:0; padding:8px 9px; } }
     .weeklyChartScroller { min-width:0; max-width:100%; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior-inline:contain; scrollbar-width:thin; }
     .weeklyChartScroller #fastWeeksChart { display:block; width:auto; min-width:100%; height:260px; touch-action:pan-x pan-y; } 
     .statsVizView[hidden] { display:none !important; }
@@ -1179,6 +1183,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
         </div>
         <div class="weeklyChartNavigation" id="weeklyChartNavigation" role="group" aria-label="Weekly period navigation" data-i18n-aria="stats.weeksNavigation">
           <button type="button" class="weeklyChartNavButton" id="statsWeeksOlderBtn" data-i18n="stats.weeksOlder">Older</button>
+          <input id="statsWeeksRange" type="range" min="0" max="0" step="1" value="0" aria-label="Browse weekly fasting history, oldest on the left and newest on the right" data-i18n-aria="stats.weeksRangeBrowse" />
           <button type="button" class="weeklyChartNavButton" id="statsWeeksNewerBtn" data-i18n="stats.weeksNewer">Newer</button>
         </div>
         <div class="weeklyChartScroller" id="weeklyChartScroller" role="region" tabindex="0" aria-label="Scrollable weekly fasting chart" data-i18n-aria="a11y.fastWeeksScroller">
@@ -2063,14 +2068,14 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
   const BACKUP_VERSION = 2;
   const BACKUP_MIN_VERSION = 1; // Keep one older external-backup generation importable.
   // Increment only when canonical English source wording intentionally changes.
-  const I18N_SOURCE_REVISION = 51;
+  const I18N_SOURCE_REVISION = 52;
   const LANGUAGE_META = Object.freeze({
     en: Object.freeze({ locale: 'en', dir: 'ltr', label: 'English', manifestSuffix: '', appTitle: 'Fasting' }),
     bg: Object.freeze({ locale: 'bg', dir: 'ltr', label: 'Български', manifestSuffix: '-bg', appTitle: 'Гладуване' }),
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.53';
+  const APP_VERSION = '1.21.54';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -6980,16 +6985,25 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   }
 
   function syncWeeklyChartNavigation() {
-    const older=el('statsWeeksOlderBtn'),newer=el('statsWeeksNewerBtn');
+    const older=el('statsWeeksOlderBtn'),newer=el('statsWeeksNewerBtn'),slider=el('statsWeeksRange');
     if(!older||!newer)return;
     const weeks=buildWeeklySummaries();
-    if(!weeks.length){older.disabled=true;newer.disabled=true;return;}
-    // The buttons follow the selected data point, never the viewport edges.
+    if(!weeks.length){
+      older.disabled=true;newer.disabled=true;
+      if(slider){slider.min='0';slider.max='0';slider.value='0';slider.disabled=true;slider.setAttribute('aria-valuetext','');}
+      return;
+    }
+    // Buttons and range slider follow the selected data point, never viewport edges.
     // With no explicit selection, navigation starts from the newest week.
     const selectedIndex=weeks.findIndex(week=>week.key===weekSelectedKey);
     const currentIndex=selectedIndex>=0?selectedIndex:weeks.length-1;
     older.disabled=currentIndex<=0;
     newer.disabled=currentIndex>=weeks.length-1;
+    if(slider){
+      slider.min='0';slider.max=String(weeks.length-1);slider.value=String(currentIndex);
+      slider.disabled=weeks.length<2;
+      slider.setAttribute('aria-valuetext',t('stats.weekOf',{date:weeks[currentIndex].label}));
+    }
   }
 
   function shiftWeeklyChart(direction) {
@@ -7018,6 +7032,21 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       else if(barRight>viewportRight)target=barRight-scroller.clientWidth;
       const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth);
       scroller.scrollLeft=Math.max(0,Math.min(maxScroll,target));
+    }
+    syncWeeklyChartNavigation();
+  }
+
+  function navigateWeeklyChartToIndex(index) {
+    const scroller=el('weeklyChartScroller'),weeks=buildWeeklySummaries();
+    if(!scroller||!weeks.length)return;
+    const targetIndex=Math.max(0,Math.min(weeks.length-1,Math.round(Number(index)||0)));
+    if(!selectWeeklySummary(weeks[targetIndex]))return;
+    // Center direct slider selections in the chart viewport, matching Weight navigation.
+    const bar=weekInteractiveLayout[targetIndex];
+    if(bar){
+      const pointX=bar.x+bar.w/2;
+      const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth);
+      scroller.scrollLeft=Math.max(0,Math.min(maxScroll,pointX-scroller.clientWidth/2));
     }
     syncWeeklyChartNavigation();
   }
@@ -11267,6 +11296,7 @@ function mergeImportedData(imported) {
   el('statsHistoryOlderBtn')?.addEventListener('click',()=>shiftStatsHistory(-1));
   el('statsHistoryNewerBtn')?.addEventListener('click',()=>shiftStatsHistory(1));
   el('statsHistoryRange')?.addEventListener('input',()=>selectStatsHistoryIndex(Number(el('statsHistoryRange').value)));
+  el('statsWeeksRange')?.addEventListener('input',()=>navigateWeeklyChartToIndex(Number(el('statsWeeksRange').value)));
   el('statsChartDataBtn').addEventListener('click',()=>{const box=el('statsChartData'),btn=el('statsChartDataBtn');box.hidden=!box.hidden;btn.setAttribute('aria-expanded',String(!box.hidden));btn.textContent=box.hidden?t('a11y.showChartData'):t('a11y.hideChartData');renderStatsChartData();if(!box.hidden)box.setAttribute('tabindex','0');});
   el('chart').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el('statsChartDataBtn').click();if(!el('statsChartData').hidden)el('statsChartData').focus();}});
   el('diagnosticExportBtn').addEventListener('click',exportDiagnostics);

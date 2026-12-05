@@ -1,6 +1,6 @@
 {
-  "sourceRevision": 51,
-  "appVersion": "1.21.53",
+  "sourceRevision": 52,
+  "appVersion": "1.21.54",
   "language": "en",
   "strings": {
     "backup.tierMonthly": "monthly",
@@ -1238,6 +1238,7 @@
     "stats.weeksNewer": "Newer",
     "stats.weeksLatest": "Latest",
     "stats.weeksNavigation": "Weekly period navigation",
+    "stats.weeksRangeBrowse": "Browse weekly fasting history, oldest on the left and newest on the right",
     "a11y.fastWeeksScroller": "Weekly chart. Scroll horizontally to browse older weeks."
   }
 }
