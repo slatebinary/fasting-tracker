@@ -1,3 +1,9 @@
+## v1.21.54 — 2026-12-05
+
+- Add a horizontal week-range slider between Older and Newer in Statistics → Weeks, matching the Weight chart navigator.
+- Allow direct selection of any week across the complete history; synchronize the slider with chart-bar selection and Older/Newer navigation, and bring directly selected weeks into view.
+- Localize the slider's accessible name in English, Bulgarian and Spanish. No fasting or Weight records, IndexedDB schema or backup format changes.
+
 ## v1.21.53 — 2026-12-03
 
 - Make the selected weekly-statistics bar easier to distinguish in every appearance mode by using the active theme's surface and text colours for its double outline instead of a fixed white stroke.

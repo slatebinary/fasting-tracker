@@ -334,6 +334,7 @@
   el('statsHistoryOlderBtn')?.addEventListener('click',()=>shiftStatsHistory(-1));
   el('statsHistoryNewerBtn')?.addEventListener('click',()=>shiftStatsHistory(1));
   el('statsHistoryRange')?.addEventListener('input',()=>selectStatsHistoryIndex(Number(el('statsHistoryRange').value)));
+  el('statsWeeksRange')?.addEventListener('input',()=>navigateWeeklyChartToIndex(Number(el('statsWeeksRange').value)));
   el('statsChartDataBtn').addEventListener('click',()=>{const box=el('statsChartData'),btn=el('statsChartDataBtn');box.hidden=!box.hidden;btn.setAttribute('aria-expanded',String(!box.hidden));btn.textContent=box.hidden?t('a11y.showChartData'):t('a11y.hideChartData');renderStatsChartData();if(!box.hidden)box.setAttribute('tabindex','0');});
   el('chart').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el('statsChartDataBtn').click();if(!el('statsChartData').hidden)el('statsChartData').focus();}});
   el('diagnosticExportBtn').addEventListener('click',exportDiagnostics);

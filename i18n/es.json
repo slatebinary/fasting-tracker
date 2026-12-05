@@ -1234,5 +1234,6 @@
   "stats.weeksNewer": "Siguientes",
   "stats.weeksLatest": "Más recientes",
   "stats.weeksNavigation": "Navegación del periodo semanal",
+  "stats.weeksRangeBrowse": "Explorar el historial semanal de ayuno: las semanas más antiguas a la izquierda y las más recientes a la derecha",
   "a11y.fastWeeksScroller": "Gráfico semanal. Desplázate horizontalmente para consultar semanas anteriores."
 }

@@ -483,6 +483,7 @@ ok("fastProgressTrack.style.setProperty('--fast-progress-angle'" in index, 'prog
 for ident in ['statsTimelineView','statsCalendarView','statsTrendView','statsWeeksView','fastCalendar','fastTrendChart','fastWeeksChart']:
     ok(f'id="{ident}"' in index, f'missing statistics visualization element {ident}')
 ok('id="statsVizGroupSwitcher"' in index and 'id="statsVizSelect"' in index and all(f'value="{mode}"' in index for mode in ('timeline','calendar','trend','weeks','months','distribution','success','startpattern','cumulative')), 'statistics visualization navigator incomplete')
+ok('id="statsWeeksRange"' in index and 'type="range"' in index[index.find('id="weeklyChartNavigation"'):index.find('id="weeklyChartScroller"')] and 'data-i18n-aria="stats.weeksRangeBrowse"' in index, 'weekly history range slider missing or not localized')
 ok('function renderFastCalendar()' in index and 'function drawFastTrendChart()' in index and 'function drawFastWeeksChart()' in index, 'statistics visualization renderers missing')
 ok("el('fastTrendChart').addEventListener('pointerdown', handleTrendPointer)" in index and "el('fastWeeksChart').addEventListener('pointerdown', handleWeeksPointer)" in index, 'trend/week chart interactions missing')
 ok("el('calendarPrevBtn').addEventListener('click'" in index and "el('calendarNextBtn').addEventListener('click'" in index, 'calendar month navigation missing')

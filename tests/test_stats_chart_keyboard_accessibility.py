@@ -71,6 +71,12 @@ with sync_playwright() as p:
     # Move one week older so both native buttons are enabled before testing keyboard focus.
     page.locator("#statsWeeksOlderBtn").click()
     page.wait_for_timeout(80)
+    week_range = page.locator("#statsWeeksRange")
+    if week_range.get_attribute("type") != "range" or not week_range.get_attribute("data-i18n-aria"):
+        raise AssertionError("Weekly range slider must be a localized native range input")
+    week_range.focus()
+    if page.evaluate("document.activeElement?.id") != "statsWeeksRange":
+        raise AssertionError("Weekly range slider is not keyboard focusable")
     for selector in ("#statsWeeksOlderBtn", "#statsWeeksNewerBtn"):
         button = page.locator(selector)
         if button.get_attribute("type") != "button" or not button.get_attribute("data-i18n"):

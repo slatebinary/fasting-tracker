@@ -33,16 +33,25 @@
   }
 
   function syncWeeklyChartNavigation() {
-    const older=el('statsWeeksOlderBtn'),newer=el('statsWeeksNewerBtn');
+    const older=el('statsWeeksOlderBtn'),newer=el('statsWeeksNewerBtn'),slider=el('statsWeeksRange');
     if(!older||!newer)return;
     const weeks=buildWeeklySummaries();
-    if(!weeks.length){older.disabled=true;newer.disabled=true;return;}
-    // The buttons follow the selected data point, never the viewport edges.
+    if(!weeks.length){
+      older.disabled=true;newer.disabled=true;
+      if(slider){slider.min='0';slider.max='0';slider.value='0';slider.disabled=true;slider.setAttribute('aria-valuetext','');}
+      return;
+    }
+    // Buttons and range slider follow the selected data point, never viewport edges.
     // With no explicit selection, navigation starts from the newest week.
     const selectedIndex=weeks.findIndex(week=>week.key===weekSelectedKey);
     const currentIndex=selectedIndex>=0?selectedIndex:weeks.length-1;
     older.disabled=currentIndex<=0;
     newer.disabled=currentIndex>=weeks.length-1;
+    if(slider){
+      slider.min='0';slider.max=String(weeks.length-1);slider.value=String(currentIndex);
+      slider.disabled=weeks.length<2;
+      slider.setAttribute('aria-valuetext',t('stats.weekOf',{date:weeks[currentIndex].label}));
+    }
   }
 
   function shiftWeeklyChart(direction) {
@@ -71,6 +80,21 @@
       else if(barRight>viewportRight)target=barRight-scroller.clientWidth;
       const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth);
       scroller.scrollLeft=Math.max(0,Math.min(maxScroll,target));
+    }
+    syncWeeklyChartNavigation();
+  }
+
+  function navigateWeeklyChartToIndex(index) {
+    const scroller=el('weeklyChartScroller'),weeks=buildWeeklySummaries();
+    if(!scroller||!weeks.length)return;
+    const targetIndex=Math.max(0,Math.min(weeks.length-1,Math.round(Number(index)||0)));
+    if(!selectWeeklySummary(weeks[targetIndex]))return;
+    // Center direct slider selections in the chart viewport, matching Weight navigation.
+    const bar=weekInteractiveLayout[targetIndex];
+    if(bar){
+      const pointX=bar.x+bar.w/2;
+      const maxScroll=Math.max(0,scroller.scrollWidth-scroller.clientWidth);
+      scroller.scrollLeft=Math.max(0,Math.min(maxScroll,pointX-scroller.clientWidth/2));
     }
     syncWeeklyChartNavigation();
   }

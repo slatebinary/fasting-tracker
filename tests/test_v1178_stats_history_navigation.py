@@ -77,8 +77,13 @@ with sync_playwright() as p:
     chart=page.locator('#fastWeeksChart')
     older_button=page.locator('#statsWeeksOlderBtn')
     newer_button=page.locator('#statsWeeksNewerBtn')
-    if weekly_scroller.is_hidden() or chart.is_hidden() or older_button.is_hidden() or newer_button.is_hidden():
+    week_range=page.locator('#statsWeeksRange')
+    if weekly_scroller.is_hidden() or chart.is_hidden() or older_button.is_hidden() or newer_button.is_hidden() or week_range.is_hidden():
         raise AssertionError('Weekly chart or its navigation controls are missing')
+    if week_range.get_attribute('type')!='range' or int(week_range.get_attribute('max') or 0)<100:
+        raise AssertionError('Weekly range slider must cover the complete history')
+    if int(week_range.input_value())!=int(week_range.get_attribute('max')):
+        raise AssertionError('Weekly range slider must initially select the newest week')
     dimensions=weekly_scroller.evaluate("(e)=>({client:e.clientWidth,scroll:e.scrollWidth,chart:e.querySelector('#fastWeeksChart')?.getBoundingClientRect().width||0})")
     if dimensions['scroll']<=dimensions['client'] or dimensions['chart']<=dimensions['client']:
         raise AssertionError(f'Weekly history does not overflow its viewport: {dimensions}')
@@ -89,8 +94,24 @@ with sync_playwright() as p:
     if older_button.is_disabled() or not newer_button.is_disabled():
         raise AssertionError('At the initial newest selection, Older/Newer boundary states are incorrect')
 
+    # Direct slider selection must reach both history boundaries and keep the chart selection in view.
+    newest_index=int(week_range.get_attribute('max'))
+    newest_title=page.locator('#chartDetailTitle').inner_text().strip()
+    week_range.evaluate("(e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));}",0)
+    page.wait_for_timeout(70)
+    oldest_title=page.locator('#chartDetailTitle').inner_text().strip()
+    if int(week_range.input_value())!=0 or not older_button.is_disabled() or newer_button.is_disabled() or oldest_title==newest_title:
+        raise AssertionError('Weekly range slider did not select the oldest week and update navigation boundaries')
+    if weekly_scroller.evaluate("(e)=>e.scrollLeft")>weekly_scroller.evaluate("(e)=>e.clientWidth"):
+        raise AssertionError('Selecting the oldest week with the slider did not bring it into view')
+    week_range.evaluate("(e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));}",newest_index)
+    page.wait_for_timeout(70)
+    if int(week_range.input_value())!=newest_index or older_button.is_disabled() or not newer_button.is_disabled():
+        raise AssertionError('Weekly range slider did not return to the newest week')
+
     def move_one_week(button, opposite, direction):
         previous=page.locator('#chartDetailTitle').inner_text().strip()
+        previous_index=int(week_range.input_value())
         button.click()
         page.wait_for_function(
             "(old)=>{const title=document.querySelector('#chartDetailTitle')?.textContent?.trim()||'';return title.length>0&&title!==old}",
@@ -99,6 +120,10 @@ with sync_playwright() as p:
         current=page.locator('#chartDetailTitle').inner_text().strip()
         detail=page.locator('#chartDetailText').inner_text().strip()
         label=chart.get_attribute('aria-label') or ''
+        current_index=int(week_range.input_value())
+        expected_index=previous_index+(-1 if direction=='Older' else 1)
+        if current_index!=expected_index:
+            raise AssertionError(f'{direction}: range slider did not track the exact one-week selection')
         if not current or not detail or current not in label:
             raise AssertionError(f'{direction}: selected-week details or accessible label did not update')
         return current
