@@ -1,3 +1,9 @@
+## v1.21.55 — 2026-12-05
+
+- Extract Fast History date, duration, target-result, excused-stop and edit-state filtering into a standalone pure policy.
+- Preserve inclusive date/duration boundaries and existing filter semantics; add deterministic coverage for individual and combined filters, including malformed/missing values.
+- No user-facing behaviour, fasting or Weight records, IndexedDB schema, or backup-format changes.
+
 ## v1.21.54 — 2026-12-05
 
 - Add a horizontal week-range slider between Older and Newer in Statistics → Weeks, matching the Weight chart navigator.
