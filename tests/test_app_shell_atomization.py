@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 97, f"Expected ninety-seven ordered app fragments, found {len(parts)}"
+assert len(parts) == 98, f"Expected ninety-eight ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -633,3 +633,10 @@ assert "function resolveBackupDateRangePolicy" not in import_workflows
 backup_signature = (source / "js" / "43zi-backup-dataset-signature-policy.js").read_text(encoding="utf-8")
 assert "function buildBackupDatasetSignature" in backup_signature
 assert "function buildBackupDatasetSignature" not in (source / "js" / "40-backup-export.js").read_text(encoding="utf-8")
+
+# Fast History batch restore overlap validation is a pure policy; orchestration only adapts records.
+fast_restore_policy = (source / "js" / "43zu-fast-history-restore-overlap-policy.js").read_text(encoding="utf-8")
+assert "function fastRestoreIntervalsAreDisjoint" in fast_restore_policy
+fast_history_management = (source / "js" / "21-fast-history-management.js").read_text(encoding="utf-8")
+assert "return fastRestoreIntervalsAreDisjoint(intervals,candidates)" in fast_history_management
+assert "function fastRestoreIntervalsAreDisjoint" not in fast_history_management

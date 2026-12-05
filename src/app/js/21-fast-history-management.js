@@ -75,8 +75,8 @@
   function canRestoreFastBatch(records){
     const intervals=data.records.map(r=>[new Date(r.start).getTime(),new Date(r.end).getTime()]);
     if(data.activeStart) intervals.push([new Date(data.activeStart).getTime(),Date.now()+FUTURE_TOLERANCE_MS]);
-    for(const r of records){const a=new Date(r.start).getTime(),b=new Date(r.end).getTime();if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return false;for(const [x,y] of intervals)if(a<y&&b>x)return false;intervals.push([a,b]);}
-    return true;
+    const candidates=records.map(r=>[new Date(r.start).getTime(),new Date(r.end).getTime()]);
+    return fastRestoreIntervalsAreDisjoint(intervals,candidates);
   }
 
   function bulkDeleteFasts(ids=[...selectedFastIds],showConfirm=true){

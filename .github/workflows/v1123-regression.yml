@@ -235,6 +235,7 @@ jobs:
           node tests/test_fast_encouragement_policy.cjs
           node tests/test_fast_history_range_cutoff_policy.cjs
           node tests/test_fast_history_filter_policy.cjs
+          node tests/test_fast_history_restore_overlap_policy.cjs
           node tests/test_highest_target_streak_policy.cjs
           node tests/test_fasting_record_completion_policy.cjs
           node tests/test_non_fasting_period_policy.cjs
