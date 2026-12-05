@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 96, f"Expected ninety-six ordered app fragments, found {len(parts)}"
+assert len(parts) == 97, f"Expected ninety-seven ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -77,6 +77,12 @@ assert "function fastingRecordDurationMs" in fast_record_policy
 assert "function fastingRecordMetGoal" in fast_record_policy
 assert "function fastingRecordDurationMs" not in (source / "js" / "20-time-fast-history.js").read_text(encoding="utf-8")
 assert "function fastingRecordMetGoal" not in (source / "js" / "20-time-fast-history.js").read_text(encoding="utf-8")
+fast_history_filter = (source / "js" / "43zt-fast-history-filter-policy.js").read_text(encoding="utf-8")
+assert "function fastHistoryRecordPassesFilter" in fast_history_filter
+fast_history_management = (source / "js" / "21-fast-history-management.js").read_text(encoding="utf-8")
+assert "fastHistoryRecordPassesFilter(" in fast_history_management
+assert "function fastPassesHistoryFilter" in fast_history_management
+assert "if(spec.target==='reached'&&!met)return false" not in fast_history_management
 science_stage_policy = (source / "js" / "43zo-fasting-science-stage-policy.js").read_text(encoding="utf-8")
 assert "function resolveFastingScienceStageIndex" in science_stage_policy
 science_stage_history = (source / "js" / "20-time-fast-history.js").read_text(encoding="utf-8")

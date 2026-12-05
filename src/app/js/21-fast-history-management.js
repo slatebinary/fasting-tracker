@@ -9,12 +9,13 @@
   }
 
   function fastPassesHistoryFilter(record, spec=historyFilterSpec()) {
-    const key=dayKey(record.end,record.timeZone);
-    if(spec.from&&key<spec.from)return false; if(spec.to&&key>spec.to)return false;
-    const hours=recordMs(record)/3600000; if(spec.min!=null&&hours<spec.min)return false; if(spec.max!=null&&hours>spec.max)return false;
-    const met=recordMetGoal(record); if(spec.target==='reached'&&!met)return false; if(spec.target==='missed'&&met)return false; if(spec.target==='excused'&&!isExcusedStop(record))return false;
-    const edited=Array.isArray(record.editHistory)&&record.editHistory.length>0; if(spec.edited==='edited'&&!edited)return false; if(spec.edited==='original'&&edited)return false;
-    return true;
+    return fastHistoryRecordPassesFilter({
+      dayKey:dayKey(record.end,record.timeZone),
+      durationMs:recordMs(record),
+      metGoal:recordMetGoal(record),
+      excused:isExcusedStop(record),
+      edited:Array.isArray(record.editHistory)&&record.editHistory.length>0
+    },spec);
   }
 
   function historyFilterActive(spec=historyFilterSpec()) { return !!(spec.from||spec.to||spec.min!=null||spec.max!=null||spec.target!=='all'||spec.edited!=='all'); }
