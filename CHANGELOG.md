@@ -1,3 +1,10 @@
+## v1.21.56 — 2026-12-05
+
+- Extract deleted-fast batch-restore interval validation into a standalone pure policy.
+- Preserve existing overlap semantics: reject invalid intervals and overlaps with existing or same-batch records while allowing adjacent intervals.
+- Add deterministic coverage for interval boundaries, nested/partial overlaps, invalid timestamps, and input immutability.
+- No user-visible behaviour, stored records, IndexedDB schema, migrations, or backup-format changes.
+
 ## v1.21.55 — 2026-12-05
 
 - Extract Fast History date, duration, target-result, excused-stop and edit-state filtering into a standalone pure policy.
