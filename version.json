@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.53",
-  "released": "2026-12-03",
-  "notes": "Improve weekly selection contrast and make Older/Newer navigate every consecutive week across the complete history, bringing off-screen selections into view and stopping only at the true history boundaries.",
+  "version": "1.21.54",
+  "released": "2026-12-05",
+  "notes": "Add a localized, horizontally adjustable week-range slider between Older and Newer in Statistics → Weeks, synchronized with direct chart selection and full-history navigation.",
   "entry": "./index.html",
   "shell": [
     "./",

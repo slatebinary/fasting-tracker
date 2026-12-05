@@ -1234,5 +1234,6 @@
   "stats.weeksNewer": "Newer",
   "stats.weeksLatest": "Latest",
   "stats.weeksNavigation": "Weekly period navigation",
+  "stats.weeksRangeBrowse": "Browse weekly fasting history, oldest on the left and newest on the right",
   "a11y.fastWeeksScroller": "Weekly chart. Scroll horizontally to browse older weeks."
 }
