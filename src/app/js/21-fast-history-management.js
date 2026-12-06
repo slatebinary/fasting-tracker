@@ -21,7 +21,7 @@
   function historyFilterActive(spec=historyFilterSpec()) { return !!(spec.from||spec.to||spec.min!=null||spec.max!=null||spec.target!=='all'||spec.edited!=='all'); }
   function weightFilterSpec() { return {from:el('weightFilterFrom')?.value||'',to:el('weightFilterTo')?.value||'',includeDeleted:el('weightIncludeDeleted')?.checked!==false}; }
   function weightFilterActive(spec=weightFilterSpec()) { return !!(spec.from||spec.to); }
-  function weightPassesFilter(record,spec=weightFilterSpec()){const key=dayKey(record.when,record.timeZone);return !(spec.from&&key<spec.from)&&!(spec.to&&key>spec.to);}
+  function weightPassesFilter(record,spec=weightFilterSpec()){return weightHistoryRecordPassesFilter({dayKey:dayKey(record.when,record.timeZone)},spec);}
 
   function fastHistoryRecordsForDisplay(sortedDesc) {
     const cutoff = historyRange === 'recent7' || historyRange === 'all' ? null : resolveFastHistoryRangeCutoff(historyRange);
