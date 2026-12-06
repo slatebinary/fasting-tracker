@@ -49,17 +49,15 @@
   }
 
   function intervalOverlaps(start, end, excludeId = null) {
-    const s = start.getTime(), e = end.getTime();
-    for (const r of data.records) {
-      if (r.id === excludeId) continue;
-      const rs = new Date(r.start).getTime(), re = new Date(r.end).getTime();
-      if (s < re && e > rs) return true;
-    }
-    if (data.activeStart) {
-      const as = new Date(data.activeStart).getTime(), ae = Date.now();
-      if (s < ae && e > as) return true;
-    }
-    return false;
+    const records = data.records.map(record => ({
+      id:record.id,
+      startMs:new Date(record.start).getTime(),
+      endMs:new Date(record.end).getTime()
+    }));
+    const activeStartMs = data.activeStart ? new Date(data.activeStart).getTime() : null;
+    return manualEntryIntervalOverlapsPolicy(
+      start.getTime(), end.getTime(), records, activeStartMs, Date.now(), excludeId
+    );
   }
 
   function fastingRecordCoreEqual(a, b) {
