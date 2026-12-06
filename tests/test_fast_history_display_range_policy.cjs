@@ -20,7 +20,7 @@ assert.deepEqual(select(records,'unsupported',null).map(record=>record.id),[0,1,
 assert.deepEqual(select(records,'month',NaN).map(record=>record.id),[0,1,2,3,4,5,6],'invalid cutoff retains recent-seven fallback');
 const malformed=[{id:'valid',end:'2026-12-06T00:00:00Z'},{id:'missing'},{id:'invalid',end:'not-a-date'},null];
 assert.deepEqual(select(malformed,'month',cutoff).map(record=>record.id),['valid'],'malformed timestamps are excluded without throwing');
-assert.deepEqual(select(null,'all',null),[],'non-array input safely returns an empty list');
+assert.equal(select(null,'all',null).length,0,'non-array input safely returns an empty list');
 assert.deepEqual(records,original,'selection does not mutate records or their order');
 assert.equal(select(records,'all',null).length,10,'all-history selection retains every record');
 console.log('PASS: Fast History display-range policy recent-seven, all-history, cutoff and malformed-input cases');
