@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.59",
+  "version": "1.21.60",
   "released": "2026-12-06",
-  "notes": "Extract manual Fast Edit material-change confirmation into a pure, independently tested policy while preserving all existing thresholds and decisions.",
+  "notes": "Extract manual Fast History entry overlap detection into a pure, independently tested policy while preserving existing interval semantics.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -101,7 +101,8 @@
     "./src/app/js/43zu-fast-history-restore-overlap-policy.js",
     "./src/app/js/43zv-fast-history-display-range-policy.js",
     "./src/app/js/43zw-weight-history-filter-policy.js",
-    "./src/app/js/43zx-fast-edit-audit-policy.js"
+    "./src/app/js/43zx-fast-edit-audit-policy.js",
+    "./src/app/js/43zy-manual-entry-overlap-policy.js"
   ],
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
