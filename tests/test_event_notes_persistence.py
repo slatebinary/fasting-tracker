@@ -20,7 +20,8 @@ note_policy = (source / "js" / "43zzz-event-note-policy.js").read_text(encoding=
 
 assert "EVENT_NOTE_MAX_LENGTH = 500" in note_policy
 assert "EVENT_NOTE_PREVIEW_LENGTH = 80" in note_policy
-assert "Array.from(cleaned).slice(0, EVENT_NOTE_MAX_LENGTH)" in note_policy
+assert "for (const character of Array.from(cleaned))" in note_policy
+assert "result.length + character.length > EVENT_NOTE_MAX_LENGTH" in note_policy
 assert "function appendEventNote" in bootstrap
 
 for field in ("startFastNote", "backdateStartNote", "entryStartNote", "entryEndNote", "weightNote", "stopFastNote"):
