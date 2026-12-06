@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 100, f"Expected one hundred ordered app fragments, found {len(parts)}"
+assert len(parts) == 101, f"Expected one hundred and one ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -650,3 +650,11 @@ weight_history_filter = (source / "js" / "43zw-weight-history-filter-policy.js")
 assert "function weightHistoryRecordPassesFilter" in weight_history_filter
 assert "weightHistoryRecordPassesFilter({dayKey:dayKey(record.when,record.timeZone)},spec)" in fast_history_management
 assert "function weightHistoryRecordPassesFilter" not in fast_history_management
+
+
+# Material Fast Edit confirmation is delegated to a pure policy; date and target normalization stay in the adapter.
+fast_edit_policy = (source / "js" / "43zx-fast-edit-audit-policy.js").read_text(encoding="utf-8")
+assert "function substantialFastEditPolicy" in fast_edit_policy
+record_entry = (source / "js" / "41-record-entry-workflows.js").read_text(encoding="utf-8")
+assert "return substantialFastEditPolicy({" in record_entry
+assert "function substantialFastEditPolicy" not in record_entry
