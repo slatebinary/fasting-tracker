@@ -1,3 +1,10 @@
+## v1.21.59 — 2026-12-06
+
+- Extract the material-change decision for manual Fast History edits into a standalone pure policy.
+- Preserve the existing confirmation thresholds: 30-minute start/end/duration shifts, one-hour goal changes, local calendar-day changes and target-result transitions.
+- Add deterministic tests for exact boundaries, combined endpoint shifts, calendar transitions, malformed inputs and input immutability.
+- No user-visible behaviour, fasting or Weight records, IndexedDB schema, migrations, or backup-format changes.
+
 ## v1.21.58 — 2026-12-06
 
 - Extract Weight History date-range matching into a standalone pure policy while keeping timezone-aware date-key resolution in the application adapter.
