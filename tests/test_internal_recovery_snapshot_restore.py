@@ -87,9 +87,13 @@ def audit_fields(row):
 
 def main():
     data = build_data(3)
+    for index, record in enumerate(data["records"]):
+        record["startNote"] = f"start note {index}"
+        record["endNote"] = f"finish note {index}"
     # The application stores weight values to three decimal places.
-    for weight in data["weights"]:
+    for index, weight in enumerate(data["weights"]):
         weight["kg"] = round(weight["kg"], 3)
+        weight["note"] = f"weight note {index}"
     data["records"][1]["editHistory"] = [{
         "editedAt": "2026-11-01T10:00:00.000Z",
         "editedTimeZone": "UTC",
@@ -98,6 +102,8 @@ def main():
         "goalHours": 18,
         "timeZone": "UTC",
         "stopReason": None,
+        "startNote": "historical start note",
+        "endNote": "historical finish note",
     }]
     now = datetime.datetime.now(datetime.timezone.utc)
     active_start = (now - datetime.timedelta(hours=4)).isoformat(timespec="milliseconds").replace("+00:00", "Z")
@@ -108,7 +114,7 @@ def main():
         "activeGoalHours": 20,
         "activeTimeZone": "UTC",
         "activeCreatedAt": active_created,
-        "activeModifiedAt": active_modified,
+        "activeModifiedAt": active_modified,\n        "activeStartNote": "active fast note",
     })
 
     with sync_playwright() as p:
@@ -227,6 +233,12 @@ def main():
                 f"Completed fasting record {record_id} lost edit audit history during restore"
             )
         assert ids(restored["deletedFasts"]) == ids(baseline["deletedFasts"]), "Deleted fasting audit records were not restored"
+        baseline_deleted_fasts = {row["id"]: row for row in baseline["deletedFasts"]}
+        restored_deleted_fasts = {row["id"]: row for row in restored["deletedFasts"]}
+        for record_id, before in baseline_deleted_fasts.items():
+            after = restored_deleted_fasts[record_id]
+            for field in ("startNote", "endNote"):
+                assert after.get(field, "") == before.get(field, ""), f"Deleted fast {record_id} lost {field} during restore"
         assert ids(restored["weights"]) == ids(baseline["weights"]), "Active weight measurements were not restored"
         baseline_weights = {row["id"]: row for row in baseline["weights"]}
         restored_weights = {row["id"]: row for row in restored["weights"]}
@@ -236,6 +248,11 @@ def main():
                 assert after.get(field) == before.get(field), f"Weight measurement {weight_id} lost {field} during restore"
             assert after.get("note", "") == before.get("note", ""), f"Weight measurement {weight_id} lost note during restore"
         assert ids(restored["deletedWeights"]) == ids(baseline["deletedWeights"]), "Deleted weight audit records were not restored"
+        baseline_deleted_weights = {row["id"]: row for row in baseline["deletedWeights"]}
+        restored_deleted_weights = {row["id"]: row for row in restored["deletedWeights"]}
+        for weight_id, before in baseline_deleted_weights.items():
+            assert restored_deleted_weights[weight_id].get("note", "") == before.get("note", ""), f"Deleted weight {weight_id} lost note during restore"
+        assert restored["settings"].get("activeStartNote", "") == baseline["settings"].get("activeStartNote", ""), "Active fast note was lost during snapshot restore"
 
         for field in ("activeStart", "activeGoalHours", "activeTimeZone", "activeCreatedAt", "activeModifiedAt"):
             assert restored["settings"].get(field) == baseline["settings"].get(field), (
