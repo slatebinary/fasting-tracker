@@ -64,7 +64,7 @@ with sync_playwright() as p:
     assert page.locator('#fastingBackupRow').is_visible(), 'Current backup status must remain visible after the temporary confirmation period'
     assert page.locator('#shareProgressBtn').is_visible(), 'Share action must remain available'
     meta=page.evaluate("JSON.parse(localStorage.getItem('fastingTracker.backupMeta'))")
-    assert meta.get('lastExternalBackupDataSignature','').startswith('v1:'),meta
+    assert meta.get('lastExternalBackupDataSignature','').startswith('v2:'),meta
     # Changing an appearance preference may update general revision, but it
     # does NOT alter the fasting/weight dataset and should remain green.
     page.locator('[data-screen="settings"]').click()
