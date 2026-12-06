@@ -16,7 +16,7 @@ const base = {
   deletedFasts:[fast('df1','2026-01-02T00:00:00Z','2026-01-02T16:00:00Z',{deleted:true,deletedAt:'2026-01-03T00:00:00Z'})],
   weights:[weight('w1','2026-01-01T08:00:00Z',80)],
   deletedWeights:[weight('dw1','2026-01-02T08:00:00Z',81,{deleted:true,deletedAt:'2026-01-03T00:00:00Z'})],
-  activeStart:null,activeGoalHours:null,activeTimeZone:null,activeCreatedAt:null,activeModifiedAt:null,
+  activeStart:null,activeGoalHours:null,activeTimeZone:null,activeCreatedAt:null,activeModifiedAt:null,activeStartNote:'',scheduledStart:null,
   language:'en',revision:7
 };
 const incoming = {
@@ -31,7 +31,7 @@ const incoming = {
     weight('w2','2026-01-04T08:00:00Z',79)
   ],
   deletedWeights:[weight('dw1','2026-01-02T08:00:00Z',81,{deleted:true,deletedAt:'2026-01-03T00:00:00Z'}),weight('dw2','2026-01-05T08:00:00Z',78,{deletedAt:'2026-01-06T00:00:00Z'})],
-  activeStart:null
+  activeStart:null,activeStartNote:'',scheduledStart:null
 };
 const before = JSON.stringify({base,incoming});
 const merged = resolve(base,incoming,normalizeStopReason,validate);
@@ -63,11 +63,17 @@ rejects({...empty(),weights:[weight('live-w','2026-01-01T08:00:00Z',80)]},
 rejects({...empty(),records:[fast('a','2026-01-01T00:00:00Z','2026-01-01T12:00:00Z')]},
   {...empty(),records:[fast('b','2026-01-01T11:59:59Z','2026-01-01T20:00:00Z')]},/fasting time conflict/);
 rejects({...empty(),activeStart:'2026-01-01T00:00:00Z'},
-  {...empty(),activeStart:'2026-01-02T00:00:00Z'},/different active fasts/);
-const adopted = resolve(empty(),{...empty(),activeStart:'2026-01-03T00:00:00Z',activeGoalHours:18,activeTimeZone:'Europe/Sofia',activeCreatedAt:'created',activeModifiedAt:'modified'},normalizeStopReason,validate).data;
+  {...empty(),activeStart:'2026-01-02T00:00:00Z'},/conflicting active fasts/);
+const adopted = resolve(empty(),{...empty(),activeStart:'2026-01-03T00:00:00Z',activeGoalHours:18,activeTimeZone:'Europe/Sofia',activeCreatedAt:'created',activeModifiedAt:'modified',activeStartNote:'water only'},normalizeStopReason,validate).data;
 assert.equal(adopted.activeStart,'2026-01-03T00:00:00Z');
 assert.equal(adopted.activeGoalHours,18);
 assert.equal(adopted.activeTimeZone,'Europe/Sofia');
 assert.equal(adopted.activeCreatedAt,'created');
 assert.equal(adopted.activeModifiedAt,'modified');
+assert.equal(adopted.activeStartNote,'water only');
+const scheduled = {at:'2026-01-04T10:00:00Z',goalHours:16,timeZone:'UTC',createdAt:'created',note:'after lunch'};
+const scheduledAdopted = resolve(empty(),{...empty(),scheduledStart:scheduled},normalizeStopReason,validate).data;
+assert.deepEqual(JSON.parse(JSON.stringify(scheduledAdopted.scheduledStart)),scheduled,'scheduled start and its note are merged');
+rejects({...empty(),scheduledStart:scheduled},{...empty(),scheduledStart:{...scheduled,note:'different note'}},/different scheduled fasts/);
+rejects({...empty(),activeStart:'2026-01-03T00:00:00Z',activeStartNote:'note A'}, {...empty(),activeStart:'2026-01-03T00:00:00Z',activeStartNote:'note B'},/conflicting active fasts/);
 console.log('PASS: import merge policy covers all record collections, duplicate accounting, ID/fingerprint conflicts, live/deleted exclusivity, interval overlap, active-fast rules and immutability');
