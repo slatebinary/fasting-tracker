@@ -1,3 +1,9 @@
+## v1.21.57 — 2026-12-06
+
+- Extract Fast History recent-seven, all-history and date-cutoff record selection into a standalone pure policy.
+- Preserve the existing recent-seven fallback and inclusive date cutoff; add deterministic coverage for valid/invalid timestamps, range boundaries, result ordering and input immutability.
+- No user-visible behaviour, fasting or Weight records, IndexedDB schema, migrations, or backup-format changes.
+
 ## v1.21.56 — 2026-12-05
 
 - Extract deleted-fast batch-restore interval validation into a standalone pure policy.
