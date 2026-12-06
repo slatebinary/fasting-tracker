@@ -203,6 +203,7 @@
       note: 'For reading only. Restore from the data field using Fasting Tracker Import.',
       summary: {completedFasts:source.records.length, weightMeasurements:source.weights.length, deletedFasts:source.deletedFasts.length, deletedWeights:source.deletedWeights.length, activeFast:!!source.activeStart},
       activeFast:source.activeStart ? {startedLocal:localDateTimeLabel(source.activeStart,source.activeTimeZone), targetHours:source.activeGoalHours, startNote:normalizeEventNote(source.activeStartNote)} : null,
+      scheduledFast:source.scheduledStart ? {startsLocal:localDateTimeLabel(source.scheduledStart.at,source.scheduledStart.timeZone),targetHours:source.scheduledStart.goalHours,startNote:normalizeEventNote(source.scheduledStart.note)} : null,
       completedFasts:source.records.map(r=>({startedLocal:localDateTimeLabel(r.start,r.timeZone),endedLocal:localDateTimeLabel(r.end,r.timeZone),durationHours:Number((recordMs(r)/3600000).toFixed(2)),targetHours:r.goalHours,startNote:normalizeEventNote(r.startNote),endNote:normalizeEventNote(r.endNote)})),
       weights:source.weights.map(w=>({dateLocal:localDateTimeLabel(w.when,w.timeZone),kilograms:w.kg,note:normalizeEventNote(w.note)}))
     };
