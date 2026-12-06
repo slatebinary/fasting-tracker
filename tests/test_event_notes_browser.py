@@ -75,6 +75,15 @@ with sync_playwright() as p:
     if normalized_text(start_note) != normalized_text(page.locator('#activeStartNoteFull').inner_text()):
         print('FAIL: active fast disclosure does not show the complete start note'); sys.exit(1)
 
+    # Correct the active start to two minutes ago so the completed record is eligible for History editing.
+    page.locator('#editActiveFastBtn').click()
+    page.locator('#editFastStartMinutePresets button[data-edit-start-minutes="2"]').click()
+    page.locator('#editActiveFastSave').click()
+    page.locator('#editActiveFastModal').wait_for(state='hidden', timeout=5000)
+    active = wait_primary(page, lambda state: normalized_text(state.get('activeStartNote')) == normalized_text(start_note))
+    if normalized_text(active.get('activeStartNote')) != normalized_text(start_note):
+        print('FAIL: correcting the active fast start discarded its note'); sys.exit(1)
+
     # Finish note is saved with the completed record and expanded in History.
     page.locator('#toggleFast').click()
     page.locator('#stopFastModal').wait_for(state='visible', timeout=5000)
