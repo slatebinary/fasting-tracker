@@ -1241,5 +1241,6 @@
   "notes.weight": "Nota (opcional)",
   "notes.start": "Nota de inicio",
   "notes.finish": "Nota de finalización",
-  "notes.limitHelp": "Máximo 500 caracteres. En el historial puedes desplegar las notas largas."
+  "notes.limitHelp": "Máximo 500 caracteres. En el historial puedes desplegar las notas largas.",
+  "notes.weightLabel": "Nota"
 }
