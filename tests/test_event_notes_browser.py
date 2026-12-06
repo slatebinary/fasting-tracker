@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Browser regression for adding, reading, editing and persisting event notes."""
 import sys
+import time
 from browser_perf_common import build_data, inlined_html, STORAGE_SHIM
 
 try:
@@ -24,6 +25,16 @@ def read_primary(page):
         for(const name of names){const r=tx.objectStore(name).getAll();r.onerror=()=>reject(r.error);r.onsuccess=()=>{result[name]=r.result;done();};}
       };
     })""")
+
+def wait_primary(page, predicate, timeout=10):
+    deadline = time.monotonic() + timeout
+    latest = None
+    while time.monotonic() < deadline:
+        latest = read_primary(page)
+        if predicate(latest):
+            return latest
+        time.sleep(0.1)
+    raise AssertionError(f"IndexedDB did not persist event-note state; latest state: {latest}")
 
 
 start_note = "Started after a quiet evening. " + ("Water only; no snacks or caloric drinks. " * 3)
@@ -50,7 +61,7 @@ with sync_playwright() as p:
     page.locator('#startFastNote').fill(start_note)
     page.locator('#toggleFast').click()
     page.wait_for_function("document.querySelector('#activeStartNoteDisplay')?.hidden === false", timeout=5000)
-    active = read_primary(page)
+    active = wait_primary(page, lambda state: state.get('activeStartNote') == start_note)
     if active.get('activeStartNote') != start_note:
         print('FAIL: start note was not persisted with the active fast', active.get('activeStartNote')); sys.exit(1)
     start_preview = page.locator('#activeStartNoteSummary').inner_text()
@@ -87,7 +98,7 @@ with sync_playwright() as p:
     page.locator('#entryEndNote').fill(edited_finish_note)
     page.locator('#entrySaveBtn').click()
     page.wait_for_function("document.querySelector('#entryModal').hidden === true", timeout=5000)
-    primary = read_primary(page)
+    primary = wait_primary(page, lambda state: bool(state.get('records')) and state['records'][0].get('startNote') == edited_start_note and state['records'][0].get('endNote') == edited_finish_note)
     record = primary['records'][0]
     if record.get('startNote') != edited_start_note or record.get('endNote') != edited_finish_note:
         print('FAIL: edited fast notes were not persisted', record); sys.exit(1)
@@ -113,7 +124,7 @@ with sync_playwright() as p:
     page.locator('#weightNote').fill(edited_weight_note)
     page.locator('#weightSaveBtn').click()
     page.wait_for_function("document.querySelector('#weightModal').hidden === true", timeout=5000)
-    primary = read_primary(page)
+    primary = wait_primary(page, lambda state: len(state.get('weights', [])) == 1 and state['weights'][0].get('note') == edited_weight_note)
     if len(primary['weights']) != 1 or primary['weights'][0].get('note') != edited_weight_note:
         print('FAIL: edited weight note was not persisted', primary['weights']); sys.exit(1)
 
