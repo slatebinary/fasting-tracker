@@ -111,6 +111,7 @@
       data.activeTimeZone = scheduled.timeZone;
       data.activeCreatedAt = scheduled.createdAt || new Date().toISOString();
       data.activeModifiedAt = null;
+      data.activeStartNote = normalizeEventNote(scheduled.note);
       clearShorterGoalState();
       save();
     }
@@ -236,7 +237,10 @@
     data.activeTimeZone = currentTimeZone();
     data.activeCreatedAt = createdAt;
     data.activeModifiedAt = null;
+    data.activeStartNote = normalizeEventNote(el('startFastNote')?.value);
     if (!save()) { renderAll(); return; }
+    if (el('startFastNote')) el('startFastNote').value = '';
+    if (el('startNoteDetails')) el('startNoteDetails').open = false;
     renderAll();
   }
 
@@ -248,6 +252,7 @@
       activeTimeZone: data.activeTimeZone,
       activeCreatedAt: data.activeCreatedAt,
       activeModifiedAt: data.activeModifiedAt,
+      activeStartNote: data.activeStartNote,
       scheduledStart: data.scheduledStart
     };
     data.activeStart = null;
@@ -255,6 +260,7 @@
     data.activeTimeZone = null;
     data.activeCreatedAt = null;
     data.activeModifiedAt = null;
+    data.activeStartNote = '';
     data.scheduledStart = null;
     if (!save()) { Object.assign(data, previous); renderAll(); return false; }
     clearShorterGoalState();
@@ -428,6 +434,7 @@
       data.activeTimeZone = null;
       data.activeCreatedAt = null;
       data.activeModifiedAt = null;
+      data.activeStartNote = '';
       if (!save()) { renderAll(); return; }
       renderAll();
       return;
@@ -448,6 +455,7 @@
     const reasonGroup = el('stopReasonGroup');
     if (reasonGroup) reasonGroup.hidden = !early;
     if (el('stopReasonSelect')) el('stopReasonSelect').value = 'personal';
+    if (el('stopFastNote')) el('stopFastNote').value = '';
     updateStopActivityAvailability();
     showModal('stopFastModal', 'keepFastingBtn');
   }
@@ -464,7 +472,8 @@
       previousGoalHours: data.goalHours,
       activeTimeZone: data.activeTimeZone || currentTimeZone(),
       activeCreatedAt: normalizeAuditTimestamp(data.activeCreatedAt),
-      activeModifiedAt: normalizeAuditTimestamp(data.activeModifiedAt)
+      activeModifiedAt: normalizeAuditTimestamp(data.activeModifiedAt),
+      activeStartNote: normalizeEventNote(data.activeStartNote)
     };
     const record = {
       id: makeId(),
@@ -474,7 +483,9 @@
       timeZone: activeSnapshot.activeTimeZone,
       createdAt: activeSnapshot.activeCreatedAt,
       modifiedAt: activeSnapshot.activeModifiedAt,
-      stopReason: duration < goalMs(activeSnapshot.activeGoalHours) ? (normalizeStopReason(el('stopReasonSelect')?.value) || 'personal') : null
+      stopReason: duration < goalMs(activeSnapshot.activeGoalHours) ? (normalizeStopReason(el('stopReasonSelect')?.value) || 'personal') : null,
+      startNote: activeSnapshot.activeStartNote,
+      endNote: normalizeEventNote(el('stopFastNote')?.value)
     };
     data.records.push(record);
     // The target used for the most recently completed fast becomes the default
@@ -485,6 +496,7 @@
     data.activeTimeZone = null;
     data.activeCreatedAt = null;
     data.activeModifiedAt = null;
+    data.activeStartNote = '';
     if (!save()) {
       data.records = data.records.filter(r => r.id !== record.id);
       data.goalHours = activeSnapshot.previousGoalHours;
@@ -493,6 +505,7 @@
       data.activeTimeZone = activeSnapshot.activeTimeZone;
       data.activeCreatedAt = activeSnapshot.activeCreatedAt;
       data.activeModifiedAt = activeSnapshot.activeModifiedAt;
+      data.activeStartNote = activeSnapshot.activeStartNote;
       closeStopFastModal();
       renderAll();
       return;
@@ -517,6 +530,7 @@
     data.activeTimeZone = pending.activeSnapshot.activeTimeZone;
     data.activeCreatedAt = pending.activeSnapshot.activeCreatedAt;
     data.activeModifiedAt = pending.activeSnapshot.activeModifiedAt;
+    data.activeStartNote = pending.activeSnapshot.activeStartNote;
     // Keep the last selected target as the next default even after Undo.
     data.goalHours = pending.activeSnapshot.activeGoalHours;
     if (!save()) {
@@ -526,6 +540,7 @@
       data.activeTimeZone = null;
       data.activeCreatedAt = null;
       data.activeModifiedAt = null;
+      data.activeStartNote = '';
       renderAll();
       return;
     }
