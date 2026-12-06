@@ -74,6 +74,7 @@ on:
       - refactor/v1.21.58-weight-history-filter-policy
       - refactor/v1.21.59-fast-edit-audit-policy
       - refactor/v1.21.60-manual-entry-overlap-policy
+      - feat/v1.22.0-event-notes
       - test/v1.21.9-pwa-startup-rollback-regression
       - test/v1.21.10-snapshot-retention-regression
       - feat/v1.21.0-extend-nonfasting-period
@@ -212,6 +213,7 @@ jobs:
           python3 tests/test_fasting_encouragement_v1179.py
           python3 tests/test_v1190_edit_fast_browser.py
           python3 tests/test_post_start_nonfasting_extension_browser.py
+          python3 tests/test_event_notes_browser.py
       - name: Execute statistics performance regression
         run: python3 tests/test_performance.py
       - name: Execute extended migration, accessibility and lifetime performance regressions
@@ -244,6 +246,8 @@ jobs:
           node tests/test_weight_history_filter_policy.cjs
           node tests/test_fast_edit_audit_policy.cjs
           node tests/test_manual_entry_overlap_policy.cjs
+          node tests/test_event_note_policy.cjs
+          python3 tests/test_event_notes_persistence.py
           node tests/test_highest_target_streak_policy.cjs
           node tests/test_fasting_record_completion_policy.cjs
           node tests/test_non_fasting_period_policy.cjs

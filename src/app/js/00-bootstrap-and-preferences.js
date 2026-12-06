@@ -71,7 +71,7 @@
   const MAX_DATE_MS = 8.64e15;
   // Fixed conservative ceiling keeps target-date arithmetic inside ECMAScript Date's representable range.
   const MAX_SAFE_GOAL_HOURS = 2_000_000_000;
-  const defaultData = { dataVersion: DATA_VERSION, revision: 0, updatedAt: null, goalHours: 16, activeStart: null, activeGoalHours: null, activeTimeZone: null, activeCreatedAt: null, activeModifiedAt: null, scheduledStart: null, records: [], deletedFasts: [], weights: [], deletedWeights: [], weightUnit: 'kg', targetWeightKg: null, gamificationEnabled: true, notificationPreferences: { enabled: false, targetReached: true, backupDue: true, longFastSafety: true, weighIn: false, weighInCadence: 'weekly', cycleComplete: false, weightSnoozeMinutes: 1440, fastingSnoozeMinutes: 60 }, language: 'system', appearance: 'system', iconChoice: 'plate' };
+  const defaultData = { dataVersion: DATA_VERSION, revision: 0, updatedAt: null, goalHours: 16, activeStart: null, activeGoalHours: null, activeTimeZone: null, activeCreatedAt: null, activeModifiedAt: null, activeStartNote: '', scheduledStart: null, records: [], deletedFasts: [], weights: [], deletedWeights: [], weightUnit: 'kg', targetWeightKg: null, gamificationEnabled: true, notificationPreferences: { enabled: false, targetReached: true, backupDue: true, longFastSafety: true, weighIn: false, weighInCadence: 'weekly', cycleComplete: false, weightSnoozeMinutes: 1440, fastingSnoozeMinutes: 60 }, language: 'system', appearance: 'system', iconChoice: 'plate' };
   const timeZoneValidityCache = new Map();
   const numberSymbolsCache = new Map();
   let preferredTimeZone = null;
@@ -572,7 +572,8 @@
       timeZone: tz,
       calendarDay,
       createdAt: normalizeAuditTimestamp(w.createdAt),
-      modifiedAt: normalizeAuditTimestamp(w.modifiedAt)
+      modifiedAt: normalizeAuditTimestamp(w.modifiedAt),
+      note: normalizeEventNote(w.note)
     };
   }
 
@@ -599,13 +600,29 @@
       end: end.toISOString(),
       goalHours: sanitizeGoal(entry.goalHours, 16),
       timeZone: normalizeTimeZone(entry.timeZone),
-      stopReason: normalizeStopReason(entry.stopReason)
+      stopReason: normalizeStopReason(entry.stopReason),
+      startNote: normalizeEventNote(entry.startNote),
+      endNote: normalizeEventNote(entry.endNote)
     };
   }
 
   function normalizeFastEditHistory(value) {
     if (!Array.isArray(value)) return [];
     return value.map(normalizeFastEditAuditEntry).filter(Boolean).slice(-MAX_FAST_EDIT_AUDIT);
+  }
+
+  function appendEventNote(parent, value, label) {
+    const note = normalizeEventNote(value);
+    if (!parent || !note) return;
+    const details = document.createElement('details');
+    details.className = 'historyNote';
+    const summary = document.createElement('summary');
+    summary.textContent = `${label}: ${eventNotePreview(note)}`;
+    const full = document.createElement('div');
+    full.className = 'small historyNoteFull';
+    full.textContent = note;
+    details.append(summary, full);
+    parent.append(details);
   }
 
   function formatGoal(hours) {

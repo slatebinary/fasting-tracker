@@ -202,9 +202,10 @@
     return {
       note: 'For reading only. Restore from the data field using Fasting Tracker Import.',
       summary: {completedFasts:source.records.length, weightMeasurements:source.weights.length, deletedFasts:source.deletedFasts.length, deletedWeights:source.deletedWeights.length, activeFast:!!source.activeStart},
-      activeFast:source.activeStart ? {startedLocal:localDateTimeLabel(source.activeStart,source.activeTimeZone), targetHours:source.activeGoalHours} : null,
-      completedFasts:source.records.map(r=>({startedLocal:localDateTimeLabel(r.start,r.timeZone),endedLocal:localDateTimeLabel(r.end,r.timeZone),durationHours:Number((recordMs(r)/3600000).toFixed(2)),targetHours:r.goalHours})),
-      weights:source.weights.map(w=>({dateLocal:localDateTimeLabel(w.when,w.timeZone),kilograms:w.kg}))
+      activeFast:source.activeStart ? {startedLocal:localDateTimeLabel(source.activeStart,source.activeTimeZone), targetHours:source.activeGoalHours, startNote:normalizeEventNote(source.activeStartNote)} : null,
+      scheduledFast:source.scheduledStart ? {startsLocal:localDateTimeLabel(source.scheduledStart.at,source.scheduledStart.timeZone),targetHours:source.scheduledStart.goalHours,startNote:normalizeEventNote(source.scheduledStart.note)} : null,
+      completedFasts:source.records.map(r=>({startedLocal:localDateTimeLabel(r.start,r.timeZone),endedLocal:localDateTimeLabel(r.end,r.timeZone),durationHours:Number((recordMs(r)/3600000).toFixed(2)),targetHours:r.goalHours,startNote:normalizeEventNote(r.startNote),endNote:normalizeEventNote(r.endNote)})),
+      weights:source.weights.map(w=>({dateLocal:localDateTimeLabel(w.when,w.timeZone),kilograms:w.kg,note:normalizeEventNote(w.note)}))
     };
   }
 
@@ -277,13 +278,13 @@
   }
   function csvTimestamp(){const n=new Date();return `${dayKey(n)}-${pad(n.getHours())}${pad(n.getMinutes())}`;}
   async function exportFastingCsv(){
-    const headers=['id','start','start_local','end','end_local','duration_hours','target_hours','target_reached','stop_reason','excused_stop','time_zone','created_at','modified_at','edit_count'];
-    const rows=sortedRecordsDesc().map(r=>[r.id,r.start,localDateTimeLabel(r.start,r.timeZone),r.end,localDateTimeLabel(r.end,r.timeZone),(recordMs(r)/3600000).toFixed(4),r.goalHours,recordMetGoal(r)?'true':'false',normalizeStopReason(r.stopReason)||'',isExcusedStop(r)?'true':'false',r.timeZone,r.createdAt||'',r.modifiedAt||'',Array.isArray(r.editHistory)?r.editHistory.length:0]);
+    const headers=['id','start','start_local','end','end_local','duration_hours','target_hours','target_reached','stop_reason','excused_stop','start_note','end_note','time_zone','created_at','modified_at','edit_count'];
+    const rows=sortedRecordsDesc().map(r=>[r.id,r.start,localDateTimeLabel(r.start,r.timeZone),r.end,localDateTimeLabel(r.end,r.timeZone),(recordMs(r)/3600000).toFixed(4),r.goalHours,recordMetGoal(r)?'true':'false',normalizeStopReason(r.stopReason)||'',isExcusedStop(r)?'true':'false',normalizeEventNote(r.startNote),normalizeEventNote(r.endNote),r.timeZone,r.createdAt||'',r.modifiedAt||'',Array.isArray(r.editHistory)?r.editHistory.length:0]);
     await shareOrDownloadText(csvText(headers,rows),`fasting-history-${csvTimestamp()}.csv`);
   }
   async function exportWeightCsv(){
-    const headers=['id','when','when_local','weight_kg','time_zone','created_at','modified_at'];
-    const rows=sortedWeightsAsc().slice().reverse().map(w=>[w.id,w.when,localDateTimeLabel(w.when,w.timeZone),w.kg,w.timeZone,w.createdAt||'',w.modifiedAt||'']);
+    const headers=['id','when','when_local','weight_kg','note','time_zone','created_at','modified_at'];
+    const rows=sortedWeightsAsc().slice().reverse().map(w=>[w.id,w.when,localDateTimeLabel(w.when,w.timeZone),w.kg,normalizeEventNote(w.note),w.timeZone,w.createdAt||'',w.modifiedAt||'']);
     await shareOrDownloadText(csvText(headers,rows),`weight-history-${csvTimestamp()}.csv`);
   }
 
@@ -291,10 +292,10 @@
     const backup=await makeBackupPayload(),stamp=csvTimestamp();
     const jsonName=`fasting-backup-${stamp}.json`,fastName=`fasting-history-${stamp}.csv`,weightName=`weight-history-${stamp}.csv`;
     const json=JSON.stringify(backup,null,2);
-    const fastHeaders=['id','start','start_local','end','end_local','duration_hours','target_hours','target_reached','stop_reason','excused_stop','time_zone','created_at','modified_at','edit_count'];
-    const fastRows=sortedRecordsDesc().map(r=>[r.id,r.start,localDateTimeLabel(r.start,r.timeZone),r.end,localDateTimeLabel(r.end,r.timeZone),(recordMs(r)/3600000).toFixed(4),r.goalHours,recordMetGoal(r)?'true':'false',normalizeStopReason(r.stopReason)||'',isExcusedStop(r)?'true':'false',r.timeZone,r.createdAt||'',r.modifiedAt||'',Array.isArray(r.editHistory)?r.editHistory.length:0]);
-    const weightHeaders=['id','when','when_local','weight_kg','time_zone','created_at','modified_at'];
-    const weightRows=sortedWeightsAsc().slice().reverse().map(w=>[w.id,w.when,localDateTimeLabel(w.when,w.timeZone),w.kg,w.timeZone,w.createdAt||'',w.modifiedAt||'']);
+    const fastHeaders=['id','start','start_local','end','end_local','duration_hours','target_hours','target_reached','stop_reason','excused_stop','start_note','end_note','time_zone','created_at','modified_at','edit_count'];
+    const fastRows=sortedRecordsDesc().map(r=>[r.id,r.start,localDateTimeLabel(r.start,r.timeZone),r.end,localDateTimeLabel(r.end,r.timeZone),(recordMs(r)/3600000).toFixed(4),r.goalHours,recordMetGoal(r)?'true':'false',normalizeStopReason(r.stopReason)||'',isExcusedStop(r)?'true':'false',normalizeEventNote(r.startNote),normalizeEventNote(r.endNote),r.timeZone,r.createdAt||'',r.modifiedAt||'',Array.isArray(r.editHistory)?r.editHistory.length:0]);
+    const weightHeaders=['id','when','when_local','weight_kg','note','time_zone','created_at','modified_at'];
+    const weightRows=sortedWeightsAsc().slice().reverse().map(w=>[w.id,w.when,localDateTimeLabel(w.when,w.timeZone),w.kg,normalizeEventNote(w.note),w.timeZone,w.createdAt||'',w.modifiedAt||'']);
     const files=[new File([json],jsonName,{type:'application/json'}),new File([csvText(fastHeaders,fastRows)],fastName,{type:'text/csv'}),new File([csvText(weightHeaders,weightRows)],weightName,{type:'text/csv'})];
     try{if(navigator.share&&navigator.canShare?.({files})){await navigator.share({files});markExternalBackupNow(backup.data);return true;}}catch(err){if(err?.name==='AbortError')return false;noteDiagnosticError('export.share');}
     try{const bundle={format:'fasting-tracker-export-bundle',bundleVersion:1,appVersion:APP_VERSION,exportedAt:new Date().toISOString(),backup,files:{fastingCsv:csvText(fastHeaders,fastRows),weightCsv:csvText(weightHeaders,weightRows)}};const name=`fasting-tracker-export-all-${stamp}.json`;await shareOrDownloadText(JSON.stringify(bundle,null,2),name,'application/json');const confirmed=confirm(t('backup.everythingBundleConfirm'));if(confirmed)markExternalBackupNow(backup.data);return confirmed;}catch{noteDiagnosticError('export.bundle');alert(t('backup.errCreate'));return false;}

@@ -1,3 +1,12 @@
+## v1.22.0 — 2026-12-07
+
+- Add optional notes when recording or editing a weight, starting a fast (including scheduled and backdated starts), and finishing a fast.
+- Limit each note to 500 Unicode characters. Show an 80-character preview in History and expand longer notes in place to read the full text.
+- Allow start and finish notes to be edited from Fast History; preserve them through deleted-record restore, edit-history restore, JSON backup/restore, backup merge, readable backup views and CSV exports.
+- Preserve active and scheduled start notes through reloads, backup/restore, merge and Stop/Undo.
+- Add English, Bulgarian and Spanish labels and accessible note controls.
+- No IndexedDB schema migration or changes to existing fasting and weight measurements.
+
 ## v1.21.60 — 2026-12-06
 
 - Extract manual Fast History entry overlap detection into a standalone pure policy; keep record and active-fast date conversion in the application adapter.

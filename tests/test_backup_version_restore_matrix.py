@@ -44,7 +44,7 @@ def inspect(page):
     })""")
 
 def main():
-    restored=build_data(1); restored['records'][0]['id']='restored-fast';restored['weights'][0]['id']='restored-weight';restored['weights'][0]['kg']=80.25
+    restored=build_data(1); restored['records'][0]['id']='restored-fast';restored['records'][0]['startNote']='backup start note';restored['records'][0]['endNote']='backup finish note';restored['weights'][0]['id']='restored-weight';restored['weights'][0]['kg']=80.25;restored['weights'][0]['note']='backup weight note'
     current=build_data(1);current['records'][0]['id']='current-fast';current['weights'][0]['id']='current-weight'
     with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
         browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -66,6 +66,8 @@ def main():
             state=inspect(page)
             assert [r['id'] for r in state['records']]==['restored-fast'], (schema,state)
             assert [w['id'] for w in state['weights']]==['restored-weight'], (schema,state)
+            assert state['records'][0].get('startNote')=='backup start note' and state['records'][0].get('endNote')=='backup finish note', (schema,state['records'][0])
+            assert state['weights'][0].get('note')=='backup weight note', (schema,state['weights'][0])
             assert not errors,(schema,errors[:5])
             page.close()
         browser.close()

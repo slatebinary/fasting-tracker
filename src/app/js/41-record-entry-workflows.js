@@ -27,6 +27,8 @@
       el('entryEnd').value = toLocalInputValue(record.end, editingRecordTimeZone);
       el('entryGoal').value = formatNumber(record.goalHours ?? data.goalHours, 0, 3);
       el('entryStopReason').value = normalizeStopReason(record.stopReason) || '';
+      el('entryStartNote').value = normalizeEventNote(record.startNote);
+      el('entryEndNote').value = normalizeEventNote(record.endNote);
     } else {
       const end = new Date();
       const start = new Date(end.getTime() - goalMs(data.goalHours));
@@ -34,6 +36,8 @@
       el('entryEnd').value = toLocalInputValue(end);
       el('entryGoal').value = formatNumber(data.goalHours, 0, 3);
       el('entryStopReason').value = '';
+      el('entryStartNote').value = '';
+      el('entryEndNote').value = '';
     }
     refreshEntryStopReasonVisibility();
     showEntryError('');
@@ -65,14 +69,17 @@
     return String(a.start) === String(b.start) && String(a.end) === String(b.end) &&
       sanitizeGoal(a.goalHours, data.goalHours) === sanitizeGoal(b.goalHours, data.goalHours) &&
       normalizeTimeZone(a.timeZone) === normalizeTimeZone(b.timeZone) &&
-      normalizeStopReason(a.stopReason) === normalizeStopReason(b.stopReason);
+      normalizeStopReason(a.stopReason) === normalizeStopReason(b.stopReason) &&
+      normalizeEventNote(a.startNote) === normalizeEventNote(b.startNote) &&
+      normalizeEventNote(a.endNote) === normalizeEventNote(b.endNote);
   }
 
   function fastEditAuditEntry(record, editedAt = new Date().toISOString()) {
     return {
       editedAt, editedTimeZone: currentTimeZone(),
       start: record.start, end: record.end, goalHours: sanitizeGoal(record.goalHours, data.goalHours),
-      timeZone: normalizeTimeZone(record.timeZone), stopReason: normalizeStopReason(record.stopReason)
+      timeZone: normalizeTimeZone(record.timeZone), stopReason: normalizeStopReason(record.stopReason),
+      startNote: normalizeEventNote(record.startNote), endNote: normalizeEventNote(record.endNote)
     };
   }
 
@@ -126,7 +133,9 @@
       createdAt: existingRecord ? normalizeAuditTimestamp(existingRecord.createdAt) : nowAudit,
       modifiedAt: existingRecord ? nowAudit : null,
       editHistory: existingRecord ? normalizeFastEditHistory(existingRecord.editHistory) : [],
-      stopReason: (end - start) < goalMs(target) ? normalizeStopReason(el('entryStopReason')?.value) : null
+      stopReason: (end - start) < goalMs(target) ? normalizeStopReason(el('entryStopReason')?.value) : null,
+      startNote: normalizeEventNote(el('entryStartNote').value),
+      endNote: normalizeEventNote(el('entryEndNote').value)
     };
     if (existingRecord && fastingRecordCoreEqual(existingRecord, draft)) { closeEntryModal(); return; }
     if (existingRecord && substantialFastEdit(existingRecord, draft)) {
@@ -222,6 +231,7 @@
     el('weightWhen').value = toLocalInputValue(entry?.when || new Date(), editingWeightTimeZone);
     const shown = entry ? kgToDisplay(entry.kg, unit) : null;
     el('weightValueInput').value = shown == null ? '' : formatNumber(shown, 1, 1);
+    el('weightNote').value = normalizeEventNote(entry?.note);
     showWeightError('');
     showModal('weightModal', 'weightValueInput');
   }
@@ -240,6 +250,7 @@
     const entry = {
       id: editingWeightId || makeId(), when: whenIso, kg, timeZone: tz,
       calendarDay: dayKeyFast(whenIso, tz),
+      note: normalizeEventNote(el('weightNote').value),
       createdAt: existingWeight ? normalizeAuditTimestamp(existingWeight.createdAt) : nowAudit,
       modifiedAt: existingWeight ? nowAudit : null
     };

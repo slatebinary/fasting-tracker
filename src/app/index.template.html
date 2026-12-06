@@ -125,6 +125,15 @@ layout: null
       <div class="progressDetail" id="progressDetail" data-i18n="fasting.zeroProgress">0% complete</div>
       <div class="fastingEncouragement" id="fastingEncouragement" aria-live="off" hidden></div>
       <div class="targetMoment" id="targetMoment" hidden></div>
+      <details id="startNoteDetails" class="eventNoteEditor">
+        <summary data-i18n="notes.startFast">Note for this fast (optional)</summary>
+        <textarea id="startFastNote" maxlength="500" rows="2" aria-label="Note for this fast (optional)" data-i18n-aria="notes.startFast"></textarea>
+        <div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div>
+      </details>
+      <details id="activeStartNoteDisplay" class="activeEventNote" hidden>
+        <summary id="activeStartNoteSummary"></summary>
+        <div id="activeStartNoteFull" class="small historyNoteFull"></div>
+      </details>
       <button id="toggleFast" class="primary" data-i18n="fasting.start">Start Fast</button>
       <button id="editActiveFastBtn" class="secondary heroSecondary" data-i18n="fasting.editFast" hidden>Edit fast</button>
       <button id="extendNonFastingBtn" class="secondary heroSecondary" data-i18n="fasting.extendNonFasting" hidden>Extend non-fasting period</button>
@@ -974,6 +983,11 @@ layout: null
         <button class="chip backdatePreset" type="button" data-hours="12" data-i18n="backdate.12h">12h ago</button>
       </div>
     </div>
+    <div class="formGroup">
+      <label for="backdateStartNote" data-i18n="notes.startFast">Note for this fast (optional)</label>
+      <textarea id="backdateStartNote" maxlength="500" rows="2"></textarea>
+      <div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div>
+    </div>
     <div class="notice" id="backdateTargetSummary">—</div>
     <div class="formError" id="backdateError" hidden></div>
     <div class="backdateConflict" id="backdateConflict" hidden role="alert">
@@ -1003,6 +1017,15 @@ layout: null
     <div class="formGroup">
       <label for="entryEnd" data-i18n="history.end">End</label>
       <input id="entryEnd" type="datetime-local" step="60" />
+    </div>
+    <div class="formGroup">
+      <label for="entryStartNote" data-i18n="notes.start">Start note</label>
+      <textarea id="entryStartNote" maxlength="500" rows="2"></textarea>
+    </div>
+    <div class="formGroup">
+      <label for="entryEndNote" data-i18n="notes.finish">Finish note</label>
+      <textarea id="entryEndNote" maxlength="500" rows="2"></textarea>
+      <div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div>
     </div>
     <div class="formGroup">
       <label for="entryGoal" data-i18n="history.targetHours">Target hours</label>
@@ -1040,6 +1063,11 @@ layout: null
     <div class="formGroup">
       <label for="weightValueInput"><span data-i18n="nav.weight">Weight</span> (<span id="weightModalUnit">kg</span>)</label>
       <input id="weightValueInput" class="numericInput" type="text" inputmode="decimal" autocomplete="off" />
+    </div>
+    <div class="formGroup">
+      <label for="weightNote" data-i18n="notes.weight">Note (optional)</label>
+      <textarea id="weightNote" maxlength="500" rows="2"></textarea>
+      <div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div>
     </div>
     <div class="formError" id="weightError" hidden></div>
     <div class="modalActions">
@@ -1219,6 +1247,11 @@ layout: null
         <option value="other-unavoidable" data-i18n="fasting.stopReasonOther">Other unavoidable reason</option>
       </select>
       <div class="small stopReasonHelp" data-i18n="fasting.stopReasonHelp">Unavoidable interruptions stay factual in your statistics but are neutral for the consistency streak and receive no target-completion XP.</div>
+    </div>
+    <div class="formGroup">
+      <label for="stopFastNote" data-i18n="notes.finishFast">Note about finishing this fast (optional)</label>
+      <textarea id="stopFastNote" maxlength="500" rows="2"></textarea>
+      <div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div>
     </div>
     <section class="stopActivity" id="stopActivity" aria-label="Optional activity" data-i18n-aria="fasting.stopActivityAria">
       <p class="small" data-i18n="fasting.stopActivityIntro">If you would like to wait a little before deciding, try one short activity. It is optional; Stop &amp; Save remains available.</p>

@@ -1235,5 +1235,12 @@
   "stats.weeksLatest": "Latest",
   "stats.weeksNavigation": "Weekly period navigation",
   "stats.weeksRangeBrowse": "Browse weekly fasting history, oldest on the left and newest on the right",
-  "a11y.fastWeeksScroller": "Weekly chart. Scroll horizontally to browse older weeks."
+  "a11y.fastWeeksScroller": "Weekly chart. Scroll horizontally to browse older weeks.",
+  "notes.startFast": "Note for this fast (optional)",
+  "notes.finishFast": "Note about finishing this fast (optional)",
+  "notes.weight": "Note (optional)",
+  "notes.start": "Start note",
+  "notes.finish": "Finish note",
+  "notes.limitHelp": "Maximum 500 characters. Longer notes can be expanded in History.",
+  "notes.weightLabel": "Note"
 }
