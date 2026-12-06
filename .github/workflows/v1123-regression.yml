@@ -70,6 +70,7 @@ on:
       - refactor/v1.21.43-fast-encouragement-policy
       - refactor/v1.21.44-fast-history-range-cutoff-policy
       - feature/v1.21.45-full-history-weeks
+      - refactor/v1.21.57-fast-history-display-range-policy
       - test/v1.21.9-pwa-startup-rollback-regression
       - test/v1.21.10-snapshot-retention-regression
       - feat/v1.21.0-extend-nonfasting-period
@@ -234,6 +235,7 @@ jobs:
           node tests/test_duration_display.cjs
           node tests/test_fast_encouragement_policy.cjs
           node tests/test_fast_history_range_cutoff_policy.cjs
+          node tests/test_fast_history_display_range_policy.cjs
           node tests/test_fast_history_filter_policy.cjs
           node tests/test_fast_history_restore_overlap_policy.cjs
           node tests/test_highest_target_streak_policy.cjs

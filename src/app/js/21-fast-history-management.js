@@ -24,13 +24,8 @@
   function weightPassesFilter(record,spec=weightFilterSpec()){const key=dayKey(record.when,record.timeZone);return !(spec.from&&key<spec.from)&&!(spec.to&&key>spec.to);}
 
   function fastHistoryRecordsForDisplay(sortedDesc) {
-    if (historyRange === 'recent7') return sortedDesc.slice(0, 7);
-    if (historyRange === 'all') return sortedDesc;
-    const cutoff = resolveFastHistoryRangeCutoff(historyRange);
-    return cutoff == null ? sortedDesc.slice(0, 7) : sortedDesc.filter(record => {
-      const timestamp = Date.parse(record.end);
-      return Number.isFinite(timestamp) && timestamp >= cutoff;
-    });
+    const cutoff = historyRange === 'recent7' || historyRange === 'all' ? null : resolveFastHistoryRangeCutoff(historyRange);
+    return selectFastHistoryRecordsForDisplay(sortedDesc, historyRange, cutoff);
   }
 
   function visibleFastHistoryRecords() {
