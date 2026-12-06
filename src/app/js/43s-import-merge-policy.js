@@ -68,8 +68,17 @@ function resolveImportedDataMergePolicy(currentData, imported, normalizeStopReas
   for (let i = 1; i < sorted.length; i++) {
     if (new Date(sorted[i].start) < new Date(sorted[i - 1].end)) throw new Error('fasting time conflict');
   }
-  if (result.activeStart && imported.activeStart && result.activeStart !== imported.activeStart) {
-    throw new Error('both installations have different active fasts');
+  if (result.activeStart && imported.activeStart &&
+      (result.activeStart !== imported.activeStart ||
+       (result.activeStartNote || '') !== (imported.activeStartNote || ''))) {
+    throw new Error('both installations have conflicting active fasts');
+  }
+  if (result.activeStart && imported.scheduledStart || result.scheduledStart && imported.activeStart) {
+    throw new Error('active and scheduled fast states conflict');
+  }
+  if (result.scheduledStart && imported.scheduledStart &&
+      stableRecordString(result.scheduledStart) !== stableRecordString(imported.scheduledStart)) {
+    throw new Error('both installations have different scheduled fasts');
   }
   if (!result.activeStart && imported.activeStart) {
     result.activeStart = imported.activeStart;
@@ -77,6 +86,10 @@ function resolveImportedDataMergePolicy(currentData, imported, normalizeStopReas
     result.activeTimeZone = imported.activeTimeZone;
     result.activeCreatedAt = imported.activeCreatedAt;
     result.activeModifiedAt = imported.activeModifiedAt;
+    result.activeStartNote = imported.activeStartNote || '';
+  }
+  if (!result.scheduledStart && imported.scheduledStart) {
+    result.scheduledStart = imported.scheduledStart;
   }
   return {
     data: validateCompatibleDataFn(result).data,
