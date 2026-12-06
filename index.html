@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.57" />
+  <meta name="ft-app-version" content="1.21.58" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2075,7 +2075,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.57';
+  const APP_VERSION = '1.21.58';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -5644,7 +5644,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   function historyFilterActive(spec=historyFilterSpec()) { return !!(spec.from||spec.to||spec.min!=null||spec.max!=null||spec.target!=='all'||spec.edited!=='all'); }
   function weightFilterSpec() { return {from:el('weightFilterFrom')?.value||'',to:el('weightFilterTo')?.value||'',includeDeleted:el('weightIncludeDeleted')?.checked!==false}; }
   function weightFilterActive(spec=weightFilterSpec()) { return !!(spec.from||spec.to); }
-  function weightPassesFilter(record,spec=weightFilterSpec()){const key=dayKey(record.when,record.timeZone);return !(spec.from&&key<spec.from)&&!(spec.to&&key>spec.to);}
+  function weightPassesFilter(record,spec=weightFilterSpec()){return weightHistoryRecordPassesFilter({dayKey:dayKey(record.when,record.timeZone)},spec);}
 
   function fastHistoryRecordsForDisplay(sortedDesc) {
     const cutoff = historyRange === 'recent7' || historyRange === 'all' ? null : resolveFastHistoryRangeCutoff(historyRange);
@@ -10174,6 +10174,12 @@ function selectFastHistoryRecordsForDisplay(sortedDesc, range, cutoff) {
     const timestamp = Date.parse(record?.end);
     return Number.isFinite(timestamp) && timestamp >= cutoff;
   });
+}
+// Pure Weight History date-range matching. Date-key resolution remains in the app adapter.
+function weightHistoryRecordPassesFilter(record, spec = {}) {
+  if (!record) return false;
+  const key = record.dayKey;
+  return !(spec.from && key < spec.from) && !(spec.to && key > spec.to);
 }
   function compareVersions(a, b) {
     const pa = String(a).split('.').map(x => Number.parseInt(x, 10) || 0);
