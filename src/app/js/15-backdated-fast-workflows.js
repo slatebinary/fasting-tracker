@@ -93,6 +93,7 @@
     data.activeStartNote = normalizeEventNote(el('backdateStartNote').value);
     if (!save()) { renderAll(); return; }
     if (el('startFastNote')) el('startFastNote').value = '';
+    if (el('startNoteDetails')) el('startNoteDetails').open = false;
     closeBackdateModal();
     renderAll();
   }
