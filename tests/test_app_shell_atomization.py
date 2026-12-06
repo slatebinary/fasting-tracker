@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 102, f"Expected one hundred and two ordered app fragments, found {len(parts)}"
+assert len(parts) == 103, f"Expected one hundred and three ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -253,6 +253,11 @@ assert "function buildDurationDistribution" in specialized_charts and "function 
 assert "function handleTrendPointer" in specialized_charts and "function cancelCumulativePointer" in specialized_charts
 assert "function buildSummaryChartDays" not in main_stats and "function drawFastTrendChart" not in main_stats
 assert (source / "js" / "41-record-entry-workflows.js").is_file()
+event_note_policy = (source / "js" / "43zzz-event-note-policy.js").read_text(encoding="utf-8")
+assert "function normalizeEventNote" in event_note_policy and "function eventNotePreview" in event_note_policy
+bootstrap_notes = (source / "js" / "00-bootstrap-and-preferences.js").read_text(encoding="utf-8")
+assert "function appendEventNote" in bootstrap_notes and "eventNotePreview(note)" in bootstrap_notes
+assert "note: normalizeEventNote(w.note)" in bootstrap_notes
 record_entry = (source / "js" / "41-record-entry-workflows.js").read_text(encoding="utf-8")
 assert "function openEntryModal" in record_entry and "function saveManualEntry" in record_entry
 assert "function openWeightModal" in record_entry and "function saveWeightEntry" in record_entry
