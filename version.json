@@ -104,9 +104,9 @@
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
   "hashes": {
-    "./": "e0919b8931c1e7b5e3b96112edb66322c80be84df1c59cb4f29d32cd352fa3c2",
-    "./index.html": "e0919b8931c1e7b5e3b96112edb66322c80be84df1c59cb4f29d32cd352fa3c2",
-    "./changelog.html": "9babf8bb5002d425a4d76051f135bff04a31d24051bdb9c5fa4d95a90dec1c08",
+    "./": "575af1a4e82da2ce769163c7d24594e318667e06263bebfb73879c0c376ca3f0",
+    "./index.html": "575af1a4e82da2ce769163c7d24594e318667e06263bebfb73879c0c376ca3f0",
+    "./changelog.html": "ee13ed89bdeb9f7f52a521f1d3bf97259e40c12ccde9736c67a6ba19bb9caf7a",
     "./i18n/en.js": "f0232637fe09d99dc69e4d8372ef7e9a8bc127fa488b11f5cb3ec4c3bb4eef9b",
     "./i18n/bg.js": "7377c17d758c8ad6030dcc3856fcc91c32f909e2ab74d7a3e9febb5a9644e9f9",
     "./i18n/es.js": "70bfa4502921aea165298fbb34025a6049769d720c0bcb2417833ab4b4fd3e73",
@@ -118,10 +118,10 @@
     "./js/fasting-visuals.js": "09fb0a00a5a19c8f3b31c381c56e0f0425c34582d08ee0b500a2b96ef20411a6",
     "./js/fasting-analytics.js": "03ebab2d847660b3d9d257415d2efcd5175e705f6d459d128c0aefa9f5fc92b3",
     "./js/release-health.js": "3c561d7a4326cf161b9c7a17b37913264b72437a0c84819f9cbdc0369b97ba6e",
-    "./privacy.html": "1514f93b316efa15216fc28a57f248686b4aea2a306e2be76de6e0193fba2628",
-    "./about.html": "9cedbfbbe1c45ff1bb26cad7f06bb2840863431b6dfd9f55764596278fa6d8a3",
-    "./branding.html": "5d9d32af03bf60dbf984d327b9e8e72e7a52df79021c43cec5cd86f830f44b1d",
-    "./license.html": "603181f9e1879376002562cfe0628c6259f98e2db036ce92d958da461c42e621",
+    "./privacy.html": "d75c0f774c69ea9fbcfbd598363b27e9e94f5724d7b6301da224ec6442545a79",
+    "./about.html": "c686cc6b24ef846dc19fe55569fc61a78605364256c8de3a45a7c3e0e06438b0",
+    "./branding.html": "bba79c4c55703e11b01a44e2f465ba56d3fde2c1867877948e84174039de6a2e",
+    "./license.html": "8239f15bbfeeced306006f2d7355e2c225ee97bcae43ce5541e609938fed6274",
     "./404.html": "afa92afe8dd7cd8f4e3878b22f27a9fd89f469e5d01da9b8cb7bfc94898a1f7d",
     "./en/": "43a8e58e8c09ebab103418781c6f32bfb2b837870c62049368258727ae4d29ed",
     "./bg/": "ea495c81b191e3ad009de3578666dbd59415e637320922685a45af22b5de21ec",
@@ -197,6 +197,7 @@
     "./src/app/js/43zg-weigh-in-reminder-policy.js": "749ead0a7b2ad9cbcb117cdcb8feed5d07dddbea0d8b2843acf591ab76668ced",
     "./src/app/js/43zs-fast-history-range-cutoff-policy.js": "2e00a6e4ba8576a57e3ff984a292a05f897a84444723410a3eee6986b1a5199d",
     "./src/app/js/43zt-fast-history-filter-policy.js": "d853198478ca793be811ef08ce97ccfbdf4a4c42236c8df210b71985f85220e2",
-    "./src/app/js/43zu-fast-history-restore-overlap-policy.js": "1160e492d8418d56fcf7709d28931295f8041b4cc9c1fdabb32c1de8a07714a6"
+    "./src/app/js/43zu-fast-history-restore-overlap-policy.js": "1160e492d8418d56fcf7709d28931295f8041b4cc9c1fdabb32c1de8a07714a6",
+    "./src/app/js/43zv-fast-history-display-range-policy.js": "513ff1e4acf3fa1cd85457a650773ea1c648020281d0a5eb7ec6bf74a3d7300e"
   }
 }
