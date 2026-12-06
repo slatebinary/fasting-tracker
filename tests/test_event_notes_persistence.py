@@ -62,6 +62,8 @@ assert "startNote:normalizeEventNote(source.activeStartNote)" in backup_export
 assert "normalizeEventNote(r.startNote)" in backup_export
 assert "normalizeEventNote(r.endNote)" in backup_export
 assert "normalizeEventNote(w.note)" in backup_export
+assert "scheduledFast:source.scheduledStart" in backup_export
+assert "aria-label=\"Note for this fast (optional)\" data-i18n-aria=\"notes.startFast\"" in template
 assert "'start_note','end_note'" in backup_export
 assert "'weight_kg','note'" in backup_export
 
