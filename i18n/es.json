@@ -1235,5 +1235,11 @@
   "stats.weeksLatest": "Más recientes",
   "stats.weeksNavigation": "Navegación del periodo semanal",
   "stats.weeksRangeBrowse": "Explorar el historial semanal de ayuno: las semanas más antiguas a la izquierda y las más recientes a la derecha",
-  "a11y.fastWeeksScroller": "Gráfico semanal. Desplázate horizontalmente para consultar semanas anteriores."
+  "a11y.fastWeeksScroller": "Gráfico semanal. Desplázate horizontalmente para consultar semanas anteriores.",
+  "notes.startFast": "Nota para este ayuno (opcional)",
+  "notes.finishFast": "Nota sobre el final de este ayuno (opcional)",
+  "notes.weight": "Nota (opcional)",
+  "notes.start": "Nota de inicio",
+  "notes.finish": "Nota de finalización",
+  "notes.limitHelp": "Máximo 500 caracteres. En el historial puedes desplegar las notas largas."
 }
