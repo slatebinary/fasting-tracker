@@ -769,4 +769,5 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
 .historyNote{display:block;margin-top:5px;max-width:100%;overflow-wrap:anywhere;text-align:left}
 .historyNote>summary{cursor:pointer;color:var(--muted);font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
 .historyNoteFull{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px}
-.activeEventNote{margin:8px 0}
+.activeEventNote{margin:8px 0;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.activeEventNote>summary{cursor:pointer;color:var(--muted);font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
