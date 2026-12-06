@@ -68,17 +68,31 @@ function resolveImportedDataMergePolicy(currentData, imported, normalizeStopReas
   for (let i = 1; i < sorted.length; i++) {
     if (new Date(sorted[i].start) < new Date(sorted[i - 1].end)) throw new Error('fasting time conflict');
   }
-  if (result.activeStart && imported.activeStart &&
-      (result.activeStart !== imported.activeStart ||
-       (result.activeStartNote || '') !== (imported.activeStartNote || ''))) {
+  if (result.activeStart && imported.activeStart && result.activeStart !== imported.activeStart) {
     throw new Error('both installations have conflicting active fasts');
+  }
+  if (result.activeStart && imported.activeStart) {
+    const currentNote = String(result.activeStartNote || '');
+    const incomingNote = String(imported.activeStartNote || '');
+    if (currentNote && incomingNote && currentNote !== incomingNote) {
+      throw new Error('both installations have conflicting active fast notes');
+    }
+    if (!currentNote && incomingNote) result.activeStartNote = incomingNote;
   }
   if (result.activeStart && imported.scheduledStart || result.scheduledStart && imported.activeStart) {
     throw new Error('active and scheduled fast states conflict');
   }
-  if (result.scheduledStart && imported.scheduledStart &&
-      stableRecordString(result.scheduledStart) !== stableRecordString(imported.scheduledStart)) {
-    throw new Error('both installations have different scheduled fasts');
+  if (result.scheduledStart && imported.scheduledStart) {
+    const currentScheduled = result.scheduledStart, incomingScheduled = imported.scheduledStart;
+    const currentComparable = {...currentScheduled, note:''}, incomingComparable = {...incomingScheduled, note:''};
+    if (stableRecordString(currentComparable) !== stableRecordString(incomingComparable)) {
+      throw new Error('both installations have different scheduled fasts');
+    }
+    const currentNote = String(currentScheduled.note || ''), incomingNote = String(incomingScheduled.note || '');
+    if (currentNote && incomingNote && currentNote !== incomingNote) {
+      throw new Error('both installations have conflicting scheduled fast notes');
+    }
+    if (!currentNote && incomingNote) result.scheduledStart = {...currentScheduled, note:incomingNote};
   }
   if (!result.activeStart && imported.activeStart) {
     result.activeStart = imported.activeStart;
