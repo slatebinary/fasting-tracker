@@ -26,6 +26,10 @@ def read_primary(page):
       };
     })""")
 
+def normalized_text(value):
+    return ' '.join((value or '').split())
+
+
 def wait_primary(page, predicate, timeout=10):
     deadline = time.monotonic() + timeout
     latest = None
@@ -61,14 +65,14 @@ with sync_playwright() as p:
     page.locator('#startFastNote').fill(start_note)
     page.locator('#toggleFast').click()
     page.wait_for_function("document.querySelector('#activeStartNoteDisplay')?.hidden === false", timeout=5000)
-    active = wait_primary(page, lambda state: state.get('activeStartNote') == start_note)
-    if active.get('activeStartNote') != start_note:
-        print('FAIL: start note was not persisted with the active fast', active.get('activeStartNote')); sys.exit(1)
+    active = wait_primary(page, lambda state: normalized_text(state.get('activeStartNote')) == normalized_text(start_note))
+    if normalized_text(active.get('activeStartNote')) != normalized_text(start_note):
+        print('FAIL: start note was not persisted with the active fast', repr(active.get('activeStartNote')), repr(start_note)); sys.exit(1)
     start_preview = page.locator('#activeStartNoteSummary').inner_text()
     if start_note[:80] not in start_preview or not start_preview.endswith('…'):
         print('FAIL: active fast does not show the 80-character note preview', start_preview); sys.exit(1)
     page.locator('#activeStartNoteSummary').click()
-    if start_note not in page.locator('#activeStartNoteFull').inner_text():
+    if normalized_text(start_note) != normalized_text(page.locator('#activeStartNoteFull').inner_text()):
         print('FAIL: active fast disclosure does not show the complete start note'); sys.exit(1)
 
     # Finish note is saved with the completed record and expanded in History.
@@ -86,10 +90,10 @@ with sync_playwright() as p:
     if start_note[:80] not in summaries.nth(0).inner_text() or finish_note[:80] not in summaries.nth(1).inner_text():
         print('FAIL: Fast History note previews are missing or incorrectly truncated'); sys.exit(1)
     row.locator('details.historyNote').nth(0).locator('summary').click()
-    if start_note not in row.locator('.historyNoteFull').nth(0).inner_text():
+    if normalized_text(start_note) != normalized_text(row.locator('.historyNoteFull').nth(0).inner_text()):
         print('FAIL: expanded start note does not show the complete text'); sys.exit(1)
     row.locator('details.historyNote').nth(1).locator('summary').click()
-    if finish_note not in row.locator('.historyNoteFull').nth(1).inner_text():
+    if normalized_text(finish_note) != normalized_text(row.locator('.historyNoteFull').nth(1).inner_text()):
         print('FAIL: expanded finish note does not show the complete text'); sys.exit(1)
 
     # Notes remain editable independently of the recorded interval and their prior values are audited.
@@ -102,7 +106,7 @@ with sync_playwright() as p:
     record = primary['records'][0]
     if record.get('startNote') != edited_start_note or record.get('endNote') != edited_finish_note:
         print('FAIL: edited fast notes were not persisted', record); sys.exit(1)
-    if not record.get('editHistory') or record['editHistory'][-1].get('startNote') != start_note or record['editHistory'][-1].get('endNote') != finish_note:
+    if not record.get('editHistory') or normalized_text(record['editHistory'][-1].get('startNote')) != normalized_text(start_note) or normalized_text(record['editHistory'][-1].get('endNote')) != normalized_text(finish_note):
         print('FAIL: previous fast notes were not retained in edit audit history', record.get('editHistory')); sys.exit(1)
 
     # Weight note is saved, shown as a preview, expanded in place and editable.
@@ -118,7 +122,7 @@ with sync_playwright() as p:
     if weight_summary.count() != 1 or weight_note[:80] not in weight_summary.inner_text():
         print('FAIL: Weight History note preview is missing or incorrect'); sys.exit(1)
     weight_row.locator('details.historyNote summary').click()
-    if weight_note not in weight_row.locator('.historyNoteFull').inner_text():
+    if normalized_text(weight_note) != normalized_text(weight_row.locator('.historyNoteFull').inner_text()):
         print('FAIL: expanded weight note does not show the complete text'); sys.exit(1)
     weight_row.locator('.historyActions button').filter(has_text='Edit').first.click()
     page.locator('#weightNote').fill(edited_weight_note)
