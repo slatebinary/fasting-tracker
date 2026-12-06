@@ -217,7 +217,13 @@ def main():
             after = restored_records[record_id]
             for field in ("start", "end", "goalHours", "timeZone", "stopReason"):
                 assert after.get(field) == before.get(field), f"Completed fasting record {record_id} lost {field} during restore"
-            assert after.get("editHistory", []) == before.get("editHistory", []), (
+            for field in ("startNote", "endNote"):
+                assert after.get(field, "") == before.get(field, ""), f"Completed fasting record {record_id} lost {field} during restore"
+            expected_history = [
+                {**entry, "startNote": entry.get("startNote", ""), "endNote": entry.get("endNote", "")}
+                for entry in before.get("editHistory", [])
+            ]
+            assert after.get("editHistory", []) == expected_history, (
                 f"Completed fasting record {record_id} lost edit audit history during restore"
             )
         assert ids(restored["deletedFasts"]) == ids(baseline["deletedFasts"]), "Deleted fasting audit records were not restored"
@@ -228,6 +234,7 @@ def main():
             after = restored_weights[weight_id]
             for field in ("when", "kg", "timeZone"):
                 assert after.get(field) == before.get(field), f"Weight measurement {weight_id} lost {field} during restore"
+            assert after.get("note", "") == before.get("note", ""), f"Weight measurement {weight_id} lost note during restore"
         assert ids(restored["deletedWeights"]) == ids(baseline["deletedWeights"]), "Deleted weight audit records were not restored"
 
         for field in ("activeStart", "activeGoalHours", "activeTimeZone", "activeCreatedAt", "activeModifiedAt"):
