@@ -80,15 +80,19 @@
 
   function substantialFastEdit(previous, next) {
     const oldStart = validDate(previous?.start), oldEnd = validDate(previous?.end), newStart = validDate(next?.start), newEnd = validDate(next?.end);
-    if (!oldStart || !oldEnd || !newStart || !newEnd) return true;
-    const threshold = 30 * 60 * 1000;
-    const startShift = Math.abs(newStart - oldStart), endShift = Math.abs(newEnd - oldEnd);
-    const durationShift = Math.abs((newEnd - newStart) - (oldEnd - oldStart));
-    const goalShift = Math.abs(sanitizeGoal(previous.goalHours, data.goalHours) - sanitizeGoal(next.goalHours, data.goalHours));
-    const oldStartDay = dayKeyFast(previous.start, previous.timeZone), newStartDay = dayKeyFast(next.start, next.timeZone);
-    const oldEndDay = dayKeyFast(previous.end, previous.timeZone), newEndDay = dayKeyFast(next.end, next.timeZone);
-    return startShift >= threshold || endShift >= threshold || durationShift >= threshold || goalShift >= 1 ||
-      oldStartDay !== newStartDay || oldEndDay !== newEndDay || recordMetGoal(previous) !== recordMetGoal(next);
+    const validIntervals = !!(oldStart && oldEnd && newStart && newEnd);
+    return substantialFastEditPolicy({
+      oldStartMs: oldStart?.getTime(), oldEndMs: oldEnd?.getTime(),
+      newStartMs: newStart?.getTime(), newEndMs: newEnd?.getTime(),
+      oldGoalHours: sanitizeGoal(previous?.goalHours, data.goalHours),
+      newGoalHours: sanitizeGoal(next?.goalHours, data.goalHours),
+      oldStartDay: validIntervals ? dayKeyFast(previous.start, previous.timeZone) : null,
+      newStartDay: validIntervals ? dayKeyFast(next.start, next.timeZone) : null,
+      oldEndDay: validIntervals ? dayKeyFast(previous.end, previous.timeZone) : null,
+      newEndDay: validIntervals ? dayKeyFast(next.end, next.timeZone) : null,
+      oldMetGoal: validIntervals ? recordMetGoal(previous) : false,
+      newMetGoal: validIntervals ? recordMetGoal(next) : false
+    });
   }
 
   function fastEditSummary(record) {
