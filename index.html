@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.58" />
+  <meta name="ft-app-version" content="1.21.59" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2075,7 +2075,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.58';
+  const APP_VERSION = '1.21.59';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -8897,15 +8897,19 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
 
   function substantialFastEdit(previous, next) {
     const oldStart = validDate(previous?.start), oldEnd = validDate(previous?.end), newStart = validDate(next?.start), newEnd = validDate(next?.end);
-    if (!oldStart || !oldEnd || !newStart || !newEnd) return true;
-    const threshold = 30 * 60 * 1000;
-    const startShift = Math.abs(newStart - oldStart), endShift = Math.abs(newEnd - oldEnd);
-    const durationShift = Math.abs((newEnd - newStart) - (oldEnd - oldStart));
-    const goalShift = Math.abs(sanitizeGoal(previous.goalHours, data.goalHours) - sanitizeGoal(next.goalHours, data.goalHours));
-    const oldStartDay = dayKeyFast(previous.start, previous.timeZone), newStartDay = dayKeyFast(next.start, next.timeZone);
-    const oldEndDay = dayKeyFast(previous.end, previous.timeZone), newEndDay = dayKeyFast(next.end, next.timeZone);
-    return startShift >= threshold || endShift >= threshold || durationShift >= threshold || goalShift >= 1 ||
-      oldStartDay !== newStartDay || oldEndDay !== newEndDay || recordMetGoal(previous) !== recordMetGoal(next);
+    const validIntervals = !!(oldStart && oldEnd && newStart && newEnd);
+    return substantialFastEditPolicy({
+      oldStartMs: oldStart?.getTime(), oldEndMs: oldEnd?.getTime(),
+      newStartMs: newStart?.getTime(), newEndMs: newEnd?.getTime(),
+      oldGoalHours: sanitizeGoal(previous?.goalHours, data.goalHours),
+      newGoalHours: sanitizeGoal(next?.goalHours, data.goalHours),
+      oldStartDay: validIntervals ? dayKeyFast(previous.start, previous.timeZone) : null,
+      newStartDay: validIntervals ? dayKeyFast(next.start, next.timeZone) : null,
+      oldEndDay: validIntervals ? dayKeyFast(previous.end, previous.timeZone) : null,
+      newEndDay: validIntervals ? dayKeyFast(next.end, next.timeZone) : null,
+      oldMetGoal: validIntervals ? recordMetGoal(previous) : false,
+      newMetGoal: validIntervals ? recordMetGoal(next) : false
+    });
   }
 
   function fastEditSummary(record) {
@@ -10180,6 +10184,21 @@ function weightHistoryRecordPassesFilter(record, spec = {}) {
   if (!record) return false;
   const key = record.dayKey;
   return !(spec.from && key < spec.from) && !(spec.to && key > spec.to);
+}
+// Pure material-change detection for manual fasting-record edits.
+function substantialFastEditPolicy(change = {}) {
+  const values = [change.oldStartMs, change.oldEndMs, change.newStartMs, change.newEndMs, change.oldGoalHours, change.newGoalHours];
+  if (!values.every(value => typeof value === 'number' && Number.isFinite(value))) return true;
+  const [oldStartMs, oldEndMs, newStartMs, newEndMs, oldGoalHours, newGoalHours] = values;
+
+  const threshold = 30 * 60 * 1000;
+  const startShift = Math.abs(newStartMs - oldStartMs);
+  const endShift = Math.abs(newEndMs - oldEndMs);
+  const durationShift = Math.abs((newEndMs - newStartMs) - (oldEndMs - oldStartMs));
+  const goalShift = Math.abs(newGoalHours - oldGoalHours);
+  return startShift >= threshold || endShift >= threshold || durationShift >= threshold || goalShift >= 1 ||
+    change.oldStartDay !== change.newStartDay || change.oldEndDay !== change.newEndDay ||
+    change.oldMetGoal !== change.newMetGoal;
 }
   function compareVersions(a, b) {
     const pa = String(a).split('.').map(x => Number.parseInt(x, 10) || 0);
