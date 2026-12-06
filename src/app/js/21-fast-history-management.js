@@ -192,6 +192,8 @@
       const title=document.createElement('strong');title.textContent=t('history.editHistoryRevision',{n:history.length-index,date:localDateTimeLabel(entry.editedAt,entry.editedTimeZone)});
       const before=document.createElement('div');before.className='small';before.textContent=t('history.editHistoryPrevious',{summary:fastEditSummary(entry)});
       row.append(title,before);
+      appendEventNote(row,entry.startNote,t('notes.start'));
+      appendEventNote(row,entry.endNote,t('notes.finish'));
       if(canRestore){const restore=document.createElement('button');restore.type='button';restore.className='secondary';restore.style.marginTop='8px';restore.textContent=t('history.restoreEditVersion');restore.addEventListener('click',()=>restoreFastEditVersion(record.id,entry));row.append(restore);}
       list.append(row);
     });
