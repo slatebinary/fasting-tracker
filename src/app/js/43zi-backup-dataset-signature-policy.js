@@ -10,6 +10,8 @@ function buildBackupDatasetSignature(sourceData, serialize, hash) {
     activeGoalHours:sourceData.activeGoalHours ?? null,
     activeCreatedAt:sourceData.activeCreatedAt || null,
     activeModifiedAt:sourceData.activeModifiedAt || null,
+    activeStartNote:sourceData.activeStartNote || '',
+    scheduledStart:sourceData.scheduledStart || null,
     records:byId(sourceData.records), deletedFasts:byId(sourceData.deletedFasts),
     weights:byId(sourceData.weights), deletedWeights:byId(sourceData.deletedWeights)
   };
