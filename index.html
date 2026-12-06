@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.59" />
+  <meta name="ft-app-version" content="1.21.60" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2075,7 +2075,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.59';
+  const APP_VERSION = '1.21.60';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -8866,17 +8866,15 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   }
 
   function intervalOverlaps(start, end, excludeId = null) {
-    const s = start.getTime(), e = end.getTime();
-    for (const r of data.records) {
-      if (r.id === excludeId) continue;
-      const rs = new Date(r.start).getTime(), re = new Date(r.end).getTime();
-      if (s < re && e > rs) return true;
-    }
-    if (data.activeStart) {
-      const as = new Date(data.activeStart).getTime(), ae = Date.now();
-      if (s < ae && e > as) return true;
-    }
-    return false;
+    const records = data.records.map(record => ({
+      id:record.id,
+      startMs:new Date(record.start).getTime(),
+      endMs:new Date(record.end).getTime()
+    }));
+    const activeStartMs = data.activeStart ? new Date(data.activeStart).getTime() : null;
+    return manualEntryIntervalOverlapsPolicy(
+      start.getTime(), end.getTime(), records, activeStartMs, Date.now(), excludeId
+    );
   }
 
   function fastingRecordCoreEqual(a, b) {
@@ -10199,6 +10197,16 @@ function substantialFastEditPolicy(change = {}) {
   return startShift >= threshold || endShift >= threshold || durationShift >= threshold || goalShift >= 1 ||
     change.oldStartDay !== change.newStartDay || change.oldEndDay !== change.newEndDay ||
     change.oldMetGoal !== change.newMetGoal;
+}
+// Pure interval-overlap detection for manual Fast History entries.
+// Intervals use strict overlap comparisons, so touching endpoints remain valid.
+function manualEntryIntervalOverlapsPolicy(startMs, endMs, records, activeStartMs, nowMs, excludeId = null) {
+  for (const record of Array.isArray(records) ? records : []) {
+    if (record?.id === excludeId) continue;
+    if (startMs < record?.endMs && endMs > record?.startMs) return true;
+  }
+  if (activeStartMs != null && startMs < nowMs && endMs > activeStartMs) return true;
+  return false;
 }
   function compareVersions(a, b) {
     const pa = String(a).split('.').map(x => Number.parseInt(x, 10) || 0);
