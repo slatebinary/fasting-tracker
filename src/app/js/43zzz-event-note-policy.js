@@ -5,7 +5,12 @@ const EVENT_NOTE_PREVIEW_LENGTH = 80;
 function normalizeEventNote(value) {
   if (typeof value !== 'string') return '';
   const cleaned = value.replace(/\r\n?/g, '\n').replace(/\u0000/g, '').trim();
-  return Array.from(cleaned).slice(0, EVENT_NOTE_MAX_LENGTH).join('');
+  let result = '';
+  for (const character of Array.from(cleaned)) {
+    if (result.length + character.length > EVENT_NOTE_MAX_LENGTH) break;
+    result += character;
+  }
+  return result;
 }
 
 function eventNotePreview(value, limit = EVENT_NOTE_PREVIEW_LENGTH) {
