@@ -56,7 +56,7 @@ assert "appendEventNote(left,r.startNote,t('notes.start'))" in fast_history
 assert "appendEventNote(left,r.endNote,t('notes.finish'))" in fast_history
 assert "startNote: normalizeEventNote(record.startNote)" in fast_history
 assert "endNote: normalizeEventNote(record.endNote)" in fast_history
-assert "appendEventNote(left,w.note,t('notes.weight'))" in weight_history
+assert "appendEventNote(left,w.note,t('notes.weightLabel'))" in weight_history
 
 assert "startNote:normalizeEventNote(source.activeStartNote)" in backup_export
 assert "normalizeEventNote(r.startNote)" in backup_export
