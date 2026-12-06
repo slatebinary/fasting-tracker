@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const source=fs.readFileSync('src/app/js/43zy-manual-entry-overlap-policy.js','utf8');
 const context={};
 vm.createContext(context);
-vm.runInContext(source+'\\nthis.policy=manualEntryIntervalOverlapsPolicy;',context);
+vm.runInContext(source+'\nthis.policy=manualEntryIntervalOverlapsPolicy;',context);
 const policy=context.policy;
 const records=[
   {id:'a',startMs:100,endMs:200},
