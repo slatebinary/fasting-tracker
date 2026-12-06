@@ -72,7 +72,7 @@ with sync_playwright() as p:
     if start_note[:80] not in summaries.nth(0).inner_text() or finish_note[:80] not in summaries.nth(1).inner_text():
         print('FAIL: Fast History note previews are missing or incorrectly truncated'); sys.exit(1)
     row.locator('details.historyNote').nth(1).locator('summary').click()
-    if finish_note not in row.locator('details.historyNoteFull').nth(1).inner_text():
+    if finish_note not in row.locator('.historyNoteFull').nth(1).inner_text():
         print('FAIL: expanded finish note does not show the complete text'); sys.exit(1)
 
     # Notes remain editable independently of the recorded interval and their prior values are audited.
