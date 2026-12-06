@@ -765,7 +765,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
 /* Optional user-authored notes on weight and fasting events. */
 .eventNoteEditor{margin:10px 0 12px;text-align:left}
 .eventNoteEditor>summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:6px 0}
-.eventNoteEditor textarea,.formGroup textarea{display:block;width:100%;max-width:100%;min-height:4.5rem;resize:vertical;font:inherit;line-height:1.4;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.eventNoteEditor textarea,#backdateStartNote,#entryStartNote,#entryEndNote,#weightNote,#stopFastNote{display:block;width:100%;max-width:100%;min-height:4.5rem;resize:vertical;font:inherit;line-height:1.4;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
 .historyNote{display:block;margin-top:5px;max-width:100%;overflow-wrap:anywhere;text-align:left}
 .historyNote>summary{cursor:pointer;color:var(--muted);font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
 .historyNoteFull{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px}
