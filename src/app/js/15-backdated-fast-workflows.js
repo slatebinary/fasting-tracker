@@ -64,6 +64,7 @@
     if (data.activeStart || recoveryMode) return;
     const suggested = new Date(Date.now() - 3 * 3600000);
     el('backdateStart').value = toLocalInputValue(suggested, currentTimeZone());
+    el('backdateStartNote').value = normalizeEventNote(el('startFastNote')?.value);
     el('backdateTargetSummary').textContent = t('backdate.target', {goal: formatGoal(data.goalHours)});
     showBackdateError('');
     clearBackdateConflict();
@@ -89,7 +90,9 @@
     data.activeTimeZone = tz;
     data.activeCreatedAt = new Date().toISOString();
     data.activeModifiedAt = null;
+    data.activeStartNote = normalizeEventNote(el('backdateStartNote').value);
     if (!save()) { renderAll(); return; }
+    if (el('startFastNote')) el('startFastNote').value = '';
     closeBackdateModal();
     renderAll();
   }
@@ -199,6 +202,7 @@
     if (el('fastTimingMode').value === 'ago') {
       const start = new Date(now - delta);
       el('backdateStart').value = toLocalInputValue(start, tz);
+      el('backdateStartNote').value = normalizeEventNote(el('startFastNote')?.value);
       el('backdateTargetSummary').textContent = t('backdate.target', {goal:formatGoal(data.goalHours)});
       showBackdateError(''); clearBackdateConflict();
       hideModal('fastTimingModal');
@@ -206,8 +210,10 @@
       return;
     }
     const at = new Date(now + delta);
-    data.scheduledStart = {at:at.toISOString(),goalHours:data.goalHours,timeZone:tz,createdAt:new Date(now).toISOString()};
+    data.scheduledStart = {at:at.toISOString(),goalHours:data.goalHours,timeZone:tz,createdAt:new Date(now).toISOString(),note:normalizeEventNote(el('startFastNote')?.value)};
     if (!save()) { data.scheduledStart=null; renderAll(); return; }
+    if (el('startFastNote')) el('startFastNote').value = '';
+    if (el('startNoteDetails')) el('startNoteDetails').open = false;
     hideModal('fastTimingModal');
     renderAll();
   }
