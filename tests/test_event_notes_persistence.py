@@ -38,7 +38,7 @@ assert "note:normalizeEventNote(parsed.scheduledStart.note)" in validation
 
 assert "data.activeStartNote = normalizeEventNote(el('startFastNote')?.value)" in fast_workflows
 assert "data.activeStartNote = normalizeEventNote(scheduled.note)" in fast_workflows
-assert "activeStartNote: activeSnapshot.activeStartNote" in fast_workflows
+assert "activeStartNote: normalizeEventNote(data.activeStartNote)" in fast_workflows
 assert "startNote: activeSnapshot.activeStartNote" in fast_workflows
 assert "endNote: normalizeEventNote(el('stopFastNote')?.value)" in fast_workflows
 assert "data.activeStartNote = pending.activeSnapshot.activeStartNote" in fast_workflows
