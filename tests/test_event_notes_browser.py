@@ -56,6 +56,9 @@ with sync_playwright() as p:
     start_preview = page.locator('#activeStartNoteSummary').inner_text()
     if start_note[:80] not in start_preview or not start_preview.endswith('…'):
         print('FAIL: active fast does not show the 80-character note preview', start_preview); sys.exit(1)
+    page.locator('#activeStartNoteSummary').click()
+    if start_note not in page.locator('#activeStartNoteFull').inner_text():
+        print('FAIL: active fast disclosure does not show the complete start note'); sys.exit(1)
 
     # Finish note is saved with the completed record and expanded in History.
     page.locator('#toggleFast').click()
@@ -71,6 +74,9 @@ with sync_playwright() as p:
         print('FAIL: Fast History does not show separate start and finish note disclosures'); sys.exit(1)
     if start_note[:80] not in summaries.nth(0).inner_text() or finish_note[:80] not in summaries.nth(1).inner_text():
         print('FAIL: Fast History note previews are missing or incorrectly truncated'); sys.exit(1)
+    row.locator('details.historyNote').nth(0).locator('summary').click()
+    if start_note not in row.locator('.historyNoteFull').nth(0).inner_text():
+        print('FAIL: expanded start note does not show the complete text'); sys.exit(1)
     row.locator('details.historyNote').nth(1).locator('summary').click()
     if finish_note not in row.locator('.historyNoteFull').nth(1).inner_text():
         print('FAIL: expanded finish note does not show the complete text'); sys.exit(1)
