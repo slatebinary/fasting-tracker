@@ -1,3 +1,10 @@
+## v1.21.60 — 2026-12-06
+
+- Extract manual Fast History entry overlap detection into a standalone pure policy; keep record and active-fast date conversion in the application adapter.
+- Preserve strict interval-overlap semantics: touching endpoints remain allowed, the edited record is excluded, and active fasts are checked through the current time.
+- Add deterministic tests for existing-record overlaps, adjacent boundaries, edited-record exclusion, active-fast overlap and malformed timestamps.
+- No user-visible behaviour, fasting or Weight records, IndexedDB schema, migrations, or backup-format changes.
+
 ## v1.21.59 — 2026-12-06
 
 - Extract the material-change decision for manual Fast History edits into a standalone pure policy.
