@@ -37,11 +37,11 @@ def wait_primary(page, predicate, timeout=10):
     raise AssertionError(f"IndexedDB did not persist event-note state; latest state: {latest}")
 
 
-start_note = "Started after a quiet evening. " + ("Water only; no snacks or caloric drinks. " * 3)
-finish_note = "Finished because the planned meal was ready. " + ("A deliberate, comfortable finish. " * 3)
+start_note = ("Started after a quiet evening. " + ("Water only; no snacks or caloric drinks. " * 3)).strip()
+finish_note = ("Finished because the planned meal was ready. " + ("A deliberate, comfortable finish. " * 3)).strip()
 edited_start_note = "Edited start context: previous meal and hydration noted."
 edited_finish_note = "Edited finish context: meal timing and how I felt."
-weight_note = "Morning weigh-in after waking. " + ("Same scale, same location. " * 3)
+weight_note = ("Morning weigh-in after waking. " + ("Same scale, same location. " * 3)).strip()
 edited_weight_note = "Updated note: morning weigh-in, before breakfast."
 
 data = build_data(0)
