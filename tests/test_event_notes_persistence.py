@@ -74,7 +74,7 @@ assert "result.scheduledStart = imported.scheduledStart" in merge_policy
 
 for language in ("en", "bg", "es"):
     strings = json.loads((ROOT / "i18n" / f"{language}.json").read_text(encoding="utf-8"))
-    for key in ("notes.startFast", "notes.finishFast", "notes.weight", "notes.start", "notes.finish", "notes.limitHelp"):
+    for key in ("notes.startFast", "notes.finishFast", "notes.weight", "notes.weightLabel", "notes.start", "notes.finish", "notes.limitHelp"):
         assert key in strings and strings[key].strip(), f"{language} translation missing {key}"
 
 print("PASS: event notes are bounded, editable, visible, accessible and preserved across lifecycle, history and backup/export paths")
