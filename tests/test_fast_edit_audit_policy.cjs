@@ -7,7 +7,6 @@ const source = fs.readFileSync('src/app/js/43zx-fast-edit-audit-policy.js', 'utf
 const context = {};
 vm.runInNewContext(source + '\nthis.policy = substantialFastEditPolicy;', context, {filename:'43zx-fast-edit-audit-policy.js'});
 const policy = context.policy;
-const hour = 60 * 60 * 1000;
 const base = Object.freeze({
   oldStartMs: Date.UTC(2026, 11, 1, 10),
   oldEndMs: Date.UTC(2026, 11, 2, 10),
@@ -33,8 +32,10 @@ assert.equal(policy({...base,newStartMs:base.newStartMs+60*1000,newStartDay:'202
 assert.equal(policy({...base,newEndMs:base.newEndMs+60*1000,newEndDay:'2026-12-03'}), true, 'local end-day change is substantial even below the time threshold');
 assert.equal(policy({...base,newMetGoal:false}), true, 'target-result transition is substantial');
 assert.equal(policy({...base,oldStartMs:NaN}), true, 'invalid timestamps fail safely as substantial');
+assert.equal(policy({...base,oldStartMs:null}), true, 'null timestamps fail safely as substantial');
 assert.equal(policy({...base,newEndMs:Infinity}), true, 'non-finite timestamps fail safely as substantial');
 assert.equal(policy({...base,newGoalHours:NaN}), true, 'invalid goal values fail safely as substantial');
+assert.equal(policy({...base,newGoalHours:null}), true, 'null goal values fail safely as substantial');
 assert.equal(policy({}), true, 'missing inputs fail safely as substantial');
 assert.deepEqual({...base}, {
   oldStartMs:Date.UTC(2026,11,1,10),oldEndMs:Date.UTC(2026,11,2,10),
