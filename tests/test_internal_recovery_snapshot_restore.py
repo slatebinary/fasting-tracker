@@ -114,7 +114,8 @@ def main():
         "activeGoalHours": 20,
         "activeTimeZone": "UTC",
         "activeCreatedAt": active_created,
-        "activeModifiedAt": active_modified,\n        "activeStartNote": "active fast note",
+        "activeModifiedAt": active_modified,
+        "activeStartNote": "active fast note",
     })
 
     with sync_playwright() as p:
