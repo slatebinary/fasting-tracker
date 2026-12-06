@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 99, f"Expected ninety-nine ordered app fragments, found {len(parts)}"
+assert len(parts) == 100, f"Expected one hundred ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -644,3 +644,9 @@ assert "function fastRestoreIntervalsAreDisjoint" in fast_restore_policy
 fast_history_management = (source / "js" / "21-fast-history-management.js").read_text(encoding="utf-8")
 assert "return fastRestoreIntervalsAreDisjoint(intervals,candidates)" in fast_history_management
 assert "function fastRestoreIntervalsAreDisjoint" not in fast_history_management
+
+# Weight History date filtering is a pure policy; timezone-aware day-key resolution remains in the adapter.
+weight_history_filter = (source / "js" / "43zw-weight-history-filter-policy.js").read_text(encoding="utf-8")
+assert "function weightHistoryRecordPassesFilter" in weight_history_filter
+assert "weightHistoryRecordPassesFilter({dayKey:dayKey(record.when,record.timeZone)},spec)" in fast_history_management
+assert "function weightHistoryRecordPassesFilter" not in fast_history_management

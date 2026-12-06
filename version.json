@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.57",
+  "version": "1.21.58",
   "released": "2026-12-06",
-  "notes": "Extract Fast History recent-seven, all-history and date-cutoff record selection into a pure, independently tested policy while preserving existing display-range behaviour.",
+  "notes": "Extract Weight History date-range matching into a pure, independently tested policy while preserving timezone-aware date resolution, inclusive bounds and existing comparison semantics.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -99,7 +99,8 @@
     "./src/app/js/43zs-fast-history-range-cutoff-policy.js",
     "./src/app/js/43zt-fast-history-filter-policy.js",
     "./src/app/js/43zu-fast-history-restore-overlap-policy.js",
-    "./src/app/js/43zv-fast-history-display-range-policy.js"
+    "./src/app/js/43zv-fast-history-display-range-policy.js",
+    "./src/app/js/43zw-weight-history-filter-policy.js"
   ],
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",

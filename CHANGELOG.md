@@ -1,3 +1,10 @@
+## v1.21.58 — 2026-12-06
+
+- Extract Weight History date-range matching into a standalone pure policy while keeping timezone-aware date-key resolution in the application adapter.
+- Preserve inclusive start/end dates and existing comparison semantics, including the legacy handling of missing date keys.
+- Add deterministic tests for individual and combined bounds, inclusive boundaries, inverted ranges, malformed/missing values and input immutability.
+- No user-visible behaviour, weight records, IndexedDB schema, migrations, or backup-format changes.
+
 ## v1.21.57 — 2026-12-06
 
 - Extract Fast History recent-seven, all-history and date-cutoff record selection into a standalone pure policy.
