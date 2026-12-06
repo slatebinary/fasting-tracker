@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.21.58",
+  "version": "1.21.59",
   "released": "2026-12-06",
-  "notes": "Extract Weight History date-range matching into a pure, independently tested policy while preserving timezone-aware date resolution, inclusive bounds and existing comparison semantics.",
+  "notes": "Extract manual Fast Edit material-change confirmation into a pure, independently tested policy while preserving all existing thresholds and decisions.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -100,7 +100,8 @@
     "./src/app/js/43zt-fast-history-filter-policy.js",
     "./src/app/js/43zu-fast-history-restore-overlap-policy.js",
     "./src/app/js/43zv-fast-history-display-range-policy.js",
-    "./src/app/js/43zw-weight-history-filter-policy.js"
+    "./src/app/js/43zw-weight-history-filter-policy.js",
+    "./src/app/js/43zx-fast-edit-audit-policy.js"
   ],
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
