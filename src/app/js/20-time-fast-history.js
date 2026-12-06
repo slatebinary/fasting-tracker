@@ -115,6 +115,15 @@
       clearShorterGoalState();
       save();
     }
+    const startEditor = el('startNoteDetails');
+    if (startEditor) startEditor.hidden = !!(data.activeStart || data.scheduledStart);
+    const activeNote = normalizeEventNote(data.activeStartNote);
+    const activeNoteDisplay = el('activeStartNoteDisplay');
+    if (activeNoteDisplay) {
+      activeNoteDisplay.hidden = !data.activeStart || !activeNote;
+      el('activeStartNoteSummary').textContent = activeNote ? `${t('notes.start')}: ${eventNotePreview(activeNote)}` : '';
+      el('activeStartNoteFull').textContent = activeNote;
+    }
     const targetHours = activeTargetHours();
     goalText.textContent = data.activeStart ? t('fasting.targetLocked', {goal: formatGoal(targetHours)}) : t('fasting.target', {goal: formatGoal(data.goalHours)});
     if (document.activeElement !== goalHours) goalHours.value = formatNumber(data.goalHours, 0, 3);
