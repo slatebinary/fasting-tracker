@@ -89,7 +89,7 @@
     if(targets.some(r=>data.records.some(x=>x.id===r.id))||!canRestoreFastBatch(targets)){alert(t('history.deletedRestoreOverlap'));return false;}
     const oldDeleted=data.deletedFasts.slice(),oldRecords=data.records.slice();
     const idsSet=new Set(targets.map(r=>r.id));data.deletedFasts=data.deletedFasts.filter(r=>!idsSet.has(r.id));
-    data.records.push(...targets.map(deleted=>({id:deleted.id,start:deleted.start,end:deleted.end,goalHours:deleted.goalHours,timeZone:deleted.timeZone,createdAt:normalizeAuditTimestamp(deleted.createdAt),modifiedAt:normalizeAuditTimestamp(deleted.modifiedAt),editHistory:normalizeFastEditHistory(deleted.editHistory),stopReason:normalizeStopReason(deleted.stopReason)})));
+    data.records.push(...targets.map(deleted=>({id:deleted.id,start:deleted.start,end:deleted.end,goalHours:deleted.goalHours,timeZone:deleted.timeZone,createdAt:normalizeAuditTimestamp(deleted.createdAt),modifiedAt:normalizeAuditTimestamp(deleted.modifiedAt),editHistory:normalizeFastEditHistory(deleted.editHistory),stopReason:normalizeStopReason(deleted.stopReason),startNote:normalizeEventNote(deleted.startNote),endNote:normalizeEventNote(deleted.endNote)})));
     if(!save()){data.deletedFasts=oldDeleted;data.records=oldRecords;renderAll();return false;} selectedDeletedFastIds.clear();renderAll();return true;
   }
 
