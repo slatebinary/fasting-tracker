@@ -5826,7 +5826,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     if(targets.some(r=>data.records.some(x=>x.id===r.id))||!canRestoreFastBatch(targets)){alert(t('history.deletedRestoreOverlap'));return false;}
     const oldDeleted=data.deletedFasts.slice(),oldRecords=data.records.slice();
     const idsSet=new Set(targets.map(r=>r.id));data.deletedFasts=data.deletedFasts.filter(r=>!idsSet.has(r.id));
-    data.records.push(...targets.map(deleted=>({id:deleted.id,start:deleted.start,end:deleted.end,goalHours:deleted.goalHours,timeZone:deleted.timeZone,createdAt:normalizeAuditTimestamp(deleted.createdAt),modifiedAt:normalizeAuditTimestamp(deleted.modifiedAt),editHistory:normalizeFastEditHistory(deleted.editHistory),stopReason:normalizeStopReason(deleted.stopReason)})));
+    data.records.push(...targets.map(deleted=>({id:deleted.id,start:deleted.start,end:deleted.end,goalHours:deleted.goalHours,timeZone:deleted.timeZone,createdAt:normalizeAuditTimestamp(deleted.createdAt),modifiedAt:normalizeAuditTimestamp(deleted.modifiedAt),editHistory:normalizeFastEditHistory(deleted.editHistory),stopReason:normalizeStopReason(deleted.stopReason),startNote:normalizeEventNote(deleted.startNote),endNote:normalizeEventNote(deleted.endNote)})));
     if(!save()){data.deletedFasts=oldDeleted;data.records=oldRecords;renderAll();return false;} selectedDeletedFastIds.clear();renderAll();return true;
   }
 
@@ -6366,21 +6366,12 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   function shiftWeightChartViewport(direction){
     const scroller=el('weightChartScroller'),buckets=weightChartBuckets;
     if(!scroller||!buckets.length)return;
-    const valid=buckets.filter(b=>b.count>0);
-    if(valid.length<2)return;
-    let current=valid.findIndex(b=>b.key===weightChartSelectedId);
-    if(current<0){
-      const layout=weightChartTimelineLayout(),center=scroller.scrollLeft+scroller.clientWidth/2;
-      let bestDistance=Infinity;
-      valid.forEach((bucket,i)=>{
-        const bucketIndex=buckets.findIndex(b=>b.key===bucket.key),pointX=16+(layout.positions[bucketIndex]??0);
-        const distance=Math.abs(pointX-center);
-        if(distance<bestDistance){bestDistance=distance;current=i;}
-      });
-    }
-    const target=Math.max(0,Math.min(valid.length-1,current+(direction<0?-1:1)));
-    if(target===current){syncWeightChartNavigator();return;}
-    navigateWeightChartToIndex(buckets.findIndex(b=>b.key===valid[target].key));
+    if(buckets.filter(b=>b.count>0).length<2)return;
+    const selectedExists=buckets.some(b=>b.count>0&&b.key===weightChartSelectedId);
+    const positions=selectedExists?null:weightChartTimelineLayout().positions;
+    const targetIndex=weightChartShiftNavigationTargetIndexPolicy(buckets,weightChartSelectedId,positions,scroller.scrollLeft,scroller.clientWidth,direction);
+    if(targetIndex<0){syncWeightChartNavigator();return;}
+    navigateWeightChartToIndex(targetIndex);
   }
   function beginWeightChartPointer(event){
     if(event.button!=null&&event.button!==0)return;
@@ -9967,6 +9958,35 @@ function weightChartNearestPositionIndexPolicy(positions, targetPosition) {
   if(lo<=0)return 0;
   if(lo>=positions.length)return positions.length-1;
   return Math.abs(positions[lo]-target)<Math.abs(positions[lo-1]-target)?lo:lo-1;
+}
+
+// Select the next populated Weight bucket, using the viewport centre when no bucket is selected.
+function weightChartShiftNavigationTargetIndexPolicy(buckets, selectedId, positions, scrollLeft, viewportWidth, direction) {
+  if (!Array.isArray(buckets) || !buckets.length) return -1;
+  const validIndices = [];
+  for (let i = 0; i < buckets.length; i++) {
+    if (buckets[i]?.count) validIndices.push(i);
+  }
+  if (validIndices.length < 2) return -1;
+  let current = validIndices.findIndex(index => buckets[index].key === selectedId);
+  if (current < 0) {
+    if (!Array.isArray(positions)) return -1;
+    const center = (Number(scrollLeft) || 0) + (Number(viewportWidth) || 0) / 2;
+    let bestDistance = Infinity;
+    current = 0;
+    for (let i = 0; i < validIndices.length; i++) {
+      const bucketIndex = validIndices[i];
+      const position = Number(positions[bucketIndex]);
+      const pointX = 16 + (Number.isFinite(position) ? position : 0);
+      const distance = Math.abs(pointX - center);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        current = i;
+      }
+    }
+  }
+  const target = Math.max(0, Math.min(validIndices.length - 1, current + (Number(direction) < 0 ? -1 : 1)));
+  return target === current ? -1 : validIndices[target];
 }
 
 function weightChartNearestNonemptyBucketIndexPolicy(buckets, index) {
