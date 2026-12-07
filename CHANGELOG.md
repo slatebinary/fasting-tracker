@@ -1,3 +1,11 @@
+## v1.22.2 — 2026-12-07
+
+- Extract latest completed-fast selection into a standalone pure policy, keeping the existing cache and newest-valid-end-time behaviour unchanged.
+- Preserve deterministic tie handling (the first record with the latest end time wins) and ignore malformed end timestamps.
+- Add isolated policy tests and an app-shell ownership assertion.
+- Prevent a trailing synthetic mobile click from running a second Weight save after the edit modal closes; add an in-browser regression for the duplicate-save sequence.
+- Preserve the original Weight entry ID when editing its note; no IndexedDB schema, migration or backup-format changes.
+
 ## v1.22.1 — 2026-12-07
 
 - Keep **Start Fast** immediate: remove the pre-start note prompt so recording a fast never requires typing or opening an extra control.

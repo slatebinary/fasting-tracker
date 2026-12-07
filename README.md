@@ -12,6 +12,12 @@ Fasting Tracker is designed to work locally on your device, including offline af
 
 - **Selectable app icons** — choose from Plate & clock, Moon & utensils, Hourglass & leaf, or F timer before installation on iPhone/iPad or Android. Android manifests include dedicated maskable icon variants for launcher compatibility.
 
+## v1.22.2 — weight-note save protection and latest completed-fast policy
+
+- Prevent a trailing synthetic mobile click from triggering a second Weight save after the modal closes.
+- Add a browser regression proving that editing a note updates the existing measurement without creating another entry or opening a duplicate-save confirmation.
+- Isolate latest completed-fast selection in a pure, independently tested policy.
+
 ## v1.22.1 — immediate fast start and editable start notes
 
 - Start a fast immediately without a pre-start note prompt.

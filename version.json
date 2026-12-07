@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.1",
+  "version": "1.22.2",
   "released": "2026-12-07",
-  "notes": "Keep fasting start immediate; allow optional active-fast start-note editing and show live character counters for 500-character notes.",
+  "notes": "Prevent duplicate Weight saves from trailing mobile clicks; add a browser regression and isolate latest completed-fast selection in a pure policy.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -103,7 +103,8 @@
     "./src/app/js/43zw-weight-history-filter-policy.js",
     "./src/app/js/43zx-fast-edit-audit-policy.js",
     "./src/app/js/43zy-manual-entry-overlap-policy.js",
-    "./src/app/js/43zzz-event-note-policy.js"
+    "./src/app/js/43zzz-event-note-policy.js",
+    "./src/app/js/43zzza-latest-completed-fast-policy.js"
   ],
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
