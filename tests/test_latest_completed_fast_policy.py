@@ -10,15 +10,17 @@ const first = {id:'first', end:'2026-01-01T10:00:00Z'};
 const later = {id:'later', end:'2026-01-02T10:00:00Z'};
 const tied = {id:'tied', end:'2026-01-02T10:00:00Z'};
 const invalid = {id:'invalid', end:'not-a-date'};
+const records = [first, invalid, later];
+const before = JSON.stringify(records);
 const checks = [
-  selectLatestCompletedFastPolicy([first,later]) === later,
+  selectLatestCompletedFastPolicy(records) === later,
   selectLatestCompletedFastPolicy([later,first]) === later,
   selectLatestCompletedFastPolicy([later,tied]) === later,
   selectLatestCompletedFastPolicy([invalid,first]) === first,
   selectLatestCompletedFastPolicy([invalid]) === null,
   selectLatestCompletedFastPolicy([]) === null,
   selectLatestCompletedFastPolicy(null) === null,
-  selectLatestCompletedFastPolicy([first,later])[0] === undefined
+  JSON.stringify(records) === before
 ];
 if (checks.some(value => !value)) process.exit(1);
 '''
