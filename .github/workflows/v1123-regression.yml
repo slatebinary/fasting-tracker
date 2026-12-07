@@ -13,6 +13,7 @@ on:
       - fix/palette-hints-integrity-stats-v1.17.35
       - refactor/storage-recovery-service-v1.17.38
       - main
+      - test/v1.22.7-weight-note-restore-regression
       - refactor/v1.20.9-weight-calendar-day-resolution
       - refactor/v1.20.10-weight-lifetime-maximum
       - refactor/v1.20.11-weight-period-date-range-label
