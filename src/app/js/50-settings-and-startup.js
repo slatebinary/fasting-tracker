@@ -187,7 +187,7 @@
       else if (modal.id === 'importPreviewModal') el('importPreviewCancelBtn').click();
       else if (modal.id === 'stopFastModal') closeStopFastModal();
       else if (modal.id === 'setupModal') dismissSetupGuide();
-      else if (modal.id === 'longFastModal') { pendingLongFastGoal = null; pendingLongFastScope = 'default'; hideModal('longFastModal'); renderAll(); }
+      else if (modal.id === 'longFastModal') { pendingLongFastGoal = null; pendingLongFastScope = 'default'; pendingEditFastStart = null; pendingEditFastNote = ''; hideModal('longFastModal'); renderAll(); }
       return;
     }
     if (e.key === 'Tab' && modal) {
