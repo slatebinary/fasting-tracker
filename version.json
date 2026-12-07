@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.6",
+  "version": "1.22.7",
   "released": "2026-12-07",
-  "notes": "Protect CSV exports from spreadsheet formula injection while preserving valid negative numeric values.",
+  "notes": "Verify Weight notes survive bulk deletion and restoration, including punctuation and Unicode text.",
   "entry": "./index.html",
   "shell": [
     "./",
