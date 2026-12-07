@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.22.2" />
+  <meta name="ft-app-version" content="1.22.3" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -2115,7 +2115,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.22.2';
+  const APP_VERSION = '1.22.3';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -9968,6 +9968,7 @@ function weightChartNearestPositionIndexPolicy(positions, targetPosition) {
   if(lo>=positions.length)return positions.length-1;
   return Math.abs(positions[lo]-target)<Math.abs(positions[lo-1]-target)?lo:lo-1;
 }
+
 function weightChartNearestNonemptyBucketIndexPolicy(buckets, index) {
   if (!Array.isArray(buckets) || !buckets.length) return -1;
   const requested = Math.max(0, Math.min(buckets.length - 1, Math.round(Number(index) || 0)));
@@ -9978,7 +9979,6 @@ function weightChartNearestNonemptyBucketIndexPolicy(buckets, index) {
   }
   return -1;
 }
-
   // Normalize persisted notification preferences without depending on storage or UI state.
   function normalizeNotificationPreferencesPolicy(raw, allowedSnoozeMinutes) {
     const value = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
