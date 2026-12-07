@@ -1242,5 +1242,6 @@
   "notes.start": "Start note",
   "notes.finish": "Finish note",
   "notes.limitHelp": "Maximum 500 characters. Longer notes can be expanded in History.",
-  "notes.weightLabel": "Note"
+  "notes.weightLabel": "Note",
+  "fasting.editFastStartNote": "Start note (optional)"
 }
