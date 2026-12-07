@@ -26,7 +26,9 @@ assert "function appendEventNote" in bootstrap
 for field in ("backdateStartNote", "editActiveFastStartNote", "entryStartNote", "entryEndNote", "weightNote", "stopFastNote"):
     assert f'id="{field}"' in template, f"Missing note input {field}"
     assert f'id="{field}" maxlength="500"' in template, f"{field} must enforce the 500-character limit"
+assert 'id="startFastNote"' not in template, "Starting a fast must not require a pre-start note"
 assert 'id="activeStartNoteDisplay"' in template
+assert 'id="editActiveFastStartNote" maxlength="500" rows="3" aria-label="Start note (optional)" data-i18n-aria="fasting.editFastStartNote"' in template
 
 assert "note: normalizeEventNote(w.note)" in bootstrap
 assert "startNote: normalizeEventNote(entry.startNote)" in bootstrap
@@ -64,7 +66,6 @@ assert "normalizeEventNote(r.startNote)" in backup_export
 assert "normalizeEventNote(r.endNote)" in backup_export
 assert "normalizeEventNote(w.note)" in backup_export
 assert "scheduledFast:source.scheduledStart" in backup_export
-assert 'id="editActiveFastStartNote" maxlength="500" rows="3" aria-label="Start note (optional)" data-i18n-aria="fasting.editFastStartNote"' in template
 assert "'start_note','end_note'" in backup_export
 assert "'weight_kg','note'" in backup_export
 
