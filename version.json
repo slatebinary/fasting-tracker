@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.3",
+  "version": "1.22.4",
   "released": "2026-12-07",
-  "notes": "Isolate nearest non-empty Weight chart bucket selection and add deterministic boundary tests; preserve chart navigation behaviour.",
+  "notes": "Isolate Weight chart Older/Newer target selection into a deterministic pure policy with viewport-centre fallback and boundary tests; preserve navigation behaviour.",
   "entry": "./index.html",
   "shell": [
     "./",
