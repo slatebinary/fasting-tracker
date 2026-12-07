@@ -1,6 +1,7 @@
 ## v1.22.4 — 2026-12-07
 
 - Extract Weight chart Older/Newer target selection into a standalone pure policy.
+- Fix bulk restoration of deleted fasting records so both start and finish notes are retained, matching individual restore behaviour; add a browser regression for Restore selected.
 - Preserve selected-bucket stepping, viewport-centre fallback when selection is missing, earlier-bucket tie preference and boundary no-op behaviour.
 - Add deterministic tests for selected and missing selections, viewport ties, direction, empty/single-bucket inputs and navigation boundaries.
 - No user-visible behaviour, fasting or Weight records, IndexedDB schema, migrations, or backup-format changes.
