@@ -177,12 +177,12 @@
     const tz=normalizeTimeZone(data.activeTimeZone||currentTimeZone());
     const nextGoal=sanitizeGoal(goal,activeTargetHours());
     const nextNote=normalizeEventNote(startNote);
-    const startChanged=start.toISOString()!==new Date(data.activeStart).toISOString();
+    const startChanged=toLocalInputValue(start,tz)!==toLocalInputValue(new Date(data.activeStart),tz);
     const goalChanged=nextGoal!==activeTargetHours();
     const noteChanged=nextNote!==normalizeEventNote(data.activeStartNote);
     if(!startChanged&&!goalChanged&&!noteChanged){hideModal('editActiveFastModal');return true;}
     if((startChanged||goalChanged)&&!confirm(t('fasting.editFastConfirm',{start:localDateTimeLabel(start,tz),goal:formatGoal(nextGoal)})))return false;
-    data.activeStart=start.toISOString();data.activeGoalHours=nextGoal;data.activeTimeZone=tz;
+    if(startChanged)data.activeStart=start.toISOString();data.activeGoalHours=nextGoal;data.activeTimeZone=tz;
     data.activeStartNote=nextNote;data.activeModifiedAt=new Date().toISOString();
     if(!save()){renderAll();return false;}
     hideModal('editActiveFastModal');invalidateDerivedCaches();renderAll();return true;
