@@ -54,7 +54,11 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={'width':390,'height':844}, timezone_id='Europe/Sofia', locale='en-GB')
     errors = []
     page.on('pageerror', lambda exc: errors.append(str(exc)))
-    page.on('dialog', lambda dialog: dialog.accept())
+    dialog_messages = []
+    def handle_dialog(dialog):
+        dialog_messages.append(dialog.message)
+        dialog.accept()
+    page.on('dialog', handle_dialog)
     page.evaluate(STORAGE_SHIM)
     page.evaluate(f"data => {{ __seedFastingDbV2(data, []); localStorage.setItem('fastingTracker.appMeta', JSON.stringify({{lastAppVersion:'{CURRENT_VERSION}',seenAt:new Date().toISOString()}})); }}", data)
     page.set_content(inlined_html(), wait_until='domcontentloaded')
@@ -149,13 +153,26 @@ with sync_playwright() as p:
     weight_row.locator('details.historyNote summary').click()
     if normalized_text(weight_note) != normalized_text(weight_row.locator('.historyNoteFull').inner_text()):
         print('FAIL: expanded weight note does not show the complete text'); sys.exit(1)
+    before_edit = wait_primary(page, lambda state: len(state.get('weights', [])) == 1)
+    original_weight_id = before_edit['weights'][0]['id']
     weight_row.locator('.historyActions button').filter(has_text='Edit').first.click()
     page.locator('#weightNote').fill(edited_weight_note)
-    page.locator('#weightSaveBtn').click()
+    dialogs_before_save = len(dialog_messages)
+    # Reproduce a mobile pointer-up followed by a detail=0 synthetic click.
+    # The trailing click must not run a second save after the modal has closed.
+    page.locator('#weightSaveBtn').evaluate("""node => {
+      const r = node.getBoundingClientRect();
+      const event = {bubbles:true,cancelable:true,pointerId:7,pointerType:'touch',isPrimary:true,button:0,buttons:1,clientX:r.left+r.width/2,clientY:r.top+r.height/2};
+      node.dispatchEvent(new PointerEvent('pointerdown', event));
+      node.dispatchEvent(new PointerEvent('pointerup', {...event, buttons:0}));
+      node.dispatchEvent(new MouseEvent('click', {bubbles:true,cancelable:true,detail:0}));
+    }""")
     page.wait_for_function("document.querySelector('#weightModal').hidden === true", timeout=5000)
     primary = wait_primary(page, lambda state: len(state.get('weights', [])) == 1 and state['weights'][0].get('note') == edited_weight_note)
-    if len(primary['weights']) != 1 or primary['weights'][0].get('note') != edited_weight_note:
-        print('FAIL: edited weight note was not persisted', primary['weights']); sys.exit(1)
+    if len(primary['weights']) != 1 or primary['weights'][0].get('id') != original_weight_id or primary['weights'][0].get('note') != edited_weight_note:
+        print('FAIL: note edit created/replaced a weight entry instead of updating the original', primary['weights']); sys.exit(1)
+    if len(dialog_messages) != dialogs_before_save:
+        print('FAIL: a duplicate-save confirmation appeared after a single weight-note save', dialog_messages[dialogs_before_save:]); sys.exit(1)
 
     if errors:
         print('FAIL: browser errors: ' + ' | '.join(errors[:5])); sys.exit(1)
