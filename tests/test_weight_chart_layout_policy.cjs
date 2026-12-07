@@ -4,8 +4,8 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync('src/app/js/43w-weight-chart-layout-policy.js','utf8');
 const context={};
-vm.runInNewContext(source+'\nthis.api={weightChartPointSpacingPolicy,weightChartVisibleRangePolicy,weightChartTimelineLayoutPolicy,weightChartVisibleRangeFromPositionsPolicy,weightChartNearestPositionIndexPolicy};',context,{filename:'43w-weight-chart-layout-policy.js'});
-const spacing=context.api.weightChartPointSpacingPolicy,visible=context.api.weightChartVisibleRangePolicy,timeline=context.api.weightChartTimelineLayoutPolicy,visiblePositions=context.api.weightChartVisibleRangeFromPositionsPolicy,nearest=context.api.weightChartNearestPositionIndexPolicy;
+vm.runInNewContext(source+'\nthis.api={weightChartPointSpacingPolicy,weightChartVisibleRangePolicy,weightChartTimelineLayoutPolicy,weightChartVisibleRangeFromPositionsPolicy,weightChartNearestPositionIndexPolicy,weightChartNearestNonemptyBucketIndexPolicy};',context,{filename:'43w-weight-chart-layout-policy.js'});
+const spacing=context.api.weightChartPointSpacingPolicy,visible=context.api.weightChartVisibleRangePolicy,timeline=context.api.weightChartTimelineLayoutPolicy,visiblePositions=context.api.weightChartVisibleRangeFromPositionsPolicy,nearest=context.api.weightChartNearestPositionIndexPolicy,nearestBucket=context.api.weightChartNearestNonemptyBucketIndexPolicy;
 for(const width of [220,320,390,614,1024]){
  const plot=Math.max(1,Math.max(220,width)-30);
  for(const count of [0,1,2,7,30,31,90,365,20000]){
@@ -36,6 +36,22 @@ const dense=timeline(Array.from({length:100},(_,i)=>({calendarDay:new Date(Date.
 assert.equal(dense.spanDays,199);
 assert.equal(dense.positions[99]-dense.positions[0],dense.spacing*198);
 assert.equal(nearest([0,60,240,420],239),2);
+const buckets=[{key:'a',count:1},{key:'b',count:0},{key:'c',count:0},{key:'d',count:1},{key:'e',count:0},{key:'f',count:2}];
+const before=JSON.stringify(buckets);
+assert.equal(nearestBucket(buckets,0),0);
+assert.equal(nearestBucket(buckets,1),0);
+assert.equal(nearestBucket(buckets,2),3);
+assert.equal(nearestBucket(buckets,4),3);
+assert.equal(nearestBucket(buckets,5),5);
+assert.equal(nearestBucket(buckets,-10),0);
+assert.equal(nearestBucket(buckets,99),5);
+assert.equal(nearestBucket([{count:0},{count:0}],0),-1);
+assert.equal(nearestBucket([],0),-1);
+assert.equal(nearestBucket(null,0),-1);
+assert.equal(nearestBucket(buckets,2.4),3);
+assert.equal(nearestBucket(buckets,1.5),3);
+assert.equal(nearestBucket([{count:1},{count:0},{count:1}],1),0);
+assert.equal(JSON.stringify(buckets),before);
 assert.deepEqual(JSON.parse(JSON.stringify(visiblePositions([0,60,240,420],390,0,16,36))),{first:0,last:3});
 assert.deepEqual(JSON.parse(JSON.stringify(visiblePositions([0,60,240,420],390,300,16,36))),{first:2,last:3});
 console.log('PASS: Weight chart spacing and visible-window policies preserve dense layout and proportional calendar-day gaps across mobile/desktop widths, period sizes and scroll positions');
