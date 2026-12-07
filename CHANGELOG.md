@@ -1,3 +1,11 @@
+## v1.22.1 — 2026-12-07
+
+- Keep **Start Fast** immediate: remove the pre-start note prompt so recording a fast never requires typing or opening an extra control.
+- Move the optional start note into **Edit fast** while a fast is active. Saving a note alone does not change the recorded start time or target; the note remains attached to the completed fast and appears in History.
+- Add live character counters to all 500-character note fields, showing the current count against the limit (for example, 84 / 500). Keep the counter synchronized with typed and loaded text and available as a field description for assistive technology.
+- Add English, Bulgarian and Spanish labels for the active-fast start-note field.
+- No IndexedDB schema migration or changes to existing fasting and weight measurements.
+
 ## v1.22.0 — 2026-12-07
 
 - Add optional notes when recording or editing a weight, starting a fast (including scheduled and backdated starts), and finishing a fast.

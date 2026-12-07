@@ -18,10 +18,10 @@ assert "function setEditFastStartAgo(value, unit = 'hours')" in workflow
 assert "function syncEditFastStartPresetState()" in workflow
 assert "Number(minutes) * 60000" in workflow
 assert "toLocalInputValue(start, data.activeTimeZone || currentTimeZone())" in workflow
-assert "function commitEditedActiveFast(start, goal)" in workflow
+assert "function commitEditedActiveFast(start, goal, startNote" in workflow
 assert "backdateConflicts(start,new Date()).length" in workflow
 assert "pendingLongFastScope='editFast'" in workflow
-assert "commitEditedActiveFast(new Date(pendingEditFastStart),next)" in bindings
+assert "commitEditedActiveFast(new Date(pendingEditFastStart),next,pendingEditFastNote)" in bindings
 assert "data-edit-start-minutes" in bindings and "data-edit-start-hours" in bindings and "data-edit-goal" in bindings
 assert "syncEditFastStartPresetState" in bindings
 assert "editActiveTargetBtn" not in timer and "activeGoalCycleHelp" not in timer

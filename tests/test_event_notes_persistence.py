@@ -23,10 +23,12 @@ assert "result.length + character.length > 500" in note_policy
 assert "function eventNotePreview(value, limit = 80)" in note_policy
 assert "function appendEventNote" in bootstrap
 
-for field in ("startFastNote", "backdateStartNote", "entryStartNote", "entryEndNote", "weightNote", "stopFastNote"):
+for field in ("backdateStartNote", "editActiveFastStartNote", "entryStartNote", "entryEndNote", "weightNote", "stopFastNote"):
     assert f'id="{field}"' in template, f"Missing note input {field}"
     assert f'id="{field}" maxlength="500"' in template, f"{field} must enforce the 500-character limit"
+assert 'id="startFastNote"' not in template, "Starting a fast must not require a pre-start note"
 assert 'id="activeStartNoteDisplay"' in template
+assert 'id="editActiveFastStartNote" maxlength="500" rows="3" aria-label="Start note (optional)" data-i18n-aria="fasting.editFastStartNote"' in template
 
 assert "note: normalizeEventNote(w.note)" in bootstrap
 assert "startNote: normalizeEventNote(entry.startNote)" in bootstrap
@@ -36,14 +38,15 @@ assert "endNote: normalizeEventNote(r.endNote)" in validation
 assert "activeStartNote: activeValid ? normalizeEventNote(parsed.activeStartNote) : ''" in validation
 assert "note:normalizeEventNote(parsed.scheduledStart.note)" in validation
 
-assert "data.activeStartNote = normalizeEventNote(el('startFastNote')?.value)" in fast_workflows
 assert "data.activeStartNote = normalizeEventNote(scheduled.note)" in fast_workflows
 assert "activeStartNote: normalizeEventNote(data.activeStartNote)" in fast_workflows
 assert "startNote: activeSnapshot.activeStartNote" in fast_workflows
 assert "endNote: normalizeEventNote(el('stopFastNote')?.value)" in fast_workflows
 assert "data.activeStartNote = pending.activeSnapshot.activeStartNote" in fast_workflows
-assert "note:normalizeEventNote(el('startFastNote')?.value)" in start_workflows
 assert "data.activeStartNote = normalizeEventNote(el('backdateStartNote').value)" in start_workflows
+assert "el('editActiveFastStartNote').value=normalizeEventNote(data.activeStartNote)" in start_workflows
+assert "startNote=normalizeEventNote(el('editActiveFastStartNote').value)" in start_workflows
+assert "const noteChanged=nextNote!==normalizeEventNote(data.activeStartNote)" in start_workflows
 
 assert "normalizeEventNote(el('weightNote').value)" in entry_workflows
 assert "normalizeEventNote(el('entryStartNote').value)" in entry_workflows
@@ -63,7 +66,6 @@ assert "normalizeEventNote(r.startNote)" in backup_export
 assert "normalizeEventNote(r.endNote)" in backup_export
 assert "normalizeEventNote(w.note)" in backup_export
 assert "scheduledFast:source.scheduledStart" in backup_export
-assert "aria-label=\"Note for this fast (optional)\" data-i18n-aria=\"notes.startFast\"" in template
 assert "'start_note','end_note'" in backup_export
 assert "'weight_kg','note'" in backup_export
 
