@@ -12,6 +12,11 @@ Fasting Tracker is designed to work locally on your device, including offline af
 
 - **Selectable app icons** — choose from Plate & clock, Moon & utensils, Hourglass & leaf, or F timer before installation on iPhone/iPad or Android. Android manifests include dedicated maskable icon variants for launcher compatibility.
 
+## v1.22.2 — latest completed-fast selection policy
+
+- Isolate latest completed-fast selection in a pure, independently tested policy.
+- Preserve caching, tie handling and invalid-timestamp behaviour; no user-visible or stored-data changes.
+
 ## v1.22.1 — immediate fast start and editable start notes
 
 - Start a fast immediately without a pre-start note prompt.
