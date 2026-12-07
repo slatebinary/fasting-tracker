@@ -60,11 +60,38 @@
     clearBackdateConflict();
   }
 
+  function updateNoteCharacterCounter(textarea) {
+    if (!textarea) return;
+    const counter=textarea.nextElementSibling?.classList.contains('noteCharacterCount')?textarea.nextElementSibling:null;
+    if(counter)counter.textContent=`${textarea.value.length} / ${textarea.maxLength}`;
+  }
+
+  function initializeNoteCharacterCounters() {
+    document.querySelectorAll('textarea[maxlength="500"]').forEach(textarea=>{
+      let counter=textarea.nextElementSibling;
+      if(!counter?.classList.contains('noteCharacterCount')){
+        counter=document.createElement('div');
+        counter.className='noteCharacterCount small';
+        counter.id=`noteCount-${textarea.id||'field'}`;
+        counter.setAttribute('aria-live','off');
+        textarea.insertAdjacentElement('afterend',counter);
+      }
+      const describedBy=(textarea.getAttribute('aria-describedby')||'').split(/\\s+/).filter(Boolean);
+      if(!describedBy.includes(counter.id))describedBy.push(counter.id);
+      textarea.setAttribute('aria-describedby',describedBy.join(' '));
+      const update=()=>{counter.textContent=`${textarea.value.length} / ${textarea.maxLength}`;};
+      textarea.addEventListener('input',update);
+      update();
+    });
+  }
+
+  initializeNoteCharacterCounters();
+
   function openBackdateModal() {
     if (data.activeStart || recoveryMode) return;
     const suggested = new Date(Date.now() - 3 * 3600000);
     el('backdateStart').value = toLocalInputValue(suggested, currentTimeZone());
-    el('backdateStartNote').value = normalizeEventNote(el('startFastNote')?.value);
+    el('backdateStartNote').value = '';
     el('backdateTargetSummary').textContent = t('backdate.target', {goal: formatGoal(data.goalHours)});
     showBackdateError('');
     clearBackdateConflict();
@@ -92,14 +119,13 @@
     data.activeModifiedAt = null;
     data.activeStartNote = normalizeEventNote(el('backdateStartNote').value);
     if (!save()) { renderAll(); return; }
-    if (el('startFastNote')) el('startFastNote').value = '';
-    if (el('startNoteDetails')) el('startNoteDetails').open = false;
     closeBackdateModal();
     renderAll();
   }
 
 
   let pendingEditFastStart = null;
+  let pendingEditFastNote = '';
 
   function syncEditFastPresetState() {
     const goal = parseLocalizedNumber(el('editActiveFastGoal').value);
@@ -137,6 +163,8 @@
     if (!data.activeStart || recoveryMode) return;
     el('editActiveFastStart').value=toLocalInputValue(new Date(data.activeStart),data.activeTimeZone||currentTimeZone());
     el('editActiveFastGoal').value=String(activeTargetHours());
+    el('editActiveFastStartNote').value=normalizeEventNote(data.activeStartNote);
+    updateNoteCharacterCounter(el('editActiveFastStartNote'));
     el('editActiveFastZone').textContent=t('fasting.editFastZone',{zone:data.activeTimeZone||currentTimeZone()});
     el('editActiveFastError').hidden=true;
     document.querySelectorAll('[data-edit-start-hours]').forEach(btn=>{btn.classList.remove('active');btn.setAttribute('aria-pressed','false');});
@@ -144,32 +172,38 @@
     showModal('editActiveFastModal','editActiveFastStart');
   }
 
-  function commitEditedActiveFast(start, goal) {
+  function commitEditedActiveFast(start, goal, startNote = data.activeStartNote) {
     if (!data.activeStart || recoveryMode) return false;
     const tz=normalizeTimeZone(data.activeTimeZone||currentTimeZone());
     const nextGoal=sanitizeGoal(goal,activeTargetHours());
-    if(!confirm(t('fasting.editFastConfirm',{start:localDateTimeLabel(start,tz),goal:formatGoal(nextGoal)})))return false;
-    data.activeStart=start.toISOString();data.activeGoalHours=nextGoal;data.activeTimeZone=tz;data.activeModifiedAt=new Date().toISOString();
+    const nextNote=normalizeEventNote(startNote);
+    const startChanged=start.toISOString()!==new Date(data.activeStart).toISOString();
+    const goalChanged=nextGoal!==activeTargetHours();
+    const noteChanged=nextNote!==normalizeEventNote(data.activeStartNote);
+    if(!startChanged&&!goalChanged&&!noteChanged){hideModal('editActiveFastModal');return true;}
+    if((startChanged||goalChanged)&&!confirm(t('fasting.editFastConfirm',{start:localDateTimeLabel(start,tz),goal:formatGoal(nextGoal)})))return false;
+    data.activeStart=start.toISOString();data.activeGoalHours=nextGoal;data.activeTimeZone=tz;
+    data.activeStartNote=nextNote;data.activeModifiedAt=new Date().toISOString();
     if(!save()){renderAll();return false;}
     hideModal('editActiveFastModal');invalidateDerivedCaches();renderAll();return true;
   }
 
   function saveEditedActiveFast() {
     if (!data.activeStart || recoveryMode) { hideModal('editActiveFastModal'); return; }
-    const tz=normalizeTimeZone(data.activeTimeZone||currentTimeZone()), start=zonedLocalToDate(el('editActiveFastStart').value,tz), goal=parseLocalizedNumber(el('editActiveFastGoal').value), error=el('editActiveFastError');
+    const tz=normalizeTimeZone(data.activeTimeZone||currentTimeZone()), start=zonedLocalToDate(el('editActiveFastStart').value,tz), goal=parseLocalizedNumber(el('editActiveFastGoal').value), startNote=normalizeEventNote(el('editActiveFastStartNote').value), error=el('editActiveFastError');
     const fail=key=>{error.textContent=t(key);error.hidden=false;}; error.hidden=true;
     if(!start){fail('fasting.editFastErrStart');return;}
     if(start.getTime()>Date.now()+FUTURE_TOLERANCE_MS){fail('backdate.errFuture');return;}
     if(!Number.isFinite(goal)||goal<0.25||goal>120){fail('fasting.editFastErrGoal');return;}
     if(backdateConflicts(start,new Date()).length){fail('backdate.errOverlap');return;}
     const nextGoal=sanitizeGoal(goal,activeTargetHours());
-    if(nextGoal>=LONG_FAST_NOTICE_HOURS&&!longFastNoticeSeen()){
-      pendingLongFastGoal=nextGoal;pendingLongFastScope='editFast';pendingEditFastStart=start.toISOString();
+    if(nextGoal!==activeTargetHours()&&nextGoal>=LONG_FAST_NOTICE_HOURS&&!longFastNoticeSeen()){
+      pendingLongFastGoal=nextGoal;pendingLongFastScope='editFast';pendingEditFastStart=start.toISOString();pendingEditFastNote=startNote;
       hideModal('editActiveFastModal');
       el('longFastModalText').textContent=t('safety.longFastText',{goal:formatGoal(nextGoal)});
       showModal('longFastModal','longFastCancelBtn');return;
     }
-    commitEditedActiveFast(start,nextGoal);
+    commitEditedActiveFast(start,nextGoal,startNote);
   }
 
   function openFastTimingModal() {
