@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.2",
+  "version": "1.22.3",
   "released": "2026-12-07",
-  "notes": "Prevent duplicate Weight saves from trailing mobile clicks; add a browser regression and isolate latest completed-fast selection in a pure policy.",
+  "notes": "Isolate nearest non-empty Weight chart bucket selection and add deterministic boundary tests; preserve chart navigation behaviour.",
   "entry": "./index.html",
   "shell": [
     "./",

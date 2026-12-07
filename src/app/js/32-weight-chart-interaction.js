@@ -194,14 +194,7 @@
     slider.setAttribute('aria-valuetext',bucket&&bucket.count ? weightBucketLongLabel(bucket)+' — '+formatWeight(bucket.averageKg,data.weightUnit) : '');
   }
   function nearestWeightBucketIndex(index){
-    const buckets=weightChartBuckets;
-    index=Math.max(0,Math.min(buckets.length-1,Math.round(Number(index)||0)));
-    if(buckets[index]?.count)return index;
-    for(let distance=1;distance<buckets.length;distance++){
-      if(buckets[index-distance]?.count)return index-distance;
-      if(buckets[index+distance]?.count)return index+distance;
-    }
-    return -1;
+    return weightChartNearestNonemptyBucketIndexPolicy(weightChartBuckets,index);
   }
   function navigateWeightChartToIndex(index){
     const scroller=el('weightChartScroller'),buckets=weightChartBuckets;

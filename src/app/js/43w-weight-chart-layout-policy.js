@@ -71,3 +71,14 @@ function weightChartNearestPositionIndexPolicy(positions, targetPosition) {
   if(lo>=positions.length)return positions.length-1;
   return Math.abs(positions[lo]-target)<Math.abs(positions[lo-1]-target)?lo:lo-1;
 }
+
+function weightChartNearestNonemptyBucketIndexPolicy(buckets, index) {
+  if (!Array.isArray(buckets) || !buckets.length) return -1;
+  const requested = Math.max(0, Math.min(buckets.length - 1, Math.round(Number(index) || 0)));
+  if (buckets[requested]?.count) return requested;
+  for (let distance = 1; distance < buckets.length; distance++) {
+    if (buckets[requested - distance]?.count) return requested - distance;
+    if (buckets[requested + distance]?.count) return requested + distance;
+  }
+  return -1;
+}

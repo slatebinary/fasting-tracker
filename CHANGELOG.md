@@ -1,3 +1,10 @@
+## v1.22.3 — 2026-12-07
+
+- Extract nearest non-empty Weight chart bucket selection into the existing pure chart-layout policy.
+- Preserve current selection behaviour: clamp out-of-range indices, prefer the nearest populated bucket, resolve equal-distance ties toward the earlier bucket, and return no selection when all buckets are empty.
+- Add deterministic tests for empty buckets, boundaries, ties, invalid inputs and input immutability.
+- No user-visible behaviour, fasting or Weight records, IndexedDB schema, migrations, or backup-format changes.
+
 ## v1.22.2 — 2026-12-07
 
 - Extract latest completed-fast selection into a standalone pure policy, keeping the existing cache and newest-valid-end-time behaviour unchanged.
