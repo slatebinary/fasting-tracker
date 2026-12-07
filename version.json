@@ -2,7 +2,7 @@
   "protocolVersion": 1,
   "version": "1.22.2",
   "released": "2026-12-07",
-  "notes": "Extract latest completed-fast selection into an independently tested pure policy; preserve existing cache and selection semantics.",
+  "notes": "Prevent duplicate Weight saves from trailing mobile clicks; add a browser regression and isolate latest completed-fast selection in a pure policy.",
   "entry": "./index.html",
   "shell": [
     "./",
