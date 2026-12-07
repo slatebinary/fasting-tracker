@@ -115,8 +115,6 @@
       clearShorterGoalState();
       save();
     }
-    const startEditor = el('startNoteDetails');
-    if (startEditor) startEditor.hidden = !!(data.activeStart || data.scheduledStart);
     const activeNote = normalizeEventNote(data.activeStartNote);
     const activeNoteDisplay = el('activeStartNoteDisplay');
     if (activeNoteDisplay) {
@@ -246,10 +244,8 @@
     data.activeTimeZone = currentTimeZone();
     data.activeCreatedAt = createdAt;
     data.activeModifiedAt = null;
-    data.activeStartNote = normalizeEventNote(el('startFastNote')?.value);
+    data.activeStartNote = '';
     if (!save()) { renderAll(); return; }
-    if (el('startFastNote')) el('startFastNote').value = '';
-    if (el('startNoteDetails')) el('startNoteDetails').open = false;
     renderAll();
   }
 
