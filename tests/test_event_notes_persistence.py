@@ -75,6 +75,9 @@ assert "normalizeEventNote(r.startNote)" in backup_export
 assert "normalizeEventNote(r.endNote)" in backup_export
 assert "normalizeEventNote(w.note)" in backup_export
 assert "scheduledFast:source.scheduledStart" in backup_export
+assert "function csvCell(value)" in backup_export
+assert "const numericNegative=" in backup_export
+assert "[=+@]" in backup_export
 assert "'start_note','end_note'" in backup_export
 assert "'weight_kg','note'" in backup_export
 
