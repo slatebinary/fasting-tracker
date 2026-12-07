@@ -158,7 +158,9 @@ with sync_playwright() as p:
     history_tools = page.locator('#historyTools')
     if history_tools.get_attribute('open') is None:
         history_tools.locator('summary').click()
-    page.locator('#historyBulkModeBtn').click()
+    history_bulk_mode = page.locator('#historyBulkModeBtn')
+    if history_bulk_mode.get_attribute('aria-pressed') != 'true':
+        history_bulk_mode.click()
     page.locator('#historyList input[type="checkbox"]').first.check()
     page.evaluate("""() => {
       Object.defineProperty(navigator, 'share', {configurable:true, value:undefined});
