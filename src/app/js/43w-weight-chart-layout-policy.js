@@ -72,6 +72,35 @@ function weightChartNearestPositionIndexPolicy(positions, targetPosition) {
   return Math.abs(positions[lo]-target)<Math.abs(positions[lo-1]-target)?lo:lo-1;
 }
 
+// Select the next populated Weight bucket, using the viewport centre when no bucket is selected.
+function weightChartShiftNavigationTargetIndexPolicy(buckets, selectedId, positions, scrollLeft, viewportWidth, direction) {
+  if (!Array.isArray(buckets) || !buckets.length) return -1;
+  const validIndices = [];
+  for (let i = 0; i < buckets.length; i++) {
+    if (buckets[i]?.count) validIndices.push(i);
+  }
+  if (validIndices.length < 2) return -1;
+  let current = validIndices.findIndex(index => buckets[index].key === selectedId);
+  if (current < 0) {
+    if (!Array.isArray(positions)) return -1;
+    const center = (Number(scrollLeft) || 0) + (Number(viewportWidth) || 0) / 2;
+    let bestDistance = Infinity;
+    current = 0;
+    for (let i = 0; i < validIndices.length; i++) {
+      const bucketIndex = validIndices[i];
+      const position = Number(positions[bucketIndex]);
+      const pointX = 16 + (Number.isFinite(position) ? position : 0);
+      const distance = Math.abs(pointX - center);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        current = i;
+      }
+    }
+  }
+  const target = Math.max(0, Math.min(validIndices.length - 1, current + (Number(direction) < 0 ? -1 : 1)));
+  return target === current ? -1 : validIndices[target];
+}
+
 function weightChartNearestNonemptyBucketIndexPolicy(buckets, index) {
   if (!Array.isArray(buckets) || !buckets.length) return -1;
   const requested = Math.max(0, Math.min(buckets.length - 1, Math.round(Number(index) || 0)));

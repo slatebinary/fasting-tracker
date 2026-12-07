@@ -595,6 +595,9 @@ assert "function weightChartNearestNonemptyBucketIndexPolicy" in weight_chart_po
 weight_chart_interaction = (source / "js" / "32-weight-chart-interaction.js").read_text(encoding="utf-8")
 assert "return weightChartNearestNonemptyBucketIndexPolicy(weightChartBuckets,index)" in weight_chart_interaction
 assert "function weightChartNearestNonemptyBucketIndexPolicy" not in weight_chart_interaction
+assert "function weightChartShiftNavigationTargetIndexPolicy" in weight_layout
+assert "weightChartShiftNavigationTargetIndexPolicy(" in weight_chart_interaction
+assert "function weightChartShiftNavigationTargetIndexPolicy" not in weight_chart_interaction
 
 
 # Category-specific external-backup signatures are deterministic pure policy.

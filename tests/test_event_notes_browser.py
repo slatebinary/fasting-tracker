@@ -136,6 +136,21 @@ with sync_playwright() as p:
     if not record.get('editHistory') or normalized_text(record['editHistory'][-1].get('startNote')) != normalized_text(start_note) or normalized_text(record['editHistory'][-1].get('endNote')) != normalized_text(finish_note):
         print('FAIL: previous fast notes were not retained in edit audit history', record.get('editHistory')); sys.exit(1)
 
+    # Bulk-delete and bulk-restore must preserve both event notes.
+    page.locator('#historyList .historyRow').first.locator('.historyActions button').filter(has_text='Delete').click()
+    page.wait_for_function("document.querySelector('#deletedFastsList .historyRow') !== null", timeout=5000)
+    history_tools = page.locator('#historyTools')
+    if history_tools.get_attribute('open') is None:
+        history_tools.locator('summary').click()
+    page.locator('#historyBulkModeBtn').click()
+    deleted_checkbox = page.locator('#deletedFastsList input[type="checkbox"]').first
+    deleted_checkbox.check()
+    page.locator('#deletedFastBulkRestoreBtn').click()
+    restored = wait_primary(page, lambda state: len(state.get('records', [])) == 1 and len(state.get('deletedFasts', [])) == 0)
+    restored_record = restored['records'][0]
+    if restored_record.get('startNote') != edited_start_note or restored_record.get('endNote') != edited_finish_note:
+        print('FAIL: bulk restore discarded fasting event notes', restored_record); sys.exit(1)
+
     # Weight note is saved, shown as a preview, expanded in place and editable.
     page.locator('.tab[data-screen="weight"]').click()
     page.locator('#addWeightBtn').click()

@@ -213,21 +213,12 @@
   function shiftWeightChartViewport(direction){
     const scroller=el('weightChartScroller'),buckets=weightChartBuckets;
     if(!scroller||!buckets.length)return;
-    const valid=buckets.filter(b=>b.count>0);
-    if(valid.length<2)return;
-    let current=valid.findIndex(b=>b.key===weightChartSelectedId);
-    if(current<0){
-      const layout=weightChartTimelineLayout(),center=scroller.scrollLeft+scroller.clientWidth/2;
-      let bestDistance=Infinity;
-      valid.forEach((bucket,i)=>{
-        const bucketIndex=buckets.findIndex(b=>b.key===bucket.key),pointX=16+(layout.positions[bucketIndex]??0);
-        const distance=Math.abs(pointX-center);
-        if(distance<bestDistance){bestDistance=distance;current=i;}
-      });
-    }
-    const target=Math.max(0,Math.min(valid.length-1,current+(direction<0?-1:1)));
-    if(target===current){syncWeightChartNavigator();return;}
-    navigateWeightChartToIndex(buckets.findIndex(b=>b.key===valid[target].key));
+    if(buckets.filter(b=>b.count>0).length<2)return;
+    const selectedExists=buckets.some(b=>b.count>0&&b.key===weightChartSelectedId);
+    const positions=selectedExists?null:weightChartTimelineLayout().positions;
+    const targetIndex=weightChartShiftNavigationTargetIndexPolicy(buckets,weightChartSelectedId,positions,scroller.scrollLeft,scroller.clientWidth,direction);
+    if(targetIndex<0){syncWeightChartNavigator();return;}
+    navigateWeightChartToIndex(targetIndex);
   }
   function beginWeightChartPointer(event){
     if(event.button!=null&&event.button!==0)return;
