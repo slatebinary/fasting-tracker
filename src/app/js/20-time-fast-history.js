@@ -28,13 +28,8 @@
 
   function latestCompletedFast() {
     if (latestCompletedFastCache !== undefined) return latestCompletedFastCache;
-    let latest = null, latestEnd = -Infinity;
-    for (const record of data.records) {
-      const endMs = new Date(record.end).getTime();
-      if (Number.isFinite(endMs) && endMs > latestEnd) { latest = record; latestEnd = endMs; }
-    }
-    latestCompletedFastCache = latest;
-    return latest;
+    latestCompletedFastCache = selectLatestCompletedFastPolicy(data.records);
+    return latestCompletedFastCache;
   }
 
   // The non-fasting period is derived from the latest completed record rather
