@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.21.60" />
+  <meta name="ft-app-version" content="1.22.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -841,6 +841,17 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
       #textScaleNumber { width:48px; min-width:48px; }
       .textScaleReset { grid-column:4; grid-row:2; min-width:68px; padding-inline:10px; white-space:nowrap; }
     }
+
+
+/* Optional user-authored notes on weight and fasting events. */
+.eventNoteEditor{margin:10px 0 12px;text-align:left}
+.eventNoteEditor>summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:6px 0}
+.eventNoteEditor textarea,#backdateStartNote,#entryStartNote,#entryEndNote,#weightNote,#stopFastNote{display:block;width:100%;max-width:100%;min-height:4.5rem;resize:vertical;font:inherit;line-height:1.4;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.historyNote{display:block;margin-top:5px;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.historyNote>summary{cursor:pointer;color:var(--muted);font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
+.historyNoteFull{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px}
+.activeEventNote{margin:8px 0;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.activeEventNote>summary{cursor:pointer;color:var(--muted);font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -887,6 +898,15 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
       <div class="progressDetail" id="progressDetail" data-i18n="fasting.zeroProgress">0% complete</div>
       <div class="fastingEncouragement" id="fastingEncouragement" aria-live="off" hidden></div>
       <div class="targetMoment" id="targetMoment" hidden></div>
+      <details id="startNoteDetails" class="eventNoteEditor">
+        <summary data-i18n="notes.startFast">Note for this fast (optional)</summary>
+        <textarea id="startFastNote" maxlength="500" rows="2" aria-label="Note for this fast (optional)" data-i18n-aria="notes.startFast"></textarea>
+        <div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div>
+      </details>
+      <details id="activeStartNoteDisplay" class="activeEventNote" hidden>
+        <summary id="activeStartNoteSummary"></summary>
+        <div id="activeStartNoteFull" class="small historyNoteFull"></div>
+      </details>
       <button id="toggleFast" class="primary" data-i18n="fasting.start">Start Fast</button>
       <button id="editActiveFastBtn" class="secondary heroSecondary" data-i18n="fasting.editFast" hidden>Edit fast</button>
       <button id="extendNonFastingBtn" class="secondary heroSecondary" data-i18n="fasting.extendNonFasting" hidden>Extend non-fasting period</button>
@@ -1736,6 +1756,11 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
         <button class="chip backdatePreset" type="button" data-hours="12" data-i18n="backdate.12h">12h ago</button>
       </div>
     </div>
+    <div class="formGroup">
+      <label for="backdateStartNote" data-i18n="notes.startFast">Note for this fast (optional)</label>
+      <textarea id="backdateStartNote" maxlength="500" rows="2"></textarea>
+      <div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div>
+    </div>
     <div class="notice" id="backdateTargetSummary">—</div>
     <div class="formError" id="backdateError" hidden></div>
     <div class="backdateConflict" id="backdateConflict" hidden role="alert">
@@ -1765,6 +1790,15 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     <div class="formGroup">
       <label for="entryEnd" data-i18n="history.end">End</label>
       <input id="entryEnd" type="datetime-local" step="60" />
+    </div>
+    <div class="formGroup">
+      <label for="entryStartNote" data-i18n="notes.start">Start note</label>
+      <textarea id="entryStartNote" maxlength="500" rows="2"></textarea>
+    </div>
+    <div class="formGroup">
+      <label for="entryEndNote" data-i18n="notes.finish">Finish note</label>
+      <textarea id="entryEndNote" maxlength="500" rows="2"></textarea>
+      <div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div>
     </div>
     <div class="formGroup">
       <label for="entryGoal" data-i18n="history.targetHours">Target hours</label>
@@ -1802,6 +1836,11 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     <div class="formGroup">
       <label for="weightValueInput"><span data-i18n="nav.weight">Weight</span> (<span id="weightModalUnit">kg</span>)</label>
       <input id="weightValueInput" class="numericInput" type="text" inputmode="decimal" autocomplete="off" />
+    </div>
+    <div class="formGroup">
+      <label for="weightNote" data-i18n="notes.weight">Note (optional)</label>
+      <textarea id="weightNote" maxlength="500" rows="2"></textarea>
+      <div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div>
     </div>
     <div class="formError" id="weightError" hidden></div>
     <div class="modalActions">
@@ -1982,6 +2021,11 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
       </select>
       <div class="small stopReasonHelp" data-i18n="fasting.stopReasonHelp">Unavoidable interruptions stay factual in your statistics but are neutral for the consistency streak and receive no target-completion XP.</div>
     </div>
+    <div class="formGroup">
+      <label for="stopFastNote" data-i18n="notes.finishFast">Note about finishing this fast (optional)</label>
+      <textarea id="stopFastNote" maxlength="500" rows="2"></textarea>
+      <div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div>
+    </div>
     <section class="stopActivity" id="stopActivity" aria-label="Optional activity" data-i18n-aria="fasting.stopActivityAria">
       <p class="small" data-i18n="fasting.stopActivityIntro">If you would like to wait a little before deciding, try one short activity. It is optional; Stop &amp; Save remains available.</p>
       <div class="stopActivityChoices">
@@ -2075,7 +2119,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.21.60';
+  const APP_VERSION = '1.22.0';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -2109,7 +2153,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
   const MAX_DATE_MS = 8.64e15;
   // Fixed conservative ceiling keeps target-date arithmetic inside ECMAScript Date's representable range.
   const MAX_SAFE_GOAL_HOURS = 2_000_000_000;
-  const defaultData = { dataVersion: DATA_VERSION, revision: 0, updatedAt: null, goalHours: 16, activeStart: null, activeGoalHours: null, activeTimeZone: null, activeCreatedAt: null, activeModifiedAt: null, scheduledStart: null, records: [], deletedFasts: [], weights: [], deletedWeights: [], weightUnit: 'kg', targetWeightKg: null, gamificationEnabled: true, notificationPreferences: { enabled: false, targetReached: true, backupDue: true, longFastSafety: true, weighIn: false, weighInCadence: 'weekly', cycleComplete: false, weightSnoozeMinutes: 1440, fastingSnoozeMinutes: 60 }, language: 'system', appearance: 'system', iconChoice: 'plate' };
+  const defaultData = { dataVersion: DATA_VERSION, revision: 0, updatedAt: null, goalHours: 16, activeStart: null, activeGoalHours: null, activeTimeZone: null, activeCreatedAt: null, activeModifiedAt: null, activeStartNote: '', scheduledStart: null, records: [], deletedFasts: [], weights: [], deletedWeights: [], weightUnit: 'kg', targetWeightKg: null, gamificationEnabled: true, notificationPreferences: { enabled: false, targetReached: true, backupDue: true, longFastSafety: true, weighIn: false, weighInCadence: 'weekly', cycleComplete: false, weightSnoozeMinutes: 1440, fastingSnoozeMinutes: 60 }, language: 'system', appearance: 'system', iconChoice: 'plate' };
   const timeZoneValidityCache = new Map();
   const numberSymbolsCache = new Map();
   let preferredTimeZone = null;
@@ -2610,7 +2654,8 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
       timeZone: tz,
       calendarDay,
       createdAt: normalizeAuditTimestamp(w.createdAt),
-      modifiedAt: normalizeAuditTimestamp(w.modifiedAt)
+      modifiedAt: normalizeAuditTimestamp(w.modifiedAt),
+      note: normalizeEventNote(w.note)
     };
   }
 
@@ -2637,13 +2682,29 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
       end: end.toISOString(),
       goalHours: sanitizeGoal(entry.goalHours, 16),
       timeZone: normalizeTimeZone(entry.timeZone),
-      stopReason: normalizeStopReason(entry.stopReason)
+      stopReason: normalizeStopReason(entry.stopReason),
+      startNote: normalizeEventNote(entry.startNote),
+      endNote: normalizeEventNote(entry.endNote)
     };
   }
 
   function normalizeFastEditHistory(value) {
     if (!Array.isArray(value)) return [];
     return value.map(normalizeFastEditAuditEntry).filter(Boolean).slice(-MAX_FAST_EDIT_AUDIT);
+  }
+
+  function appendEventNote(parent, value, label) {
+    const note = normalizeEventNote(value);
+    if (!parent || !note) return;
+    const details = document.createElement('details');
+    details.className = 'historyNote';
+    const summary = document.createElement('summary');
+    summary.textContent = `${label}: ${eventNotePreview(note)}`;
+    const full = document.createElement('div');
+    full.className = 'small historyNoteFull';
+    full.textContent = note;
+    details.append(summary, full);
+    parent.append(details);
   }
 
   function formatGoal(hours) {
@@ -3768,7 +3829,9 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       createdAt: normalizeAuditTimestamp(r.createdAt),
       modifiedAt: normalizeAuditTimestamp(r.modifiedAt),
       editHistory: normalizeFastEditHistory(r.editHistory),
-      stopReason: normalizeStopReason(r.stopReason)
+      stopReason: normalizeStopReason(r.stopReason),
+      startNote: normalizeEventNote(r.startNote),
+      endNote: normalizeEventNote(r.endNote)
     };
   }
 
@@ -3796,8 +3859,9 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       activeTimeZone: activeValid ? normalizeTimeZone(parsed.activeTimeZone) : null,
       activeCreatedAt: activeValid ? normalizeAuditTimestamp(parsed.activeCreatedAt) : null,
       activeModifiedAt: activeValid ? normalizeAuditTimestamp(parsed.activeModifiedAt) : null,
+      activeStartNote: activeValid ? normalizeEventNote(parsed.activeStartNote) : '',
       scheduledStart: !activeValid && parsed.scheduledStart && validDate(parsed.scheduledStart.at)
-        ? {at: validDate(parsed.scheduledStart.at).toISOString(), goalHours: sanitizeGoal(parsed.scheduledStart.goalHours, goal), timeZone: normalizeTimeZone(parsed.scheduledStart.timeZone), createdAt: normalizeAuditTimestamp(parsed.scheduledStart.createdAt)}
+        ? {at: validDate(parsed.scheduledStart.at).toISOString(), goalHours: sanitizeGoal(parsed.scheduledStart.goalHours, goal), timeZone: normalizeTimeZone(parsed.scheduledStart.timeZone), createdAt: normalizeAuditTimestamp(parsed.scheduledStart.createdAt), note:normalizeEventNote(parsed.scheduledStart.note)}
         : null,
       records: Array.isArray(parsed.records) ? parsed.records.map(normalizeRecord).filter(Boolean) : [],
       deletedFasts: Array.isArray(parsed.deletedFasts) ? parsed.deletedFasts.map(normalizeDeletedFast).filter(Boolean) : [],
@@ -4175,6 +4239,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     if (data.activeStart || recoveryMode) return;
     const suggested = new Date(Date.now() - 3 * 3600000);
     el('backdateStart').value = toLocalInputValue(suggested, currentTimeZone());
+    el('backdateStartNote').value = normalizeEventNote(el('startFastNote')?.value);
     el('backdateTargetSummary').textContent = t('backdate.target', {goal: formatGoal(data.goalHours)});
     showBackdateError('');
     clearBackdateConflict();
@@ -4200,7 +4265,10 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     data.activeTimeZone = tz;
     data.activeCreatedAt = new Date().toISOString();
     data.activeModifiedAt = null;
+    data.activeStartNote = normalizeEventNote(el('backdateStartNote').value);
     if (!save()) { renderAll(); return; }
+    if (el('startFastNote')) el('startFastNote').value = '';
+    if (el('startNoteDetails')) el('startNoteDetails').open = false;
     closeBackdateModal();
     renderAll();
   }
@@ -4310,6 +4378,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     if (el('fastTimingMode').value === 'ago') {
       const start = new Date(now - delta);
       el('backdateStart').value = toLocalInputValue(start, tz);
+      el('backdateStartNote').value = normalizeEventNote(el('startFastNote')?.value);
       el('backdateTargetSummary').textContent = t('backdate.target', {goal:formatGoal(data.goalHours)});
       showBackdateError(''); clearBackdateConflict();
       hideModal('fastTimingModal');
@@ -4317,8 +4386,10 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       return;
     }
     const at = new Date(now + delta);
-    data.scheduledStart = {at:at.toISOString(),goalHours:data.goalHours,timeZone:tz,createdAt:new Date(now).toISOString()};
+    data.scheduledStart = {at:at.toISOString(),goalHours:data.goalHours,timeZone:tz,createdAt:new Date(now).toISOString(),note:normalizeEventNote(el('startFastNote')?.value)};
     if (!save()) { data.scheduledStart=null; renderAll(); return; }
+    if (el('startFastNote')) el('startFastNote').value = '';
+    if (el('startNoteDetails')) el('startNoteDetails').open = false;
     hideModal('fastTimingModal');
     renderAll();
   }
@@ -5097,8 +5168,18 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       data.activeTimeZone = scheduled.timeZone;
       data.activeCreatedAt = scheduled.createdAt || new Date().toISOString();
       data.activeModifiedAt = null;
+      data.activeStartNote = normalizeEventNote(scheduled.note);
       clearShorterGoalState();
       save();
+    }
+    const startEditor = el('startNoteDetails');
+    if (startEditor) startEditor.hidden = !!(data.activeStart || data.scheduledStart);
+    const activeNote = normalizeEventNote(data.activeStartNote);
+    const activeNoteDisplay = el('activeStartNoteDisplay');
+    if (activeNoteDisplay) {
+      activeNoteDisplay.hidden = !data.activeStart || !activeNote;
+      el('activeStartNoteSummary').textContent = activeNote ? `${t('notes.start')}: ${eventNotePreview(activeNote)}` : '';
+      el('activeStartNoteFull').textContent = activeNote;
     }
     const targetHours = activeTargetHours();
     goalText.textContent = data.activeStart ? t('fasting.targetLocked', {goal: formatGoal(targetHours)}) : t('fasting.target', {goal: formatGoal(data.goalHours)});
@@ -5222,7 +5303,10 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     data.activeTimeZone = currentTimeZone();
     data.activeCreatedAt = createdAt;
     data.activeModifiedAt = null;
+    data.activeStartNote = normalizeEventNote(el('startFastNote')?.value);
     if (!save()) { renderAll(); return; }
+    if (el('startFastNote')) el('startFastNote').value = '';
+    if (el('startNoteDetails')) el('startNoteDetails').open = false;
     renderAll();
   }
 
@@ -5234,6 +5318,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       activeTimeZone: data.activeTimeZone,
       activeCreatedAt: data.activeCreatedAt,
       activeModifiedAt: data.activeModifiedAt,
+      activeStartNote: data.activeStartNote,
       scheduledStart: data.scheduledStart
     };
     data.activeStart = null;
@@ -5241,6 +5326,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     data.activeTimeZone = null;
     data.activeCreatedAt = null;
     data.activeModifiedAt = null;
+    data.activeStartNote = '';
     data.scheduledStart = null;
     if (!save()) { Object.assign(data, previous); renderAll(); return false; }
     clearShorterGoalState();
@@ -5414,6 +5500,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       data.activeTimeZone = null;
       data.activeCreatedAt = null;
       data.activeModifiedAt = null;
+      data.activeStartNote = '';
       if (!save()) { renderAll(); return; }
       renderAll();
       return;
@@ -5434,6 +5521,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     const reasonGroup = el('stopReasonGroup');
     if (reasonGroup) reasonGroup.hidden = !early;
     if (el('stopReasonSelect')) el('stopReasonSelect').value = 'personal';
+    if (el('stopFastNote')) el('stopFastNote').value = '';
     updateStopActivityAvailability();
     showModal('stopFastModal', 'keepFastingBtn');
   }
@@ -5450,7 +5538,8 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       previousGoalHours: data.goalHours,
       activeTimeZone: data.activeTimeZone || currentTimeZone(),
       activeCreatedAt: normalizeAuditTimestamp(data.activeCreatedAt),
-      activeModifiedAt: normalizeAuditTimestamp(data.activeModifiedAt)
+      activeModifiedAt: normalizeAuditTimestamp(data.activeModifiedAt),
+      activeStartNote: normalizeEventNote(data.activeStartNote)
     };
     const record = {
       id: makeId(),
@@ -5460,7 +5549,9 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       timeZone: activeSnapshot.activeTimeZone,
       createdAt: activeSnapshot.activeCreatedAt,
       modifiedAt: activeSnapshot.activeModifiedAt,
-      stopReason: duration < goalMs(activeSnapshot.activeGoalHours) ? (normalizeStopReason(el('stopReasonSelect')?.value) || 'personal') : null
+      stopReason: duration < goalMs(activeSnapshot.activeGoalHours) ? (normalizeStopReason(el('stopReasonSelect')?.value) || 'personal') : null,
+      startNote: activeSnapshot.activeStartNote,
+      endNote: normalizeEventNote(el('stopFastNote')?.value)
     };
     data.records.push(record);
     // The target used for the most recently completed fast becomes the default
@@ -5471,6 +5562,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     data.activeTimeZone = null;
     data.activeCreatedAt = null;
     data.activeModifiedAt = null;
+    data.activeStartNote = '';
     if (!save()) {
       data.records = data.records.filter(r => r.id !== record.id);
       data.goalHours = activeSnapshot.previousGoalHours;
@@ -5479,6 +5571,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       data.activeTimeZone = activeSnapshot.activeTimeZone;
       data.activeCreatedAt = activeSnapshot.activeCreatedAt;
       data.activeModifiedAt = activeSnapshot.activeModifiedAt;
+      data.activeStartNote = activeSnapshot.activeStartNote;
       closeStopFastModal();
       renderAll();
       return;
@@ -5503,6 +5596,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     data.activeTimeZone = pending.activeSnapshot.activeTimeZone;
     data.activeCreatedAt = pending.activeSnapshot.activeCreatedAt;
     data.activeModifiedAt = pending.activeSnapshot.activeModifiedAt;
+    data.activeStartNote = pending.activeSnapshot.activeStartNote;
     // Keep the last selected target as the next default even after Undo.
     data.goalHours = pending.activeSnapshot.activeGoalHours;
     if (!save()) {
@@ -5512,6 +5606,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       data.activeTimeZone = null;
       data.activeCreatedAt = null;
       data.activeModifiedAt = null;
+      data.activeStartNote = '';
       renderAll();
       return;
     }
@@ -5733,6 +5828,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       modifiedAt: normalizeAuditTimestamp(record.modifiedAt),
       editHistory: normalizeFastEditHistory(record.editHistory),
       stopReason: normalizeStopReason(record.stopReason),
+      startNote: normalizeEventNote(record.startNote), endNote: normalizeEventNote(record.endNote),
       deleted: true,
       deletedAt: new Date().toISOString(),
       deletedTimeZone: currentTimeZone(),
@@ -5771,7 +5867,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     if (data.records.some(r => r.id === deleted.id)) { alert(t('history.deletedRestoreIdConflict')); return false; }
     const start = validDate(deleted.start), end = validDate(deleted.end);
     if (!start || !end || intervalOverlaps(start, end)) { alert(t('history.deletedRestoreOverlap')); return false; }
-    const restored = {id:deleted.id,start:deleted.start,end:deleted.end,goalHours:deleted.goalHours,timeZone:deleted.timeZone,createdAt:normalizeAuditTimestamp(deleted.createdAt),modifiedAt:normalizeAuditTimestamp(deleted.modifiedAt),editHistory:normalizeFastEditHistory(deleted.editHistory),stopReason:normalizeStopReason(deleted.stopReason)};
+    const restored = {id:deleted.id,start:deleted.start,end:deleted.end,goalHours:deleted.goalHours,timeZone:deleted.timeZone,createdAt:normalizeAuditTimestamp(deleted.createdAt),modifiedAt:normalizeAuditTimestamp(deleted.modifiedAt),editHistory:normalizeFastEditHistory(deleted.editHistory),stopReason:normalizeStopReason(deleted.stopReason),startNote:normalizeEventNote(deleted.startNote),endNote:normalizeEventNote(deleted.endNote)};
     data.deletedFasts.splice(index, 1); data.records.push(restored);
     if (!save()) {data.records=data.records.filter(r=>r.id!==restored.id);data.deletedFasts.splice(Math.min(index,data.deletedFasts.length),0,deleted);renderAll();return false;}
     renderAll(); return true;
@@ -5800,7 +5896,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     const current=data.records[index], start=validDate(historical?.start), end=validDate(historical?.end); if(!start||!end||end<=start)return false;
     if(intervalOverlaps(start,end,recordId)){alert(t('history.errOverlap'));return false;}
     if(!confirm(t('history.restoreEditConfirm',{summary:fastEditSummary(historical)})))return false;
-    const now=new Date().toISOString(), next={...current,start:start.toISOString(),end:end.toISOString(),goalHours:sanitizeGoal(historical.goalHours,data.goalHours),timeZone:normalizeTimeZone(historical.timeZone),stopReason:normalizeStopReason(historical.stopReason),modifiedAt:now,editHistory:[...normalizeFastEditHistory(current.editHistory),fastEditAuditEntry(current,now)].slice(-MAX_FAST_EDIT_AUDIT)};
+    const now=new Date().toISOString(), next={...current,start:start.toISOString(),end:end.toISOString(),goalHours:sanitizeGoal(historical.goalHours,data.goalHours),timeZone:normalizeTimeZone(historical.timeZone),stopReason:normalizeStopReason(historical.stopReason),startNote:normalizeEventNote(historical.startNote),endNote:normalizeEventNote(historical.endNote),modifiedAt:now,editHistory:[...normalizeFastEditHistory(current.editHistory),fastEditAuditEntry(current,now)].slice(-MAX_FAST_EDIT_AUDIT)};
     data.records[index]=next; if(!save()){data.records[index]=current;renderAll();return false;} hideModal('editAuditModal');renderAll();return true;
   }
 
@@ -5814,6 +5910,8 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       const title=document.createElement('strong');title.textContent=t('history.editHistoryRevision',{n:history.length-index,date:localDateTimeLabel(entry.editedAt,entry.editedTimeZone)});
       const before=document.createElement('div');before.className='small';before.textContent=t('history.editHistoryPrevious',{summary:fastEditSummary(entry)});
       row.append(title,before);
+      appendEventNote(row,entry.startNote,t('notes.start'));
+      appendEventNote(row,entry.endNote,t('notes.finish'));
       if(canRestore){const restore=document.createElement('button');restore.type='button';restore.className='secondary';restore.style.marginTop='8px';restore.textContent=t('history.restoreEditVersion');restore.addEventListener('click',()=>restoreFastEditVersion(record.id,entry));row.append(restore);}
       list.append(row);
     });
@@ -5841,7 +5939,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       if(historyBulkMode)row.append(bulkCheckbox(r.id,selectedDeletedFastIds,t('bulk.selectFast',{date:localDateLabel(r.end,r.timeZone)})));
       const left=document.createElement('div');left.style.minWidth='0';const strong=document.createElement('strong');strong.textContent=localDateLabel(r.end,r.timeZone);left.append(strong);
       const times=document.createElement('div');times.className='small';times.textContent=`${localDateTimeLabel(r.start,r.timeZone)} → ${localDateTimeLabel(r.end,r.timeZone)}`;left.append(times);
-      const targetLine=document.createElement('div');targetLine.className='small';targetLine.textContent=t('history.target',{goal:formatGoal(r.goalHours??data.goalHours)});left.append(targetLine);appendEditedIndicator(left,r);if(isExcusedStop(r)){const badge=document.createElement('div');badge.className='excusedBadge';badge.textContent=t('history.excusedStop',{reason:stopReasonLabel(r.stopReason)});left.append(badge);}
+      const targetLine=document.createElement('div');targetLine.className='small';targetLine.textContent=t('history.target',{goal:formatGoal(r.goalHours??data.goalHours)});left.append(targetLine);appendEventNote(left,r.startNote,t('notes.start'));appendEventNote(left,r.endNote,t('notes.finish'));appendEditedIndicator(left,r);if(isExcusedStop(r)){const badge=document.createElement('div');badge.className='excusedBadge';badge.textContent=t('history.excusedStop',{reason:stopReasonLabel(r.stopReason)});left.append(badge);}
       const deletedLine=document.createElement('div');deletedLine.className='small';deletedLine.textContent=t('history.deletedAt',{date:localDateTimeLabel(r.deletedAt,r.deletedTimeZone),reason:deletionReasonLabel(r.deletionReason)});left.append(deletedLine);
       const right=document.createElement('div');right.style.textAlign='right';right.style.flex='0 0 auto';const dur=document.createElement('div');dur.className='duration';dur.textContent=friendlyDuration(recordMs(r));right.append(dur);
       if(!historyBulkMode){const actions=document.createElement('div');actions.className='historyActions';const restore=document.createElement('button');restore.className='secondary';restore.textContent=t('history.deletedRestore');restore.addEventListener('click',()=>restoreDeletedFast(r.id));const permanent=document.createElement('button');permanent.className='dangerText';permanent.textContent=t('history.deletedPermanent');permanent.addEventListener('click',()=>permanentlyDeleteFast(r.id));actions.append(restore,permanent);right.append(actions);}
@@ -5877,7 +5975,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       if(historyBulkMode)row.append(bulkCheckbox(r.id,selectedFastIds,t('bulk.selectFast',{date:localDateLabel(r.end,r.timeZone)})));
       const left=document.createElement('div');left.style.minWidth='0';const strong=document.createElement('strong');strong.textContent=localDateLabel(r.end,r.timeZone);left.append(strong);
       const times=document.createElement('div');times.className='small';times.textContent=`${localDateTimeLabel(r.start,r.timeZone)} → ${localDateTimeLabel(r.end,r.timeZone)}`;left.append(times);
-      const targetLine=document.createElement('div');targetLine.className='small';targetLine.textContent=t('history.target',{goal:formatGoal(r.goalHours??data.goalHours)});left.append(targetLine);appendEditedIndicator(left,r);if(recordMetGoal(r)){const badge=document.createElement('div');badge.className='goalBadge';badge.textContent=t('history.targetReached');left.append(badge);}else if(isExcusedStop(r)){const badge=document.createElement('div');badge.className='excusedBadge';badge.textContent=t('history.excusedStop',{reason:stopReasonLabel(r.stopReason)});left.append(badge);}
+      const targetLine=document.createElement('div');targetLine.className='small';targetLine.textContent=t('history.target',{goal:formatGoal(r.goalHours??data.goalHours)});left.append(targetLine);appendEventNote(left,r.startNote,t('notes.start'));appendEventNote(left,r.endNote,t('notes.finish'));appendEditedIndicator(left,r);if(recordMetGoal(r)){const badge=document.createElement('div');badge.className='goalBadge';badge.textContent=t('history.targetReached');left.append(badge);}else if(isExcusedStop(r)){const badge=document.createElement('div');badge.className='excusedBadge';badge.textContent=t('history.excusedStop',{reason:stopReasonLabel(r.stopReason)});left.append(badge);}
       const right=document.createElement('div');right.style.textAlign='right';right.style.flex='0 0 auto';const dur=document.createElement('div');dur.className='duration';dur.textContent=friendlyDuration(recordMs(r));right.append(dur);
       if(!historyBulkMode){const actions=document.createElement('div');actions.className='historyActions';const edit=document.createElement('button');edit.className='secondary';edit.textContent=t('common.edit');edit.addEventListener('click',()=>openEntryModal(r));const del=document.createElement('button');del.className='dangerText';del.textContent=t('common.delete');del.addEventListener('click',()=>{if(confirm(t('history.deleteConfirm'))&&deleteFastToAudit(r, 'user'))showUndoToast(t('history.deletedUndo'),()=>restoreDeletedFast(r.id));});actions.append(edit,del);right.append(actions);}
       row.append(left,right);box.append(row);
@@ -8527,9 +8625,10 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     return {
       note: 'For reading only. Restore from the data field using Fasting Tracker Import.',
       summary: {completedFasts:source.records.length, weightMeasurements:source.weights.length, deletedFasts:source.deletedFasts.length, deletedWeights:source.deletedWeights.length, activeFast:!!source.activeStart},
-      activeFast:source.activeStart ? {startedLocal:localDateTimeLabel(source.activeStart,source.activeTimeZone), targetHours:source.activeGoalHours} : null,
-      completedFasts:source.records.map(r=>({startedLocal:localDateTimeLabel(r.start,r.timeZone),endedLocal:localDateTimeLabel(r.end,r.timeZone),durationHours:Number((recordMs(r)/3600000).toFixed(2)),targetHours:r.goalHours})),
-      weights:source.weights.map(w=>({dateLocal:localDateTimeLabel(w.when,w.timeZone),kilograms:w.kg}))
+      activeFast:source.activeStart ? {startedLocal:localDateTimeLabel(source.activeStart,source.activeTimeZone), targetHours:source.activeGoalHours, startNote:normalizeEventNote(source.activeStartNote)} : null,
+      scheduledFast:source.scheduledStart ? {startsLocal:localDateTimeLabel(source.scheduledStart.at,source.scheduledStart.timeZone),targetHours:source.scheduledStart.goalHours,startNote:normalizeEventNote(source.scheduledStart.note)} : null,
+      completedFasts:source.records.map(r=>({startedLocal:localDateTimeLabel(r.start,r.timeZone),endedLocal:localDateTimeLabel(r.end,r.timeZone),durationHours:Number((recordMs(r)/3600000).toFixed(2)),targetHours:r.goalHours,startNote:normalizeEventNote(r.startNote),endNote:normalizeEventNote(r.endNote)})),
+      weights:source.weights.map(w=>({dateLocal:localDateTimeLabel(w.when,w.timeZone),kilograms:w.kg,note:normalizeEventNote(w.note)}))
     };
   }
 
@@ -8602,13 +8701,13 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   }
   function csvTimestamp(){const n=new Date();return `${dayKey(n)}-${pad(n.getHours())}${pad(n.getMinutes())}`;}
   async function exportFastingCsv(){
-    const headers=['id','start','start_local','end','end_local','duration_hours','target_hours','target_reached','stop_reason','excused_stop','time_zone','created_at','modified_at','edit_count'];
-    const rows=sortedRecordsDesc().map(r=>[r.id,r.start,localDateTimeLabel(r.start,r.timeZone),r.end,localDateTimeLabel(r.end,r.timeZone),(recordMs(r)/3600000).toFixed(4),r.goalHours,recordMetGoal(r)?'true':'false',normalizeStopReason(r.stopReason)||'',isExcusedStop(r)?'true':'false',r.timeZone,r.createdAt||'',r.modifiedAt||'',Array.isArray(r.editHistory)?r.editHistory.length:0]);
+    const headers=['id','start','start_local','end','end_local','duration_hours','target_hours','target_reached','stop_reason','excused_stop','start_note','end_note','time_zone','created_at','modified_at','edit_count'];
+    const rows=sortedRecordsDesc().map(r=>[r.id,r.start,localDateTimeLabel(r.start,r.timeZone),r.end,localDateTimeLabel(r.end,r.timeZone),(recordMs(r)/3600000).toFixed(4),r.goalHours,recordMetGoal(r)?'true':'false',normalizeStopReason(r.stopReason)||'',isExcusedStop(r)?'true':'false',normalizeEventNote(r.startNote),normalizeEventNote(r.endNote),r.timeZone,r.createdAt||'',r.modifiedAt||'',Array.isArray(r.editHistory)?r.editHistory.length:0]);
     await shareOrDownloadText(csvText(headers,rows),`fasting-history-${csvTimestamp()}.csv`);
   }
   async function exportWeightCsv(){
-    const headers=['id','when','when_local','weight_kg','time_zone','created_at','modified_at'];
-    const rows=sortedWeightsAsc().slice().reverse().map(w=>[w.id,w.when,localDateTimeLabel(w.when,w.timeZone),w.kg,w.timeZone,w.createdAt||'',w.modifiedAt||'']);
+    const headers=['id','when','when_local','weight_kg','note','time_zone','created_at','modified_at'];
+    const rows=sortedWeightsAsc().slice().reverse().map(w=>[w.id,w.when,localDateTimeLabel(w.when,w.timeZone),w.kg,normalizeEventNote(w.note),w.timeZone,w.createdAt||'',w.modifiedAt||'']);
     await shareOrDownloadText(csvText(headers,rows),`weight-history-${csvTimestamp()}.csv`);
   }
 
@@ -8616,10 +8715,10 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     const backup=await makeBackupPayload(),stamp=csvTimestamp();
     const jsonName=`fasting-backup-${stamp}.json`,fastName=`fasting-history-${stamp}.csv`,weightName=`weight-history-${stamp}.csv`;
     const json=JSON.stringify(backup,null,2);
-    const fastHeaders=['id','start','start_local','end','end_local','duration_hours','target_hours','target_reached','stop_reason','excused_stop','time_zone','created_at','modified_at','edit_count'];
-    const fastRows=sortedRecordsDesc().map(r=>[r.id,r.start,localDateTimeLabel(r.start,r.timeZone),r.end,localDateTimeLabel(r.end,r.timeZone),(recordMs(r)/3600000).toFixed(4),r.goalHours,recordMetGoal(r)?'true':'false',normalizeStopReason(r.stopReason)||'',isExcusedStop(r)?'true':'false',r.timeZone,r.createdAt||'',r.modifiedAt||'',Array.isArray(r.editHistory)?r.editHistory.length:0]);
-    const weightHeaders=['id','when','when_local','weight_kg','time_zone','created_at','modified_at'];
-    const weightRows=sortedWeightsAsc().slice().reverse().map(w=>[w.id,w.when,localDateTimeLabel(w.when,w.timeZone),w.kg,w.timeZone,w.createdAt||'',w.modifiedAt||'']);
+    const fastHeaders=['id','start','start_local','end','end_local','duration_hours','target_hours','target_reached','stop_reason','excused_stop','start_note','end_note','time_zone','created_at','modified_at','edit_count'];
+    const fastRows=sortedRecordsDesc().map(r=>[r.id,r.start,localDateTimeLabel(r.start,r.timeZone),r.end,localDateTimeLabel(r.end,r.timeZone),(recordMs(r)/3600000).toFixed(4),r.goalHours,recordMetGoal(r)?'true':'false',normalizeStopReason(r.stopReason)||'',isExcusedStop(r)?'true':'false',normalizeEventNote(r.startNote),normalizeEventNote(r.endNote),r.timeZone,r.createdAt||'',r.modifiedAt||'',Array.isArray(r.editHistory)?r.editHistory.length:0]);
+    const weightHeaders=['id','when','when_local','weight_kg','note','time_zone','created_at','modified_at'];
+    const weightRows=sortedWeightsAsc().slice().reverse().map(w=>[w.id,w.when,localDateTimeLabel(w.when,w.timeZone),w.kg,normalizeEventNote(w.note),w.timeZone,w.createdAt||'',w.modifiedAt||'']);
     const files=[new File([json],jsonName,{type:'application/json'}),new File([csvText(fastHeaders,fastRows)],fastName,{type:'text/csv'}),new File([csvText(weightHeaders,weightRows)],weightName,{type:'text/csv'})];
     try{if(navigator.share&&navigator.canShare?.({files})){await navigator.share({files});markExternalBackupNow(backup.data);return true;}}catch(err){if(err?.name==='AbortError')return false;noteDiagnosticError('export.share');}
     try{const bundle={format:'fasting-tracker-export-bundle',bundleVersion:1,appVersion:APP_VERSION,exportedAt:new Date().toISOString(),backup,files:{fastingCsv:csvText(fastHeaders,fastRows),weightCsv:csvText(weightHeaders,weightRows)}};const name=`fasting-tracker-export-all-${stamp}.json`;await shareOrDownloadText(JSON.stringify(bundle,null,2),name,'application/json');const confirmed=confirm(t('backup.everythingBundleConfirm'));if(confirmed)markExternalBackupNow(backup.data);return confirmed;}catch{noteDiagnosticError('export.bundle');alert(t('backup.errCreate'));return false;}
@@ -8844,6 +8943,8 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       el('entryEnd').value = toLocalInputValue(record.end, editingRecordTimeZone);
       el('entryGoal').value = formatNumber(record.goalHours ?? data.goalHours, 0, 3);
       el('entryStopReason').value = normalizeStopReason(record.stopReason) || '';
+      el('entryStartNote').value = normalizeEventNote(record.startNote);
+      el('entryEndNote').value = normalizeEventNote(record.endNote);
     } else {
       const end = new Date();
       const start = new Date(end.getTime() - goalMs(data.goalHours));
@@ -8851,6 +8952,8 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       el('entryEnd').value = toLocalInputValue(end);
       el('entryGoal').value = formatNumber(data.goalHours, 0, 3);
       el('entryStopReason').value = '';
+      el('entryStartNote').value = '';
+      el('entryEndNote').value = '';
     }
     refreshEntryStopReasonVisibility();
     showEntryError('');
@@ -8882,14 +8985,17 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     return String(a.start) === String(b.start) && String(a.end) === String(b.end) &&
       sanitizeGoal(a.goalHours, data.goalHours) === sanitizeGoal(b.goalHours, data.goalHours) &&
       normalizeTimeZone(a.timeZone) === normalizeTimeZone(b.timeZone) &&
-      normalizeStopReason(a.stopReason) === normalizeStopReason(b.stopReason);
+      normalizeStopReason(a.stopReason) === normalizeStopReason(b.stopReason) &&
+      normalizeEventNote(a.startNote) === normalizeEventNote(b.startNote) &&
+      normalizeEventNote(a.endNote) === normalizeEventNote(b.endNote);
   }
 
   function fastEditAuditEntry(record, editedAt = new Date().toISOString()) {
     return {
       editedAt, editedTimeZone: currentTimeZone(),
       start: record.start, end: record.end, goalHours: sanitizeGoal(record.goalHours, data.goalHours),
-      timeZone: normalizeTimeZone(record.timeZone), stopReason: normalizeStopReason(record.stopReason)
+      timeZone: normalizeTimeZone(record.timeZone), stopReason: normalizeStopReason(record.stopReason),
+      startNote: normalizeEventNote(record.startNote), endNote: normalizeEventNote(record.endNote)
     };
   }
 
@@ -8943,7 +9049,9 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       createdAt: existingRecord ? normalizeAuditTimestamp(existingRecord.createdAt) : nowAudit,
       modifiedAt: existingRecord ? nowAudit : null,
       editHistory: existingRecord ? normalizeFastEditHistory(existingRecord.editHistory) : [],
-      stopReason: (end - start) < goalMs(target) ? normalizeStopReason(el('entryStopReason')?.value) : null
+      stopReason: (end - start) < goalMs(target) ? normalizeStopReason(el('entryStopReason')?.value) : null,
+      startNote: normalizeEventNote(el('entryStartNote').value),
+      endNote: normalizeEventNote(el('entryEndNote').value)
     };
     if (existingRecord && fastingRecordCoreEqual(existingRecord, draft)) { closeEntryModal(); return; }
     if (existingRecord && substantialFastEdit(existingRecord, draft)) {
@@ -9039,6 +9147,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     el('weightWhen').value = toLocalInputValue(entry?.when || new Date(), editingWeightTimeZone);
     const shown = entry ? kgToDisplay(entry.kg, unit) : null;
     el('weightValueInput').value = shown == null ? '' : formatNumber(shown, 1, 1);
+    el('weightNote').value = normalizeEventNote(entry?.note);
     showWeightError('');
     showModal('weightModal', 'weightValueInput');
   }
@@ -9057,6 +9166,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     const entry = {
       id: editingWeightId || makeId(), when: whenIso, kg, timeZone: tz,
       calendarDay: dayKeyFast(whenIso, tz),
+      note: normalizeEventNote(el('weightNote').value),
       createdAt: existingWeight ? normalizeAuditTimestamp(existingWeight.createdAt) : nowAudit,
       modifiedAt: existingWeight ? nowAudit : null
     };
@@ -9114,7 +9224,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     const card=el('deletedWeightsCard'),box=el('deletedWeightsList'),spec=weightFilterSpec();if(!card||!box)return;const total=data.deletedWeights.length;card.hidden=!spec.includeDeleted||!total;box.replaceChildren();if(!spec.includeDeleted||!total){updateBulkActionBars();return;}
     const deletedSorted=[...data.deletedWeights].sort((a,b)=>String(b.deletedAt).localeCompare(String(a.deletedAt)));const filtered=weightFilterActive(spec)?deletedSorted.filter(w=>weightPassesFilter(w,spec)):deletedSorted;el('deletedWeightsCount').textContent=t('weight.deletedFilteredCount',{shown:filtered.length,total});const visible=filtered.slice(0,HISTORY_PAGE_SIZE);
     if(!visible.length){const empty=document.createElement('div');empty.className='historyEmpty';empty.textContent=t('history.filterNoMatch');box.append(empty);}
-    for(const w of visible){const row=document.createElement('div');row.className='row historyRow'+(weightBulkMode?' bulkSelectable':'');if(weightBulkMode)row.append(bulkCheckbox(w.id,selectedDeletedWeightIds,t('bulk.selectWeight',{date:localDateLabel(w.when,w.timeZone)})));const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent=`${localDateTimeLabel(w.when,w.timeZone)} • ${formatWeight(w.kg,data.weightUnit)}`;const small=document.createElement('div');small.className='small';small.textContent=t('weight.deletedAt',{date:localDateTimeLabel(w.deletedAt,w.deletedTimeZone)});left.append(strong,small);const actions=document.createElement('div');actions.className='historyActions';if(!weightBulkMode){const restore=document.createElement('button');restore.className='secondary';restore.textContent=t('common.restore');restore.addEventListener('click',()=>{if(restoreDeletedWeightById(w.id))renderWeight();});const purge=document.createElement('button');purge.className='dangerText';purge.textContent=t('weight.deletePermanently');purge.addEventListener('click',()=>{if(confirm(t('weight.deletePermanentConfirm'))&&confirm(t('weight.deletePermanentFinalConfirm'))&&permanentlyDeleteWeightById(w.id))renderWeight();});actions.append(restore,purge);}row.append(left,actions);box.append(row);}updateBulkActionBars();
+    for(const w of visible){const row=document.createElement('div');row.className='row historyRow'+(weightBulkMode?' bulkSelectable':'');if(weightBulkMode)row.append(bulkCheckbox(w.id,selectedDeletedWeightIds,t('bulk.selectWeight',{date:localDateLabel(w.when,w.timeZone)})));const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent=`${localDateTimeLabel(w.when,w.timeZone)} • ${formatWeight(w.kg,data.weightUnit)}`;const small=document.createElement('div');small.className='small';small.textContent=t('weight.deletedAt',{date:localDateTimeLabel(w.deletedAt,w.deletedTimeZone)});left.append(strong,small);appendEventNote(left,w.note,t('notes.weightLabel'));const actions=document.createElement('div');actions.className='historyActions';if(!weightBulkMode){const restore=document.createElement('button');restore.className='secondary';restore.textContent=t('common.restore');restore.addEventListener('click',()=>{if(restoreDeletedWeightById(w.id))renderWeight();});const purge=document.createElement('button');purge.className='dangerText';purge.textContent=t('weight.deletePermanently');purge.addEventListener('click',()=>{if(confirm(t('weight.deletePermanentConfirm'))&&confirm(t('weight.deletePermanentFinalConfirm'))&&permanentlyDeleteWeightById(w.id))renderWeight();});actions.append(restore,purge);}row.append(left,actions);box.append(row);}updateBulkActionBars();
   }
 
   function renderWeight() {
@@ -9139,7 +9249,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     if(sortedDesc.length<=7){weightHistoryRange='recent7';weightHistoryMenuOpen=false;}
     const visibleWeights=weightHistoryRecordsForDisplay(sortedDesc);const filterStatus=el('weightFilterStatus');if(filterStatus)filterStatus.textContent=t('history.filterCount',{shown:sortedDesc.length,total:asc.length});
     const controls=el('weightHistoryControls'),countLabel=el('weightHistoryVisibleCount'),moreBtn=el('weightHistoryMoreBtn'),rangeSelect=el('weightHistoryRange');if(countLabel)countLabel.textContent=t('weight.historyLastCount',{n:visibleWeights.length});if(controls&&moreBtn&&rangeSelect){controls.hidden=false;const rangeActions=controls.querySelector('.historyRangeActions');if(rangeActions)rangeActions.hidden=sortedDesc.length<=7;moreBtn.textContent=weightHistoryRange==='recent7'?(weightHistoryMenuOpen?t('history.rangeClose'):t('history.rangeMore')):t('history.rangeRecent');moreBtn.setAttribute('aria-expanded',String(weightHistoryMenuOpen));rangeSelect.hidden=!weightHistoryMenuOpen;rangeSelect.value=weightHistoryRange==='recent7'?'':weightHistoryRange;}
-    if(!visibleWeights.length){const empty=document.createElement('div');empty.className='historyEmpty';empty.textContent=weightHistoryRange!=='recent7'?t('weight.historyRangeEmpty'):(asc.length?t('history.filterNoMatch'):t('weight.empty'));box.append(empty);}else{visibleWeights.forEach(w=>{const row=document.createElement('div');row.className='row historyRow'+(weightBulkMode?' bulkSelectable':'');if(weightBulkMode)row.append(bulkCheckbox(w.id,selectedWeightIds,t('bulk.selectWeight',{date:localDateLabel(w.when,w.timeZone)})));const left=document.createElement('div');left.style.minWidth='0';const strong=document.createElement('strong');strong.textContent=localDateLabel(w.when,w.timeZone);left.append(strong);const when=document.createElement('div');when.className='small';when.textContent=localDateTimeLabel(w.when,w.timeZone);left.append(when);const right=document.createElement('div');right.style.textAlign='right';right.style.flex='0 0 auto';const val=document.createElement('div');val.className='duration';val.textContent=formatWeight(w.kg,unit);right.append(val);if(!weightBulkMode){const actions=document.createElement('div');actions.className='historyActions';const edit=document.createElement('button');edit.className='secondary';edit.textContent=t('common.edit');bindResponsiveAction(edit, () => openWeightModal(w));const del=document.createElement('button');del.className='dangerText';del.textContent=t('common.delete');bindResponsiveAction(del, () => {if(!confirm(t('weight.deleteConfirm')))return;if(!softDeleteWeightById(w.id,'user')){renderAll();return;}renderWeight();showUndoToast(t('weight.deletedUndo'),()=>{if(restoreDeletedWeightById(w.id))renderWeight();});});actions.append(edit,del);right.append(actions);}row.append(left,right);box.append(row);});}
+    if(!visibleWeights.length){const empty=document.createElement('div');empty.className='historyEmpty';empty.textContent=weightHistoryRange!=='recent7'?t('weight.historyRangeEmpty'):(asc.length?t('history.filterNoMatch'):t('weight.empty'));box.append(empty);}else{visibleWeights.forEach(w=>{const row=document.createElement('div');row.className='row historyRow'+(weightBulkMode?' bulkSelectable':'');if(weightBulkMode)row.append(bulkCheckbox(w.id,selectedWeightIds,t('bulk.selectWeight',{date:localDateLabel(w.when,w.timeZone)})));const left=document.createElement('div');left.style.minWidth='0';const strong=document.createElement('strong');strong.textContent=localDateLabel(w.when,w.timeZone);left.append(strong);const when=document.createElement('div');when.className='small';when.textContent=localDateTimeLabel(w.when,w.timeZone);left.append(when);appendEventNote(left,w.note,t('notes.weightLabel'));const right=document.createElement('div');right.style.textAlign='right';right.style.flex='0 0 auto';const val=document.createElement('div');val.className='duration';val.textContent=formatWeight(w.kg,unit);right.append(val);if(!weightBulkMode){const actions=document.createElement('div');actions.className='historyActions';const edit=document.createElement('button');edit.className='secondary';edit.textContent=t('common.edit');bindResponsiveAction(edit, () => openWeightModal(w));const del=document.createElement('button');del.className='dangerText';del.textContent=t('common.delete');bindResponsiveAction(del, () => {if(!confirm(t('weight.deleteConfirm')))return;if(!softDeleteWeightById(w.id,'user')){renderAll();return;}renderWeight();showUndoToast(t('weight.deletedUndo'),()=>{if(restoreDeletedWeightById(w.id))renderWeight();});});actions.append(edit,del);right.append(actions);}row.append(left,right);box.append(row);});}
     renderWeightPeriodAnalytics(asc);
     drawWeightChart(asc);
     renderDeletedWeights();
@@ -9656,7 +9766,30 @@ function resolveImportedDataMergePolicy(currentData, imported, normalizeStopReas
     if (new Date(sorted[i].start) < new Date(sorted[i - 1].end)) throw new Error('fasting time conflict');
   }
   if (result.activeStart && imported.activeStart && result.activeStart !== imported.activeStart) {
-    throw new Error('both installations have different active fasts');
+    throw new Error('both installations have conflicting active fasts');
+  }
+  if (result.activeStart && imported.activeStart) {
+    const currentNote = String(result.activeStartNote || '');
+    const incomingNote = String(imported.activeStartNote || '');
+    if (currentNote && incomingNote && currentNote !== incomingNote) {
+      throw new Error('both installations have conflicting active fast notes');
+    }
+    if (!currentNote && incomingNote) result.activeStartNote = incomingNote;
+  }
+  if (result.activeStart && imported.scheduledStart || result.scheduledStart && imported.activeStart) {
+    throw new Error('active and scheduled fast states conflict');
+  }
+  if (result.scheduledStart && imported.scheduledStart) {
+    const currentScheduled = result.scheduledStart, incomingScheduled = imported.scheduledStart;
+    const currentComparable = {...currentScheduled, note:''}, incomingComparable = {...incomingScheduled, note:''};
+    if (stableRecordString(currentComparable) !== stableRecordString(incomingComparable)) {
+      throw new Error('both installations have different scheduled fasts');
+    }
+    const currentNote = String(currentScheduled.note || ''), incomingNote = String(incomingScheduled.note || '');
+    if (currentNote && incomingNote && currentNote !== incomingNote) {
+      throw new Error('both installations have conflicting scheduled fast notes');
+    }
+    if (!currentNote && incomingNote) result.scheduledStart = {...currentScheduled, note:incomingNote};
   }
   if (!result.activeStart && imported.activeStart) {
     result.activeStart = imported.activeStart;
@@ -9664,6 +9797,10 @@ function resolveImportedDataMergePolicy(currentData, imported, normalizeStopReas
     result.activeTimeZone = imported.activeTimeZone;
     result.activeCreatedAt = imported.activeCreatedAt;
     result.activeModifiedAt = imported.activeModifiedAt;
+    result.activeStartNote = imported.activeStartNote || '';
+  }
+  if (!result.scheduledStart && imported.scheduledStart) {
+    result.scheduledStart = imported.scheduledStart;
   }
   return {
     data: validateCompatibleDataFn(result).data,
@@ -10000,11 +10137,13 @@ function buildBackupDatasetSignature(sourceData, serialize, hash) {
     activeGoalHours:sourceData.activeGoalHours ?? null,
     activeCreatedAt:sourceData.activeCreatedAt || null,
     activeModifiedAt:sourceData.activeModifiedAt || null,
+    activeStartNote:sourceData.activeStartNote || '',
+    scheduledStart:sourceData.scheduledStart || null,
     records:byId(sourceData.records), deletedFasts:byId(sourceData.deletedFasts),
     weights:byId(sourceData.weights), deletedWeights:byId(sourceData.deletedWeights)
   };
   if (typeof serialize !== 'function' || typeof hash !== 'function') throw new TypeError('Backup signature serializer and hash functions are required');
-  return 'v1:' + hash(serialize(tracked));
+  return 'v2:' + hash(serialize(tracked));
 }
 // Pure randomized selection policy for the optional stop-dialog riddle bank.
 function resolveStopRiddleSelectionPolicy(riddleIds, seenIds, lastId, randomValue) {
@@ -10219,6 +10358,24 @@ function manualEntryIntervalOverlapsPolicy(startMs, endMs, records, activeStartM
     }
     return 0;
   }
+// Pure normalization and compact preview for optional user-authored event notes.
+function normalizeEventNote(value) {
+  if (typeof value !== 'string') return '';
+  const cleaned = value.replace(/\r\n?/g, '\n').replace(/\u0000/g, '').trim();
+  let result = '';
+  for (const character of Array.from(cleaned)) {
+    if (result.length + character.length > 500) break;
+    result += character;
+  }
+  return result;
+}
+
+function eventNotePreview(value, limit = 80) {
+  const note = normalizeEventNote(value);
+  const max = Number.isInteger(limit) && limit >= 0 ? Math.min(limit, 500) : 80;
+  const characters = Array.from(note);
+  return characters.length > max ? characters.slice(0, max).join('') + '…' : note;
+}
   function openUpdateModal() {
     if (!updateAvailable) { checkForUpdates(); return; }
     el('updateModalText').textContent = t('update.modalText', {version:latestVersion});
