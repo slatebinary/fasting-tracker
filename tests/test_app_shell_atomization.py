@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 103, f"Expected one hundred and three ordered app fragments, found {len(parts)}"
+assert len(parts) == 104, f"Expected one hundred and four ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -73,6 +73,12 @@ fast_intervals = (source / "js" / "43a-fasting-intervals.js").read_text(encoding
 assert "function buildFastingIntervals" in fast_intervals
 highest_streak_policy = (source / "js" / "43zk-highest-target-streak-policy.js").read_text(encoding="utf-8")
 fast_record_policy = (source / "js" / "43zm-fasting-record-completion-policy.js").read_text(encoding="utf-8")
+latest_fast_policy = (source / "js" / "43zzza-latest-completed-fast-policy.js").read_text(encoding="utf-8")
+assert "function selectLatestCompletedFastPolicy" in latest_fast_policy
+latest_fast_adapter = (source / "js" / "20-time-fast-history.js").read_text(encoding="utf-8")
+assert "selectLatestCompletedFastPolicy(data.records)" in latest_fast_adapter
+assert "function latestCompletedFast" in latest_fast_adapter
+assert "let latest = null, latestEnd = -Infinity" not in latest_fast_adapter
 assert "function fastingRecordDurationMs" in fast_record_policy
 assert "function fastingRecordMetGoal" in fast_record_policy
 assert "function fastingRecordDurationMs" not in (source / "js" / "20-time-fast-history.js").read_text(encoding="utf-8")

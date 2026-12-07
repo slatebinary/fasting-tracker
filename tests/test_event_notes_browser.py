@@ -58,7 +58,7 @@ with sync_playwright() as p:
     page.evaluate(STORAGE_SHIM)
     page.evaluate("data => { __seedFastingDbV2(data, []); localStorage.setItem('fastingTracker.appMeta', JSON.stringify({lastAppVersion:'1.22.1',seenAt:new Date().toISOString()})); }", data)
     page.set_content(inlined_html(), wait_until='domcontentloaded')
-    page.wait_for_function("document.querySelector('#appVersionLabel')?.textContent === 'v1.22.1'", timeout=20000)
+    page.wait_for_function("document.querySelector('#appVersionLabel')?.textContent === 'v1.22.2'", timeout=20000)
 
     # Starting a fast must be immediate and must not require a note.
     if page.locator('#startNoteDetails').count() or page.locator('#startFastNote').count():
