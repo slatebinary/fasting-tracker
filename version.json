@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.4",
+  "version": "1.22.5",
   "released": "2026-12-07",
-  "notes": "Preserve fasting start and finish notes during bulk restore; isolate Weight chart Older/Newer target selection into a deterministic pure policy with viewport-centre fallback and boundary tests.",
+  "notes": "Include fasting start/finish and Weight notes in selected-record CSV exports, matching full-history exports.",
   "entry": "./index.html",
   "shell": [
     "./",
