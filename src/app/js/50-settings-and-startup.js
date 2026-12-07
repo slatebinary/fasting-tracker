@@ -205,18 +205,18 @@
     }
   });
 
-  el('longFastCancelBtn').addEventListener('click', () => { pendingLongFastGoal = null; pendingLongFastScope = 'default'; pendingEditFastStart = null; hideModal('longFastModal'); renderAll(); });
+  el('longFastCancelBtn').addEventListener('click', () => { pendingLongFastGoal = null; pendingLongFastScope = 'default'; pendingEditFastStart = null; pendingEditFastNote = ''; hideModal('longFastModal'); renderAll(); });
   el('longFastContinueBtn').addEventListener('click', () => {
     const next = pendingLongFastGoal;
     const scope = pendingLongFastScope;
     pendingLongFastGoal = null;
     pendingLongFastScope = 'default';
     hideModal('longFastModal');
-    const applied = next != null && (scope === 'editFast' ? commitEditedActiveFast(new Date(pendingEditFastStart),next) : applyGoalValue(next));
-    pendingEditFastStart = null;
+    const applied = next != null && (scope === 'editFast' ? commitEditedActiveFast(new Date(pendingEditFastStart),next,pendingEditFastNote) : applyGoalValue(next));
+    pendingEditFastStart = null; pendingEditFastNote = '';
     if (applied) { try { localStorage.setItem(LONG_FAST_NOTICE_KEY, '1'); } catch {} }
   });
-  el('longFastModal').addEventListener('click', e => { if (e.target === el('longFastModal')) { pendingLongFastGoal = null; pendingLongFastScope = 'default'; pendingEditFastStart = null; hideModal('longFastModal'); renderAll(); } });
+  el('longFastModal').addEventListener('click', e => { if (e.target === el('longFastModal')) { pendingLongFastGoal = null; pendingLongFastScope = 'default'; pendingEditFastStart = null; pendingEditFastNote = ''; hideModal('longFastModal'); renderAll(); } });
 
   el('recoveryExportBtn').addEventListener('click', exportRecoveryRaw);
   el('recoverySnapshotsBtn').addEventListener('click', openSnapshotModal);
