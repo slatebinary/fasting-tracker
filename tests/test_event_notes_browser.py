@@ -60,14 +60,28 @@ with sync_playwright() as p:
     page.set_content(inlined_html(), wait_until='domcontentloaded')
     page.wait_for_function("document.querySelector('#appVersionLabel')?.textContent === 'v1.22.0'", timeout=20000)
 
-    # Start note is captured when a new fast begins.
-    page.locator('#startNoteDetails > summary').click()
-    page.locator('#startFastNote').fill(start_note)
+    # Starting a fast must be immediate and must not require a note.
+    if page.locator('#startNoteDetails').count() or page.locator('#startFastNote').count():
+        print('FAIL: the pre-start note editor is still visible'); sys.exit(1)
     page.locator('#toggleFast').click()
-    page.wait_for_function("document.querySelector('#activeStartNoteDisplay')?.hidden === false", timeout=5000)
+    page.wait_for_function("document.querySelector('#editActiveFastBtn')?.hidden === false", timeout=5000)
+    active = wait_primary(page, lambda state: bool(state.get('activeStart')) and not state.get('activeStartNote'))
+    if active.get('activeStartNote'):
+        print('FAIL: a new fast unexpectedly inherited a start note'); sys.exit(1)
+
+    # Add the start note after starting, through Edit fast, without changing the timer.
+    original_start = active['activeStart']
+    page.locator('#editActiveFastBtn').click()
+    page.locator('#editActiveFastStartNote').fill(start_note)
+    counter = page.locator('#noteCount-editActiveFastStartNote')
+    if counter.inner_text() != f"{len(start_note)} / 500":
+        print('FAIL: active start-note character counter is incorrect', counter.inner_text()); sys.exit(1)
+    page.locator('#editActiveFastSave').click()
+    page.locator('#editActiveFastModal').wait_for(state='hidden', timeout=5000)
     active = wait_primary(page, lambda state: normalized_text(state.get('activeStartNote')) == normalized_text(start_note))
-    if normalized_text(active.get('activeStartNote')) != normalized_text(start_note):
-        print('FAIL: start note was not persisted with the active fast', repr(active.get('activeStartNote')), repr(start_note)); sys.exit(1)
+    if normalized_text(active.get('activeStartNote')) != normalized_text(start_note) or active.get('activeStart') != original_start:
+        print('FAIL: start note was not saved independently of the active fast start time', active); sys.exit(1)
+    page.wait_for_function("document.querySelector('#activeStartNoteDisplay')?.hidden === false", timeout=5000)
     start_preview = page.locator('#activeStartNoteSummary').inner_text()
     if start_note[:80] not in start_preview or not start_preview.endswith('…'):
         print('FAIL: active fast does not show the 80-character note preview', start_preview); sys.exit(1)
@@ -123,6 +137,8 @@ with sync_playwright() as p:
     page.locator('#addWeightBtn').click()
     page.locator('#weightValueInput').fill('80.5')
     page.locator('#weightNote').fill(weight_note)
+    if (page.locator('#noteCount-weightNote').inner_text() != f"{len(weight_note)} / 500"):
+        print('FAIL: weight-note character counter is incorrect'); sys.exit(1)
     page.locator('#weightSaveBtn').click()
     page.wait_for_function("document.querySelector('#weightModal').hidden === true", timeout=5000)
     weight_row = page.locator('#weightHistoryList .historyRow').first
