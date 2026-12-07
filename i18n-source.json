@@ -1,6 +1,6 @@
 {
   "sourceRevision": 52,
-  "appVersion": "1.22.0",
+  "appVersion": "1.22.1",
   "language": "en",
   "strings": {
     "backup.tierMonthly": "monthly",
@@ -1246,6 +1246,7 @@
     "notes.start": "Start note",
     "notes.finish": "Finish note",
     "notes.limitHelp": "Maximum 500 characters. Longer notes can be expanded in History.",
-    "notes.weightLabel": "Note"
+    "notes.weightLabel": "Note",
+    "fasting.editFastStartNote": "Start note (optional)"
   }
 }

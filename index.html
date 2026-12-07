@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.22.0" />
+  <meta name="ft-app-version" content="1.22.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -846,6 +846,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
 /* Optional user-authored notes on weight and fasting events. */
 .eventNoteEditor{margin:10px 0 12px;text-align:left}
 .eventNoteEditor>summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:6px 0}
+.noteCharacterCount{text-align:right;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;margin:4px 2px 0}
 .eventNoteEditor textarea,#backdateStartNote,#entryStartNote,#entryEndNote,#weightNote,#stopFastNote{display:block;width:100%;max-width:100%;min-height:4.5rem;resize:vertical;font:inherit;line-height:1.4;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
 .historyNote{display:block;margin-top:5px;max-width:100%;overflow-wrap:anywhere;text-align:left}
 .historyNote>summary{cursor:pointer;color:var(--muted);font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
@@ -898,11 +899,6 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
       <div class="progressDetail" id="progressDetail" data-i18n="fasting.zeroProgress">0% complete</div>
       <div class="fastingEncouragement" id="fastingEncouragement" aria-live="off" hidden></div>
       <div class="targetMoment" id="targetMoment" hidden></div>
-      <details id="startNoteDetails" class="eventNoteEditor">
-        <summary data-i18n="notes.startFast">Note for this fast (optional)</summary>
-        <textarea id="startFastNote" maxlength="500" rows="2" aria-label="Note for this fast (optional)" data-i18n-aria="notes.startFast"></textarea>
-        <div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div>
-      </details>
       <details id="activeStartNoteDisplay" class="activeEventNote" hidden>
         <summary id="activeStartNoteSummary"></summary>
         <div id="activeStartNoteFull" class="small historyNoteFull"></div>
@@ -1710,7 +1706,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
   </div>
 </div>
 
-<div class="modalBackdrop" id="editActiveFastModal" hidden><div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="editActiveFastTitle"><h2 id="editActiveFastTitle" data-i18n="fasting.editFastTitle">Edit active fast</h2><div class="small" data-i18n="fasting.editFastHelp">Correct the start if you continued eating after starting the timer. Elapsed time, progress and history will be recalculated.</div><div class="formGroup"><label for="editActiveFastStart" data-i18n="fasting.editFastStart">Fasting start date and time</label><input id="editActiveFastStart" type="datetime-local" step="60"><div class="small" data-i18n="fasting.editFastStartQuick">Quick start time (how long ago)</div><div class="small" data-i18n="fasting.editFastStartMinutesLabel">Minutes ago</div><div class="presetWrap" id="editFastStartMinutePresets" data-i18n-aria="fasting.editFastStartMinutesAria"><button type="button" class="chip" data-edit-start-minutes="1">1m</button><button type="button" class="chip" data-edit-start-minutes="2">2m</button><button type="button" class="chip" data-edit-start-minutes="5">5m</button><button type="button" class="chip" data-edit-start-minutes="10">10m</button><button type="button" class="chip" data-edit-start-minutes="15">15m</button><button type="button" class="chip" data-edit-start-minutes="20">20m</button><button type="button" class="chip" data-edit-start-minutes="30">30m</button><button type="button" class="chip" data-edit-start-minutes="45">45m</button></div><div class="small" data-i18n="fasting.editFastStartHoursLabel">Hours ago</div><div class="presetWrap" id="editFastStartHourPresets" data-i18n-aria="fasting.editFastStartHoursAria"><button type="button" class="chip" data-edit-start-hours="1">1h</button><button type="button" class="chip" data-edit-start-hours="2">2h</button><button type="button" class="chip" data-edit-start-hours="3">3h</button><button type="button" class="chip" data-edit-start-hours="4">4h</button><button type="button" class="chip" data-edit-start-hours="6">6h</button><button type="button" class="chip" data-edit-start-hours="8">8h</button><button type="button" class="chip" data-edit-start-hours="12">12h</button></div></div><div class="formGroup"><label for="editActiveFastGoal" data-i18n="fasting.editFastGoal">Target duration (hours)</label><input id="editActiveFastGoal" type="number" min="0.25" max="120" step="0.25" inputmode="decimal"><div class="small" data-i18n="fasting.editFastGoalQuick">Quick target (hours)</div><div class="presetWrap" id="editFastGoalPresets" data-i18n-aria="fasting.editFastGoalQuickAria"><button type="button" class="chip" data-edit-goal="12">12h</button><button type="button" class="chip" data-edit-goal="14">14h</button><button type="button" class="chip" data-edit-goal="16">16h</button><button type="button" class="chip" data-edit-goal="18">18h</button><button type="button" class="chip" data-edit-goal="20">20h</button><button type="button" class="chip" data-edit-goal="22">22h</button><button type="button" class="chip" data-edit-goal="23">23h</button><button type="button" class="chip" data-edit-goal="24">24h</button><button type="button" class="chip" data-edit-goal="36">36h</button><button type="button" class="chip" data-edit-goal="48">48h</button><button type="button" class="chip" data-edit-goal="72">72h</button><button type="button" class="chip" data-edit-goal="96">96h</button><button type="button" class="chip" data-edit-goal="120">120h</button></div></div><div class="small" id="editActiveFastZone"></div><div class="small" id="editActiveFastError" role="alert" hidden></div><div class="modalActions"><button id="editActiveFastCancel" class="secondary" type="button" data-i18n="common.cancel">Cancel</button><button id="editActiveFastSave" class="primary" type="button" data-i18n="common.save">Save changes</button></div></div></div><div class="modalBackdrop" id="extendNonFastingModal" hidden>
+<div class="modalBackdrop" id="editActiveFastModal" hidden><div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="editActiveFastTitle"><h2 id="editActiveFastTitle" data-i18n="fasting.editFastTitle">Edit active fast</h2><div class="small" data-i18n="fasting.editFastHelp">Correct the start if you continued eating after starting the timer. Elapsed time, progress and history will be recalculated.</div><div class="formGroup"><label for="editActiveFastStart" data-i18n="fasting.editFastStart">Fasting start date and time</label><input id="editActiveFastStart" type="datetime-local" step="60"><div class="small" data-i18n="fasting.editFastStartQuick">Quick start time (how long ago)</div><div class="small" data-i18n="fasting.editFastStartMinutesLabel">Minutes ago</div><div class="presetWrap" id="editFastStartMinutePresets" data-i18n-aria="fasting.editFastStartMinutesAria"><button type="button" class="chip" data-edit-start-minutes="1">1m</button><button type="button" class="chip" data-edit-start-minutes="2">2m</button><button type="button" class="chip" data-edit-start-minutes="5">5m</button><button type="button" class="chip" data-edit-start-minutes="10">10m</button><button type="button" class="chip" data-edit-start-minutes="15">15m</button><button type="button" class="chip" data-edit-start-minutes="20">20m</button><button type="button" class="chip" data-edit-start-minutes="30">30m</button><button type="button" class="chip" data-edit-start-minutes="45">45m</button></div><div class="small" data-i18n="fasting.editFastStartHoursLabel">Hours ago</div><div class="presetWrap" id="editFastStartHourPresets" data-i18n-aria="fasting.editFastStartHoursAria"><button type="button" class="chip" data-edit-start-hours="1">1h</button><button type="button" class="chip" data-edit-start-hours="2">2h</button><button type="button" class="chip" data-edit-start-hours="3">3h</button><button type="button" class="chip" data-edit-start-hours="4">4h</button><button type="button" class="chip" data-edit-start-hours="6">6h</button><button type="button" class="chip" data-edit-start-hours="8">8h</button><button type="button" class="chip" data-edit-start-hours="12">12h</button></div></div><div class="formGroup"><label for="editActiveFastGoal" data-i18n="fasting.editFastGoal">Target duration (hours)</label><input id="editActiveFastGoal" type="number" min="0.25" max="120" step="0.25" inputmode="decimal"><div class="small" data-i18n="fasting.editFastGoalQuick">Quick target (hours)</div><div class="presetWrap" id="editFastGoalPresets" data-i18n-aria="fasting.editFastGoalQuickAria"><button type="button" class="chip" data-edit-goal="12">12h</button><button type="button" class="chip" data-edit-goal="14">14h</button><button type="button" class="chip" data-edit-goal="16">16h</button><button type="button" class="chip" data-edit-goal="18">18h</button><button type="button" class="chip" data-edit-goal="20">20h</button><button type="button" class="chip" data-edit-goal="22">22h</button><button type="button" class="chip" data-edit-goal="23">23h</button><button type="button" class="chip" data-edit-goal="24">24h</button><button type="button" class="chip" data-edit-goal="36">36h</button><button type="button" class="chip" data-edit-goal="48">48h</button><button type="button" class="chip" data-edit-goal="72">72h</button><button type="button" class="chip" data-edit-goal="96">96h</button><button type="button" class="chip" data-edit-goal="120">120h</button></div></div><div class="formGroup eventNoteEditor"><label for="editActiveFastStartNote" data-i18n="fasting.editFastStartNote">Start note (optional)</label><textarea id="editActiveFastStartNote" maxlength="500" rows="3" aria-label="Start note (optional)" data-i18n-aria="fasting.editFastStartNote"></textarea><div class="small" data-i18n="notes.limitHelp">Maximum 500 characters. Longer notes can be expanded in History.</div></div><div class="small" id="editActiveFastZone"></div><div class="small" id="editActiveFastError" role="alert" hidden></div><div class="modalActions"><button id="editActiveFastCancel" class="secondary" type="button" data-i18n="common.cancel">Cancel</button><button id="editActiveFastSave" class="primary" type="button" data-i18n="common.save">Save changes</button></div></div></div><div class="modalBackdrop" id="extendNonFastingModal" hidden>
   <div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="extendNonFastingTitle">
     <h2 id="extendNonFastingTitle" data-i18n="fasting.extendNonFastingTitle">Extend non-fasting period</h2>
     <div class="small" data-i18n="fasting.extendNonFastingHelp">If you pressed Start fasting before you finished eating, move the fasting start later. This option is available for 30 minutes after the original start. Your fasting target stays the same.</div>
@@ -2119,7 +2115,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.22.0';
+  const APP_VERSION = '1.22.1';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -4235,11 +4231,38 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     clearBackdateConflict();
   }
 
+  function updateNoteCharacterCounter(textarea) {
+    if (!textarea) return;
+    const counter=textarea.nextElementSibling?.classList.contains('noteCharacterCount')?textarea.nextElementSibling:null;
+    if(counter)counter.textContent=`${textarea.value.length} / ${textarea.maxLength}`;
+  }
+
+  function initializeNoteCharacterCounters() {
+    document.querySelectorAll('textarea[maxlength="500"]').forEach(textarea=>{
+      let counter=textarea.nextElementSibling;
+      if(!counter?.classList.contains('noteCharacterCount')){
+        counter=document.createElement('div');
+        counter.className='noteCharacterCount small';
+        counter.id=`noteCount-${textarea.id||'field'}`;
+        counter.setAttribute('aria-live','off');
+        textarea.insertAdjacentElement('afterend',counter);
+      }
+      const describedBy=(textarea.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean);
+      if(!describedBy.includes(counter.id))describedBy.push(counter.id);
+      textarea.setAttribute('aria-describedby',describedBy.join(' '));
+      const update=()=>{counter.textContent=`${textarea.value.length} / ${textarea.maxLength}`;};
+      textarea.addEventListener('input',update);
+      update();
+    });
+  }
+
+  initializeNoteCharacterCounters();
+
   function openBackdateModal() {
     if (data.activeStart || recoveryMode) return;
     const suggested = new Date(Date.now() - 3 * 3600000);
     el('backdateStart').value = toLocalInputValue(suggested, currentTimeZone());
-    el('backdateStartNote').value = normalizeEventNote(el('startFastNote')?.value);
+    el('backdateStartNote').value = '';
     el('backdateTargetSummary').textContent = t('backdate.target', {goal: formatGoal(data.goalHours)});
     showBackdateError('');
     clearBackdateConflict();
@@ -4267,14 +4290,13 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     data.activeModifiedAt = null;
     data.activeStartNote = normalizeEventNote(el('backdateStartNote').value);
     if (!save()) { renderAll(); return; }
-    if (el('startFastNote')) el('startFastNote').value = '';
-    if (el('startNoteDetails')) el('startNoteDetails').open = false;
     closeBackdateModal();
     renderAll();
   }
 
 
   let pendingEditFastStart = null;
+  let pendingEditFastNote = '';
 
   function syncEditFastPresetState() {
     const goal = parseLocalizedNumber(el('editActiveFastGoal').value);
@@ -4312,6 +4334,8 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     if (!data.activeStart || recoveryMode) return;
     el('editActiveFastStart').value=toLocalInputValue(new Date(data.activeStart),data.activeTimeZone||currentTimeZone());
     el('editActiveFastGoal').value=String(activeTargetHours());
+    el('editActiveFastStartNote').value=normalizeEventNote(data.activeStartNote);
+    updateNoteCharacterCounter(el('editActiveFastStartNote'));
     el('editActiveFastZone').textContent=t('fasting.editFastZone',{zone:data.activeTimeZone||currentTimeZone()});
     el('editActiveFastError').hidden=true;
     document.querySelectorAll('[data-edit-start-hours]').forEach(btn=>{btn.classList.remove('active');btn.setAttribute('aria-pressed','false');});
@@ -4319,32 +4343,38 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     showModal('editActiveFastModal','editActiveFastStart');
   }
 
-  function commitEditedActiveFast(start, goal) {
+  function commitEditedActiveFast(start, goal, startNote = data.activeStartNote) {
     if (!data.activeStart || recoveryMode) return false;
     const tz=normalizeTimeZone(data.activeTimeZone||currentTimeZone());
     const nextGoal=sanitizeGoal(goal,activeTargetHours());
-    if(!confirm(t('fasting.editFastConfirm',{start:localDateTimeLabel(start,tz),goal:formatGoal(nextGoal)})))return false;
-    data.activeStart=start.toISOString();data.activeGoalHours=nextGoal;data.activeTimeZone=tz;data.activeModifiedAt=new Date().toISOString();
+    const nextNote=normalizeEventNote(startNote);
+    const startChanged=toLocalInputValue(start,tz)!==toLocalInputValue(new Date(data.activeStart),tz);
+    const goalChanged=nextGoal!==activeTargetHours();
+    const noteChanged=nextNote!==normalizeEventNote(data.activeStartNote);
+    if(!startChanged&&!goalChanged&&!noteChanged){hideModal('editActiveFastModal');return true;}
+    if((startChanged||goalChanged)&&!confirm(t('fasting.editFastConfirm',{start:localDateTimeLabel(start,tz),goal:formatGoal(nextGoal)})))return false;
+    if(startChanged)data.activeStart=start.toISOString();data.activeGoalHours=nextGoal;data.activeTimeZone=tz;
+    data.activeStartNote=nextNote;data.activeModifiedAt=new Date().toISOString();
     if(!save()){renderAll();return false;}
     hideModal('editActiveFastModal');invalidateDerivedCaches();renderAll();return true;
   }
 
   function saveEditedActiveFast() {
     if (!data.activeStart || recoveryMode) { hideModal('editActiveFastModal'); return; }
-    const tz=normalizeTimeZone(data.activeTimeZone||currentTimeZone()), start=zonedLocalToDate(el('editActiveFastStart').value,tz), goal=parseLocalizedNumber(el('editActiveFastGoal').value), error=el('editActiveFastError');
+    const tz=normalizeTimeZone(data.activeTimeZone||currentTimeZone()), start=zonedLocalToDate(el('editActiveFastStart').value,tz), goal=parseLocalizedNumber(el('editActiveFastGoal').value), startNote=normalizeEventNote(el('editActiveFastStartNote').value), error=el('editActiveFastError');
     const fail=key=>{error.textContent=t(key);error.hidden=false;}; error.hidden=true;
     if(!start){fail('fasting.editFastErrStart');return;}
     if(start.getTime()>Date.now()+FUTURE_TOLERANCE_MS){fail('backdate.errFuture');return;}
     if(!Number.isFinite(goal)||goal<0.25||goal>120){fail('fasting.editFastErrGoal');return;}
     if(backdateConflicts(start,new Date()).length){fail('backdate.errOverlap');return;}
     const nextGoal=sanitizeGoal(goal,activeTargetHours());
-    if(nextGoal>=LONG_FAST_NOTICE_HOURS&&!longFastNoticeSeen()){
-      pendingLongFastGoal=nextGoal;pendingLongFastScope='editFast';pendingEditFastStart=start.toISOString();
+    if(nextGoal!==activeTargetHours()&&nextGoal>=LONG_FAST_NOTICE_HOURS&&!longFastNoticeSeen()){
+      pendingLongFastGoal=nextGoal;pendingLongFastScope='editFast';pendingEditFastStart=start.toISOString();pendingEditFastNote=startNote;
       hideModal('editActiveFastModal');
       el('longFastModalText').textContent=t('safety.longFastText',{goal:formatGoal(nextGoal)});
       showModal('longFastModal','longFastCancelBtn');return;
     }
-    commitEditedActiveFast(start,nextGoal);
+    commitEditedActiveFast(start,nextGoal,startNote);
   }
 
   function openFastTimingModal() {
@@ -4378,7 +4408,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     if (el('fastTimingMode').value === 'ago') {
       const start = new Date(now - delta);
       el('backdateStart').value = toLocalInputValue(start, tz);
-      el('backdateStartNote').value = normalizeEventNote(el('startFastNote')?.value);
+      el('backdateStartNote').value = '';
       el('backdateTargetSummary').textContent = t('backdate.target', {goal:formatGoal(data.goalHours)});
       showBackdateError(''); clearBackdateConflict();
       hideModal('fastTimingModal');
@@ -4386,10 +4416,8 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       return;
     }
     const at = new Date(now + delta);
-    data.scheduledStart = {at:at.toISOString(),goalHours:data.goalHours,timeZone:tz,createdAt:new Date(now).toISOString(),note:normalizeEventNote(el('startFastNote')?.value)};
+    data.scheduledStart = {at:at.toISOString(),goalHours:data.goalHours,timeZone:tz,createdAt:new Date(now).toISOString(),note:''};
     if (!save()) { data.scheduledStart=null; renderAll(); return; }
-    if (el('startFastNote')) el('startFastNote').value = '';
-    if (el('startNoteDetails')) el('startNoteDetails').open = false;
     hideModal('fastTimingModal');
     renderAll();
   }
@@ -5172,8 +5200,6 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       clearShorterGoalState();
       save();
     }
-    const startEditor = el('startNoteDetails');
-    if (startEditor) startEditor.hidden = !!(data.activeStart || data.scheduledStart);
     const activeNote = normalizeEventNote(data.activeStartNote);
     const activeNoteDisplay = el('activeStartNoteDisplay');
     if (activeNoteDisplay) {
@@ -5303,10 +5329,8 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     data.activeTimeZone = currentTimeZone();
     data.activeCreatedAt = createdAt;
     data.activeModifiedAt = null;
-    data.activeStartNote = normalizeEventNote(el('startFastNote')?.value);
+    data.activeStartNote = '';
     if (!save()) { renderAll(); return; }
-    if (el('startFastNote')) el('startFastNote').value = '';
-    if (el('startNoteDetails')) el('startNoteDetails').open = false;
     renderAll();
   }
 
@@ -11382,7 +11406,7 @@ function mergeImportedData(imported) {
       else if (modal.id === 'importPreviewModal') el('importPreviewCancelBtn').click();
       else if (modal.id === 'stopFastModal') closeStopFastModal();
       else if (modal.id === 'setupModal') dismissSetupGuide();
-      else if (modal.id === 'longFastModal') { pendingLongFastGoal = null; pendingLongFastScope = 'default'; hideModal('longFastModal'); renderAll(); }
+      else if (modal.id === 'longFastModal') { pendingLongFastGoal = null; pendingLongFastScope = 'default'; pendingEditFastStart = null; pendingEditFastNote = ''; hideModal('longFastModal'); renderAll(); }
       return;
     }
     if (e.key === 'Tab' && modal) {
@@ -11400,18 +11424,18 @@ function mergeImportedData(imported) {
     }
   });
 
-  el('longFastCancelBtn').addEventListener('click', () => { pendingLongFastGoal = null; pendingLongFastScope = 'default'; pendingEditFastStart = null; hideModal('longFastModal'); renderAll(); });
+  el('longFastCancelBtn').addEventListener('click', () => { pendingLongFastGoal = null; pendingLongFastScope = 'default'; pendingEditFastStart = null; pendingEditFastNote = ''; hideModal('longFastModal'); renderAll(); });
   el('longFastContinueBtn').addEventListener('click', () => {
     const next = pendingLongFastGoal;
     const scope = pendingLongFastScope;
     pendingLongFastGoal = null;
     pendingLongFastScope = 'default';
     hideModal('longFastModal');
-    const applied = next != null && (scope === 'editFast' ? commitEditedActiveFast(new Date(pendingEditFastStart),next) : applyGoalValue(next));
-    pendingEditFastStart = null;
+    const applied = next != null && (scope === 'editFast' ? commitEditedActiveFast(new Date(pendingEditFastStart),next,pendingEditFastNote) : applyGoalValue(next));
+    pendingEditFastStart = null; pendingEditFastNote = '';
     if (applied) { try { localStorage.setItem(LONG_FAST_NOTICE_KEY, '1'); } catch {} }
   });
-  el('longFastModal').addEventListener('click', e => { if (e.target === el('longFastModal')) { pendingLongFastGoal = null; pendingLongFastScope = 'default'; pendingEditFastStart = null; hideModal('longFastModal'); renderAll(); } });
+  el('longFastModal').addEventListener('click', e => { if (e.target === el('longFastModal')) { pendingLongFastGoal = null; pendingLongFastScope = 'default'; pendingEditFastStart = null; pendingEditFastNote = ''; hideModal('longFastModal'); renderAll(); } });
 
   el('recoveryExportBtn').addEventListener('click', exportRecoveryRaw);
   el('recoverySnapshotsBtn').addEventListener('click', openSnapshotModal);
