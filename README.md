@@ -12,6 +12,11 @@ Fasting Tracker is designed to work locally on your device, including offline af
 
 - **Selectable app icons** — choose from Plate & clock, Moon & utensils, Hourglass & leaf, or F timer before installation on iPhone/iPad or Android. Android manifests include dedicated maskable icon variants for launcher compatibility.
 
+## v1.22.7 — Weight note restore regression
+
+- Extend browser regression coverage to verify that Weight notes survive bulk deletion and restoration, including punctuation and Unicode text.
+- No application behaviour or data-format change.
+
 ## v1.22.6 — spreadsheet-safe CSV exports
 
 - Neutralize spreadsheet formula prefixes in exported CSV cells, including user-entered fasting and Weight notes, to prevent formula execution when files are opened in spreadsheet software.
