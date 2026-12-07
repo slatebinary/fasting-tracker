@@ -1,3 +1,10 @@
+## v1.22.5 — 2026-12-07
+
+- Include fasting start and finish notes in selected-record CSV exports, using the same `start_note` and `end_note` columns as full-history CSV exports.
+- Include Weight notes in selected-measurement CSV exports, matching the full-history `note` column.
+- Add browser coverage for selected exports, including commas, quotes and line breaks in notes.
+- No database schema, migration, stored-data or JSON backup-format changes.
+
 ## v1.22.4 — 2026-12-07
 
 - Extract Weight chart Older/Newer target selection into a standalone pure policy.
