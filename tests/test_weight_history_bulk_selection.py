@@ -9,6 +9,8 @@ VERSION = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))["versi
 now = datetime.datetime.now(datetime.timezone.utc)
 base_ms = int((now + datetime.timedelta(hours=16)).timestamp() * 1000)
 data = build_data(12, base=base_ms)
+for index, weight in enumerate(data["weights"]):
+    weight["note"] = f"Bulk restore note {index}: commas, quotes, and Unicode — ✓"
 
 try:
     from playwright.sync_api import sync_playwright
@@ -152,11 +154,12 @@ with sync_playwright() as p:
         const tx = request.result.transaction(['weights', 'deletedWeights'], 'readonly');
         const active = tx.objectStore('weights').getAll();
         const deleted = tx.objectStore('deletedWeights').getAll();
-        tx.oncomplete = () => resolve({active: active.result.length, deleted: deleted.result.length});
+        tx.oncomplete = () => resolve({active: active.result.length, deleted: deleted.result.length, notes: Object.fromEntries(active.result.map(weight => [weight.id, weight.note || '']))});
       };
       request.onerror = () => resolve({error: String(request.error)});
     })""")
-    assert counts == {"active": 12, "deleted": 0}, counts
+    expected_notes = {f"w{i}": f"Bulk restore note {i}: commas, quotes, and Unicode — ✓" for i in range(12)}
+    assert counts == {"active": 12, "deleted": 0, "notes": expected_notes}, counts
     assert not errors, errors[:5]
     browser.close()
 
