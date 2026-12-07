@@ -76,7 +76,7 @@
         counter.setAttribute('aria-live','off');
         textarea.insertAdjacentElement('afterend',counter);
       }
-      const describedBy=(textarea.getAttribute('aria-describedby')||'').split(/\\s+/).filter(Boolean);
+      const describedBy=(textarea.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean);
       if(!describedBy.includes(counter.id))describedBy.push(counter.id);
       textarea.setAttribute('aria-describedby',describedBy.join(' '));
       const update=()=>{counter.textContent=`${textarea.value.length} / ${textarea.maxLength}`;};
