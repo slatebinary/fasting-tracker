@@ -5113,13 +5113,8 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
 
   function latestCompletedFast() {
     if (latestCompletedFastCache !== undefined) return latestCompletedFastCache;
-    let latest = null, latestEnd = -Infinity;
-    for (const record of data.records) {
-      const endMs = new Date(record.end).getTime();
-      if (Number.isFinite(endMs) && endMs > latestEnd) { latest = record; latestEnd = endMs; }
-    }
-    latestCompletedFastCache = latest;
-    return latest;
+    latestCompletedFastCache = selectLatestCompletedFastPolicy(data.records);
+    return latestCompletedFastCache;
   }
 
   // The non-fasting period is derived from the latest completed record rather
@@ -10410,6 +10405,20 @@ function eventNotePreview(value, limit = 80) {
   const max = Number.isInteger(limit) && limit >= 0 ? Math.min(limit, 500) : 80;
   const characters = Array.from(note);
   return characters.length > max ? characters.slice(0, max).join('') + '…' : note;
+}
+// Pure selection of the latest completed fast by its end timestamp.
+// Invalid timestamps are ignored; equal end timestamps retain the first record.
+function selectLatestCompletedFastPolicy(records) {
+  let latest = null;
+  let latestEnd = -Infinity;
+  for (const record of Array.isArray(records) ? records : []) {
+    const endMs = new Date(record?.end).getTime();
+    if (Number.isFinite(endMs) && endMs > latestEnd) {
+      latest = record;
+      latestEnd = endMs;
+    }
+  }
+  return latest;
 }
   function openUpdateModal() {
     if (!updateAvailable) { checkForUpdates(); return; }
