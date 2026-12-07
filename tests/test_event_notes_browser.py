@@ -139,6 +139,9 @@ with sync_playwright() as p:
     # Bulk-delete and bulk-restore must preserve both event notes.
     page.locator('#historyList .historyRow').first.locator('.historyActions button').filter(has_text='Delete').click()
     page.wait_for_function("document.querySelector('#deletedFastsList .historyRow') !== null", timeout=5000)
+    history_tools = page.locator('#historyTools')
+    if history_tools.get_attribute('open') is None:
+        history_tools.locator('summary').click()
     page.locator('#historyBulkModeBtn').click()
     deleted_checkbox = page.locator('#deletedFastsList input[type="checkbox"]').first
     deleted_checkbox.check()
