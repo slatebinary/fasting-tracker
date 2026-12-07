@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.3",
+  "version": "1.22.4",
   "released": "2026-12-07",
-  "notes": "Isolate nearest non-empty Weight chart bucket selection and add deterministic boundary tests; preserve chart navigation behaviour.",
+  "notes": "Preserve fasting start and finish notes when restoring multiple deleted records together; add a browser regression for bulk restore.",
   "entry": "./index.html",
   "shell": [
     "./",
