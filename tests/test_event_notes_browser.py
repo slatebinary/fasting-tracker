@@ -2,7 +2,7 @@
 """Browser regression for adding, reading, editing and persisting event notes."""
 import sys
 import time
-from browser_perf_common import build_data, inlined_html, STORAGE_SHIM
+from browser_perf_common import build_data, inlined_html, STORAGE_SHIM, CURRENT_VERSION
 
 try:
     from playwright.sync_api import sync_playwright
@@ -56,9 +56,9 @@ with sync_playwright() as p:
     page.on('pageerror', lambda exc: errors.append(str(exc)))
     page.on('dialog', lambda dialog: dialog.accept())
     page.evaluate(STORAGE_SHIM)
-    page.evaluate("data => { __seedFastingDbV2(data, []); localStorage.setItem('fastingTracker.appMeta', JSON.stringify({lastAppVersion:'1.22.1',seenAt:new Date().toISOString()})); }", data)
+    page.evaluate(f"data => {{ __seedFastingDbV2(data, []); localStorage.setItem('fastingTracker.appMeta', JSON.stringify({{lastAppVersion:'{CURRENT_VERSION}',seenAt:new Date().toISOString()}})); }}", data)
     page.set_content(inlined_html(), wait_until='domcontentloaded')
-    page.wait_for_function("document.querySelector('#appVersionLabel')?.textContent === 'v1.22.2'", timeout=20000)
+    page.wait_for_function(f"document.querySelector('#appVersionLabel')?.textContent === 'v{CURRENT_VERSION}'", timeout=20000)
 
     # Starting a fast must be immediate and must not require a note.
     if page.locator('#startNoteDetails').count() or page.locator('#startFastNote').count():
