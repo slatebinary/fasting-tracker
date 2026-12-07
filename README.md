@@ -12,6 +12,12 @@ Fasting Tracker is designed to work locally on your device, including offline af
 
 - **Selectable app icons** — choose from Plate & clock, Moon & utensils, Hourglass & leaf, or F timer before installation on iPhone/iPad or Android. Android manifests include dedicated maskable icon variants for launcher compatibility.
 
+## v1.22.5 — notes in selected CSV exports
+
+- Include fasting start and finish notes in selected fasting-record CSV exports.
+- Include Weight notes in selected-measurement CSV exports.
+- Keep selected-record exports consistent with full-history CSV exports, including correct CSV escaping for commas, quotes and line breaks.
+
 ## v1.22.4 — Weight chart navigation target policy
 
 - Isolate Older/Newer target selection into a deterministic pure policy, including viewport-centre fallback when no populated bucket is selected.
