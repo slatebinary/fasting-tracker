@@ -12,6 +12,12 @@ Fasting Tracker is designed to work locally on your device, including offline af
 
 - **Selectable app icons** — choose from Plate & clock, Moon & utensils, Hourglass & leaf, or F timer before installation on iPhone/iPad or Android. Android manifests include dedicated maskable icon variants for launcher compatibility.
 
+## v1.22.4 — preserve event notes on bulk restore
+
+- Fix bulk restoration of deleted fasting records so both start and finish notes are retained, matching individual restore behaviour.
+- Add browser regression coverage for deleting a noted fast and restoring it through Restore selected.
+- No database schema, migration or backup-format changes.
+
 ## v1.22.3 — Weight chart navigation policy
 
 - Isolate nearest populated-bucket selection as a pure policy with deterministic boundary and tie-handling tests.
