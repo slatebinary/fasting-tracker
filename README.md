@@ -12,6 +12,12 @@ Fasting Tracker is designed to work locally on your device, including offline af
 
 - **Selectable app icons** — choose from Plate & clock, Moon & utensils, Hourglass & leaf, or F timer before installation on iPhone/iPad or Android. Android manifests include dedicated maskable icon variants for launcher compatibility.
 
+## v1.22.6 — spreadsheet-safe CSV exports
+
+- Neutralize spreadsheet formula prefixes in exported CSV cells, including user-entered fasting and Weight notes, to prevent formula execution when files are opened in spreadsheet software.
+- Preserve ordinary text, CSV quoting and line breaks; valid negative numeric values remain numeric.
+- Apply the same protection to full-history, selected-record and combined exports.
+
 ## v1.22.5 — notes in selected CSV exports
 
 - Include fasting start and finish notes in selected fasting-record CSV exports.
