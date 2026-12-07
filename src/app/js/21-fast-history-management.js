@@ -57,13 +57,13 @@
   function clearWeightFilters(){for(const id of ['weightFilterFrom','weightFilterTo'])if(el(id))el(id).value='';if(el('weightIncludeDeleted'))el('weightIncludeDeleted').checked=true;weightVisibleCount=HISTORY_PAGE_SIZE;renderWeight();}
 
   function exportFastRecordsCsv(records, namePrefix='fasting-selected') {
-    const headers=['id','start','start_local','end','end_local','duration_hours','target_hours','target_reached','stop_reason','excused_stop','time_zone','created_at','modified_at','edit_count','deleted_at'];
-    const rows=records.map(r=>[r.id,r.start,localDateTimeLabel(r.start,r.timeZone),r.end,localDateTimeLabel(r.end,r.timeZone),(recordMs(r)/3600000).toFixed(4),r.goalHours,recordMetGoal(r)?'true':'false',normalizeStopReason(r.stopReason)||'',isExcusedStop(r)?'true':'false',r.timeZone,r.createdAt||'',r.modifiedAt||'',Array.isArray(r.editHistory)?r.editHistory.length:0,r.deletedAt||'']);
+    const headers=['id','start','start_local','end','end_local','duration_hours','target_hours','target_reached','stop_reason','excused_stop','start_note','end_note','time_zone','created_at','modified_at','edit_count','deleted_at'];
+    const rows=records.map(r=>[r.id,r.start,localDateTimeLabel(r.start,r.timeZone),r.end,localDateTimeLabel(r.end,r.timeZone),(recordMs(r)/3600000).toFixed(4),r.goalHours,recordMetGoal(r)?'true':'false',normalizeStopReason(r.stopReason)||'',isExcusedStop(r)?'true':'false',normalizeEventNote(r.startNote),normalizeEventNote(r.endNote),r.timeZone,r.createdAt||'',r.modifiedAt||'',Array.isArray(r.editHistory)?r.editHistory.length:0,r.deletedAt||'']);
     return shareOrDownloadText(csvText(headers,rows),`${namePrefix}-${csvTimestamp()}.csv`);
   }
   function exportWeightRecordsCsv(records,namePrefix='weight-selected'){
-    const headers=['id','when','when_local','weight_kg','time_zone','created_at','modified_at','deleted_at'];
-    const rows=records.map(w=>[w.id,w.when,localDateTimeLabel(w.when,w.timeZone),w.kg,w.timeZone,w.createdAt||'',w.modifiedAt||'',w.deletedAt||'']);
+    const headers=['id','when','when_local','weight_kg','note','time_zone','created_at','modified_at','deleted_at'];
+    const rows=records.map(w=>[w.id,w.when,localDateTimeLabel(w.when,w.timeZone),w.kg,normalizeEventNote(w.note),w.timeZone,w.createdAt||'',w.modifiedAt||'',w.deletedAt||'']);
     return shareOrDownloadText(csvText(headers,rows),`${namePrefix}-${csvTimestamp()}.csv`);
   }
 
