@@ -27,7 +27,8 @@ const checks = [
   weightChartNearestNonemptyBucketIndexPolicy([],0) === -1,
   weightChartNearestNonemptyBucketIndexPolicy(null,0) === -1,
   weightChartNearestNonemptyBucketIndexPolicy(buckets,2.4) === 3,
-  weightChartNearestNonemptyBucketIndexPolicy(buckets,1.5) === 0,
+  weightChartNearestNonemptyBucketIndexPolicy(buckets,1.5) === 3,
+  weightChartNearestNonemptyBucketIndexPolicy([{count:1},{count:0},{count:1}],1) === 0,
   JSON.stringify(buckets) === before
 ];
 if (checks.some(value => !value)) process.exit(1);
