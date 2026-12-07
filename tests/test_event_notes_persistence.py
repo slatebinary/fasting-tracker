@@ -65,6 +65,11 @@ assert "targets.map(deleted=>({id:deleted.id" in fast_history
 assert "startNote:normalizeEventNote(deleted.startNote),endNote:normalizeEventNote(deleted.endNote)" in fast_history
 assert "appendEventNote(left,w.note,t('notes.weightLabel'))" in weight_history
 
+assert "'start_note','end_note'" in fast_history
+assert "normalizeEventNote(r.startNote),normalizeEventNote(r.endNote)" in fast_history
+assert "'weight_kg','note','time_zone'" in fast_history
+assert "normalizeEventNote(w.note)" in fast_history
+
 assert "startNote:normalizeEventNote(source.activeStartNote)" in backup_export
 assert "normalizeEventNote(r.startNote)" in backup_export
 assert "normalizeEventNote(r.endNote)" in backup_export
