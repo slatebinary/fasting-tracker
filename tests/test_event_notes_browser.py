@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Browser regression for adding, reading, editing and persisting event notes."""
+import csv
+import io
 import sys
 import time
+from pathlib import Path
 from browser_perf_common import build_data, inlined_html, STORAGE_SHIM, CURRENT_VERSION
 
 try:
@@ -43,8 +46,8 @@ def wait_primary(page, predicate, timeout=10):
 
 start_note = ("Started after a quiet evening. " + ("Water only; no snacks or caloric drinks. " * 3)).strip()
 finish_note = ("Finished because the planned meal was ready. " + ("A deliberate, comfortable finish. " * 3)).strip()
-edited_start_note = "Edited start context: previous meal and hydration noted."
-edited_finish_note = "Edited finish context: meal timing and how I felt."
+edited_start_note = 'Edited start context: previous meal, "hydration" noted.'
+edited_finish_note = "Edited finish context: meal timing,\nand how I felt."
 weight_note = ("Morning weigh-in after waking. " + ("Same scale, same location. " * 3)).strip()
 edited_weight_note = "Updated note: morning weigh-in, before breakfast."
 
@@ -151,6 +154,23 @@ with sync_playwright() as p:
     if restored_record.get('startNote') != edited_start_note or restored_record.get('endNote') != edited_finish_note:
         print('FAIL: bulk restore discarded fasting event notes', restored_record); sys.exit(1)
 
+    # Selected-record CSV export must include both event notes and preserve CSV quoting.
+    history_tools = page.locator('#historyTools')
+    if history_tools.get_attribute('open') is None:
+        history_tools.locator('summary').click()
+    page.locator('#historyBulkModeBtn').click()
+    page.locator('#historyList input[type="checkbox"]').first.check()
+    page.evaluate("""() => {
+      Object.defineProperty(navigator, 'share', {configurable:true, value:undefined});
+      Object.defineProperty(navigator, 'canShare', {configurable:true, value:undefined});
+    }""")
+    with page.expect_download() as fast_download_info:
+        page.locator('#historyBulkExportBtn').click()
+    fast_download = fast_download_info.value
+    fast_csv = list(csv.DictReader(io.StringIO(Path(fast_download.path()).read_text(encoding='utf-8-sig'))))
+    if len(fast_csv) != 1 or fast_csv[0].get('start_note') != edited_start_note or fast_csv[0].get('end_note') != edited_finish_note:
+        print('FAIL: selected fasting CSV export omitted or altered event notes', fast_csv); sys.exit(1)
+
     # Weight note is saved, shown as a preview, expanded in place and editable.
     page.locator('.tab[data-screen="weight"]').click()
     page.locator('#addWeightBtn').click()
@@ -188,6 +208,19 @@ with sync_playwright() as p:
         print('FAIL: note edit created/replaced a weight entry instead of updating the original', primary['weights']); sys.exit(1)
     if len(dialog_messages) != dialogs_before_save:
         print('FAIL: a duplicate-save confirmation appeared after a single weight-note save', dialog_messages[dialogs_before_save:]); sys.exit(1)
+
+    # Selected Weight CSV export must include the note, including commas.
+    weight_tools = page.locator('#weightTools')
+    if weight_tools.get_attribute('open') is None:
+        weight_tools.locator('summary').click()
+    page.locator('#weightBulkModeBtn').click()
+    page.locator('#weightHistoryList input[type="checkbox"]').first.check()
+    with page.expect_download() as weight_download_info:
+        page.locator('#weightBulkExportBtn').click()
+    weight_download = weight_download_info.value
+    weight_csv = list(csv.DictReader(io.StringIO(Path(weight_download.path()).read_text(encoding='utf-8-sig'))))
+    if len(weight_csv) != 1 or weight_csv[0].get('note') != edited_weight_note:
+        print('FAIL: selected Weight CSV export omitted or altered the note', weight_csv); sys.exit(1)
 
     if errors:
         print('FAIL: browser errors: ' + ' | '.join(errors[:5])); sys.exit(1)
