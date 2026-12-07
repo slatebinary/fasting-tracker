@@ -1242,5 +1242,6 @@
   "notes.start": "Бележка при започване",
   "notes.finish": "Бележка при приключване",
   "notes.limitHelp": "До 500 знака. В историята по-дългите бележки могат да се разгънат.",
-  "notes.weightLabel": "Бележка"
+  "notes.weightLabel": "Бележка",
+  "fasting.editFastStartNote": "Бележка за началото (по избор)"
 }
