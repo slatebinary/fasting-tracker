@@ -236,29 +236,40 @@
     showModal('weightModal', 'weightValueInput');
   }
 
+  let weightSaveInProgress = false;
+
   function saveWeightEntry() {
-    const tz = editingWeightTimeZone || currentTimeZone();
-    const when = zonedLocalToDate(el('weightWhen').value, tz);
-    const raw = parseLocalizedNumber(el('weightValueInput').value);
-    const kg = sanitizeWeightKg(displayToKg(raw, data.weightUnit), null);
-    if (!when) { showWeightError(t('weight.errDate')); return; }
-    if (when.getTime() > Date.now() + 60000) { showWeightError(t('weight.errFuture')); return; }
-    if (kg == null) { showWeightError(t('weight.errValue', {unit:data.weightUnit})); return; }
-    const existingWeight = editingWeightId ? data.weights.find(w => w.id === editingWeightId) : null;
-    const nowAudit = new Date().toISOString();
-    const whenIso = when.toISOString();
-    const entry = {
-      id: editingWeightId || makeId(), when: whenIso, kg, timeZone: tz,
-      calendarDay: dayKeyFast(whenIso, tz),
-      note: normalizeEventNote(el('weightNote').value),
-      createdAt: existingWeight ? normalizeAuditTimestamp(existingWeight.createdAt) : nowAudit,
-      modifiedAt: existingWeight ? nowAudit : null
-    };
-    if (editingWeightId) data.weights = data.weights.map(w => w.id === editingWeightId ? entry : w);
-    else data.weights.push(entry);
-    if (!save({ invalidateDerived: true, dirtyViews:['weight','stats','settings','fasting'] })) { renderAll(); return; }
-    closeWeightModal();
-    scheduleWeightUiRefresh();
+    // A touch pointer-up can be followed by a synthetic click on some mobile
+    // browsers. The first save closes the modal; ignore that trailing click
+    // rather than treating the edit as a second, new weight entry.
+    if (weightSaveInProgress || el('weightModal').hidden) return;
+    weightSaveInProgress = true;
+    try {
+      const tz = editingWeightTimeZone || currentTimeZone();
+      const when = zonedLocalToDate(el('weightWhen').value, tz);
+      const raw = parseLocalizedNumber(el('weightValueInput').value);
+      const kg = sanitizeWeightKg(displayToKg(raw, data.weightUnit), null);
+      if (!when) { showWeightError(t('weight.errDate')); return; }
+      if (when.getTime() > Date.now() + 60000) { showWeightError(t('weight.errFuture')); return; }
+      if (kg == null) { showWeightError(t('weight.errValue', {unit:data.weightUnit})); return; }
+      const existingWeight = editingWeightId ? data.weights.find(w => w.id === editingWeightId) : null;
+      const nowAudit = new Date().toISOString();
+      const whenIso = when.toISOString();
+      const entry = {
+        id: editingWeightId || makeId(), when: whenIso, kg, timeZone: tz,
+        calendarDay: dayKeyFast(whenIso, tz),
+        note: normalizeEventNote(el('weightNote').value),
+        createdAt: existingWeight ? normalizeAuditTimestamp(existingWeight.createdAt) : nowAudit,
+        modifiedAt: existingWeight ? nowAudit : null
+      };
+      if (editingWeightId) data.weights = data.weights.map(w => w.id === editingWeightId ? entry : w);
+      else data.weights.push(entry);
+      if (!save({ invalidateDerived: true, dirtyViews:['weight','stats','settings','fasting'] })) { renderAll(); return; }
+      closeWeightModal();
+      scheduleWeightUiRefresh();
+    } finally {
+      weightSaveInProgress = false;
+    }
   }
 
 
