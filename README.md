@@ -12,6 +12,11 @@ Fasting Tracker is designed to work locally on your device, including offline af
 
 - **Selectable app icons** — choose from Plate & clock, Moon & utensils, Hourglass & leaf, or F timer before installation on iPhone/iPad or Android. Android manifests include dedicated maskable icon variants for launcher compatibility.
 
+## v1.22.3 — Weight chart navigation policy
+
+- Isolate nearest populated-bucket selection as a pure policy with deterministic boundary and tie-handling tests.
+- Preserve existing chart navigation behaviour; no user-visible change or data/schema/backup-format change.
+
 ## v1.22.2 — weight-note save protection and latest completed-fast policy
 
 - Prevent a trailing synthetic mobile click from triggering a second Weight save after the modal closes.
