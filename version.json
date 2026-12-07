@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.5",
+  "version": "1.22.6",
   "released": "2026-12-07",
-  "notes": "Include fasting start/finish and Weight notes in selected-record CSV exports, matching full-history exports.",
+  "notes": "Protect CSV exports from spreadsheet formula injection while preserving valid negative numeric values.",
   "entry": "./index.html",
   "shell": [
     "./",

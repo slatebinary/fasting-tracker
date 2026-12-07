@@ -1,3 +1,10 @@
+## v1.22.6 — 2026-12-07
+
+- Neutralize spreadsheet formula prefixes in CSV cells before quoting, protecting user-entered fasting and Weight notes from formula execution when exported files are opened in spreadsheet software.
+- Cover formula prefixes beginning with equals, plus, minus or at-sign, including prefixes preceded by control/space characters.
+- Preserve valid negative numeric values and ordinary text; apply consistently to full-history, selected-record and combined CSV exports.
+- Add browser regression coverage using formula-like fasting and Weight notes. No database schema, migration, stored-data or JSON backup-format changes.
+
 ## v1.22.5 — 2026-12-07
 
 - Include fasting start and finish notes in selected-record CSV exports, using the same `start_note` and `end_note` columns as full-history CSV exports.

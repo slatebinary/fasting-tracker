@@ -269,7 +269,14 @@
   }
 
 
-  function csvCell(value) { const text=String(value??''); return /[",\n\r]/.test(text)?`"${text.replace(/"/g,'""')}"`:text; }
+  function csvCell(value) {
+    const text=String(value??'');
+    const numericNegative=/^-(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text);
+    const formulaLike=/^[\u0000-\u0020\uFEFF]*[=+@]/.test(text) ||
+      (/^[\u0000-\u0020\uFEFF]*-/.test(text) && !numericNegative);
+    const safe=formulaLike?"'"+text:text;
+    return /[",\n\r]/.test(safe)?`"${safe.replace(/"/g,'""')}"`:safe;
+  }
   function csvText(headers, rows) { return '\ufeff'+[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n'); }
   async function shareOrDownloadText(text,name,type='text/csv') {
     const file=new File([text],name,{type});

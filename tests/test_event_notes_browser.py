@@ -46,10 +46,10 @@ def wait_primary(page, predicate, timeout=10):
 
 start_note = ("Started after a quiet evening. " + ("Water only; no snacks or caloric drinks. " * 3)).strip()
 finish_note = ("Finished because the planned meal was ready. " + ("A deliberate, comfortable finish. " * 3)).strip()
-edited_start_note = 'Edited start context: previous meal, "hydration" noted.'
-edited_finish_note = "Edited finish context: meal timing,\nand how I felt."
+edited_start_note = '=1+1, "quoted"\nsecond line'
+edited_finish_note = "-1+1"
 weight_note = ("Morning weigh-in after waking. " + ("Same scale, same location. " * 3)).strip()
-edited_weight_note = "Updated note: morning weigh-in, before breakfast."
+edited_weight_note = "@SUM(1,1)"
 
 data = build_data(0)
 with sync_playwright() as p:
@@ -170,7 +170,7 @@ with sync_playwright() as p:
         page.locator('#historyBulkExportBtn').click()
     fast_download = fast_download_info.value
     fast_csv = list(csv.DictReader(io.StringIO(Path(fast_download.path()).read_text(encoding='utf-8-sig'))))
-    if len(fast_csv) != 1 or fast_csv[0].get('start_note') != edited_start_note or fast_csv[0].get('end_note') != edited_finish_note:
+    if len(fast_csv) != 1 or fast_csv[0].get('start_note') != "'" + edited_start_note or fast_csv[0].get('end_note') != "'" + edited_finish_note:
         print('FAIL: selected fasting CSV export omitted or altered event notes', fast_csv); sys.exit(1)
 
     # Weight note is saved, shown as a preview, expanded in place and editable.
@@ -221,7 +221,7 @@ with sync_playwright() as p:
         page.locator('#weightBulkExportBtn').click()
     weight_download = weight_download_info.value
     weight_csv = list(csv.DictReader(io.StringIO(Path(weight_download.path()).read_text(encoding='utf-8-sig'))))
-    if len(weight_csv) != 1 or weight_csv[0].get('note') != edited_weight_note:
+    if len(weight_csv) != 1 or weight_csv[0].get('note') != "'" + edited_weight_note:
         print('FAIL: selected Weight CSV export omitted or altered the note', weight_csv); sys.exit(1)
 
     if errors:
