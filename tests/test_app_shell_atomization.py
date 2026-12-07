@@ -589,6 +589,14 @@ for owned_function in ("stableRecordString", "mergeByIdAndFingerprint", "resolve
     assert f"function {owned_function}" not in import_merge, f"{owned_function} must not remain in import merge orchestration"
 
 
+# Weight chart navigation delegates nearest populated-bucket selection to its pure layout policy.
+weight_chart_policy = (source / "js" / "43w-weight-chart-layout-policy.js").read_text(encoding="utf-8")
+assert "function weightChartNearestNonemptyBucketIndexPolicy" in weight_chart_policy
+weight_chart_interaction = (source / "js" / "32-weight-chart-interaction.js").read_text(encoding="utf-8")
+assert "return weightChartNearestNonemptyBucketIndexPolicy(weightChartBuckets,index)" in weight_chart_interaction
+assert "function weightChartNearestNonemptyBucketIndexPolicy" not in weight_chart_interaction
+
+
 # Category-specific external-backup signatures are deterministic pure policy.
 backup_categories = (source / "js" / "43t-backup-category-signatures-policy.js").read_text(encoding="utf-8")
 assert "function buildBackupCategorySignatures" in backup_categories
