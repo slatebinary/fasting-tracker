@@ -1,3 +1,9 @@
+## v1.22.4 — 2026-12-07
+
+- Fix bulk restoration of deleted fasting records so both start and finish notes are retained, matching individual restore behaviour.
+- Add browser regression coverage for deleting a noted fast and restoring it through Restore selected.
+- No database schema, migration or backup-format changes.
+
 ## v1.22.3 — 2026-12-07
 
 - Extract nearest non-empty Weight chart bucket selection into the existing pure chart-layout policy.
