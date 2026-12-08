@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.7",
-  "released": "2026-12-07",
-  "notes": "Verify Weight notes survive bulk deletion and restoration, including punctuation and Unicode text.",
+  "version": "1.22.8",
+  "released": "2026-12-08",
+  "notes": "Display release publication dates in the viewer's local timezone.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -209,5 +209,6 @@
     "./src/app/js/43zy-manual-entry-overlap-policy.js": "c174d9ee527b30c227429565609dcd741f85940f6676267c8e6e68fe2203170f",
     "./src/app/js/43zzz-event-note-policy.js": "071b151d9fed9d82e63e208eadb0fdf66056600c921ae8cec919ae0621eb906f",
     "./src/app/js/43zzza-latest-completed-fast-policy.js": "e13b6d8a51a8396abb9b42351e8dff0571901a1c2e81eba31a0a10b74017d4a7"
-  }
+  },
+  "releasedAt": "2026-12-08T04:40:02Z"
 }

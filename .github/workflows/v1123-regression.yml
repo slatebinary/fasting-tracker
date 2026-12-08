@@ -119,6 +119,7 @@ jobs:
           python3 tests/test_ios_dynamic_type.py
           python3 tests/test_release_health_metadata.py
           python3 tests/test_changelog_unique_versions.py
+          python3 tests/test_changelog_timezone.py
           python3 tests/test_palette_hint_initialization.py
           python3 tests/test_scheduled_fast_start.py
           python3 tests/test_backdate_minute_presets.py

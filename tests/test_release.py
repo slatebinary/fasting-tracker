@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 import hashlib, json, re, struct, subprocess, sys, tempfile, xml.etree.ElementTree as ET, zlib
+from datetime import datetime, timezone
 
 ROOT=Path(__file__).resolve().parents[1]
 errors=[]
@@ -31,8 +32,10 @@ index=(ROOT/'index.html').read_text()
 en_source=json.loads((ROOT/'i18n'/'en.json').read_text(encoding='utf-8'))
 sw=(ROOT/'sw.js').read_text()
 ver=json.loads((ROOT/'version.json').read_text())
+released_at=ver.get('releasedAt')
 changelog=(ROOT/'changelog.html').read_text(encoding='utf-8')
 ok('./changelog.html' in ver.get('shell',[]), 'offline changelog must be included in the service-worker release shell')
+ok('function formatReleaseDate(timestamp, language)' in changelog and 'Intl.DateTimeFormat(locale' in changelog, 'changelog must format publication timestamps in the viewer local timezone')
 ok('href="changelog.html?return=settings"' in index, 'Settings must provide a direct in-app changelog link')
 for lang, section_start, section_end in (('en','<section data-lang="en">','<section data-lang="bg">'),('bg','<section data-lang="bg">','<section data-lang="es">'),('es','<section data-lang="es">','<script>')):
     start=changelog.find(section_start)
@@ -40,6 +43,8 @@ for lang, section_start, section_end in (('en','<section data-lang="en">','<sect
     section=changelog[start:end if end>=0 else len(changelog)] if start>=0 else ''
     latest=f'<h2>v{ver.get("version")}</h2>'
     ok(section.lstrip().startswith(section_start+ '<article class="version">'+latest), f'{lang} in-app changelog must start with current release {ver.get("version")}')
+    timestamp_markup=f'<time class="date" datetime="{released_at}" data-published-at="{released_at}">'
+    ok(timestamp_markup in section, f'{lang} current release must expose its exact publication timestamp')
     for required in ("1.17.19","1.17.18","1.17.12"):
         ok(f'<h2>v{required}</h2>' in section, f'{lang} in-app changelog is missing release v{required}')
     version_order=[tuple(int(x) for x in m) for m in re.findall(r'<h2>v(\d+)\.(\d+)\.(\d+)</h2>',section)]
@@ -65,6 +70,12 @@ ok(index.index('id="mGoal"') < index.index('id="mLongest"'), 'Statistics tile va
 ok("function addIntegrityIssue(issues, code, detail='') { const text=String(detail||''); issues.push({code,detail:code==='daily-totals-mismatch'?text:text.slice(0,160)}); }" in index, 'daily-total integrity details must not be truncated')
 ok("const details=keys.map(key=>" in index and "return `Dates (${keys.length}): ${details.join('; ')}`;" in index, 'daily-total mismatch report must include every mismatched date')
 ok(bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(ver.get('released','')))),'release date must be ISO YYYY-MM-DD')
+try:
+    parsed_release=datetime.fromisoformat(str(released_at).replace('Z','+00:00'))
+    ok(parsed_release.tzinfo is not None and parsed_release.utcoffset() is not None,'release publication timestamp must include an explicit timezone')
+    ok(parsed_release.astimezone(timezone.utc).date().isoformat()==ver.get('released'),'release date must match the UTC date of the publication timestamp')
+except (TypeError, ValueError):
+    ok(False,'release publication timestamp must be valid ISO 8601')
 ok(ver.get('integrityAlgorithm')=='SHA-256','missing SHA-256 integrity metadata')
 ok(ver.get('htmlNormalization')=='github-pages-v1','wrong HTML integrity normalization')
 ok('./js/time-zone-locations.js' in ver.get('shell',[]) and 'id="timeZoneSearch"' in index, 'searchable time-zone picker bundle/markup missing')
