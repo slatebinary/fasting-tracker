@@ -62,7 +62,7 @@ with sync_playwright() as p:
       });
     }""")
 
-    page.locator('[data-screen="settings"]').click()
+    page.locator('.tab[data-screen="settings"]').click()
     page.locator('#exportEverythingBtn').click()
     page.wait_for_function("window.__exportEverythingShareCalls === 1", timeout=5000)
     page.wait_for_timeout(250)
