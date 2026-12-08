@@ -102,6 +102,7 @@
   bindResponsiveAction(el('editActiveFastSave'), saveEditedActiveFast);
   el('editActiveFastGoal').addEventListener('input', syncEditFastPresetState);
   el('editActiveFastStart').addEventListener('input', syncEditFastStartPresetState);
+  el('editActiveFastStartNote').addEventListener('input', () => updateNoteCharacterCounter(el('editActiveFastStartNote')));
   document.querySelectorAll('[data-edit-goal]').forEach(btn => bindResponsiveAction(btn, () => {
     el('editActiveFastGoal').value=String(btn.dataset.editGoal);syncEditFastPresetState();
   }));
