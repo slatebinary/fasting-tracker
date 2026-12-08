@@ -1,3 +1,8 @@
+## v1.22.7 — 2026-12-07
+
+- Extend the Weight History bulk-delete/restore browser regression to verify that every optional Weight note survives the IndexedDB round trip, including punctuation and Unicode text.
+- No application behaviour, database schema, migration, stored-data or backup-format changes.
+
 ## v1.22.6 — 2026-12-07
 
 - Neutralize spreadsheet formula prefixes in CSV cells before quoting, protecting user-entered fasting and Weight notes from formula execution when exported files are opened in spreadsheet software.
