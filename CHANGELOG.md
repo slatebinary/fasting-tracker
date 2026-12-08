@@ -1,3 +1,9 @@
+## v1.22.8 — 2026-12-08
+
+- Display release publication dates from explicit ISO 8601 timestamps in each visitor’s local timezone.
+- Preserve historical date-only changelog entries without inventing publication times.
+- Add regression coverage for UTC offsets, local midnight boundaries and daylight-saving transitions.
+
 ## v1.22.7 — 2026-12-07
 
 - Extend the Weight History bulk-delete/restore browser regression to verify that every optional Weight note survives the IndexedDB round trip, including punctuation and Unicode text.

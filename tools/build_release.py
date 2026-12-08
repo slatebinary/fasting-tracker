@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+from datetime import datetime, timezone
 import argparse, hashlib, json, re, sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,34 @@ def canonical_bytes(path: Path) -> bytes:
         text = text.replace('\r\n','\n').replace('\r','\n')
         return text.encode('utf-8')
     return data
+
+def validate_release_publication(info):
+    released_at = info.get('releasedAt')
+    pattern = r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})'
+    if not isinstance(released_at, str) or not re.fullmatch(pattern, released_at):
+        raise SystemExit('version.json releasedAt must be an ISO 8601 timestamp with an explicit UTC offset')
+    try:
+        instant = datetime.fromisoformat(released_at.replace('Z', '+00:00'))
+    except ValueError:
+        raise SystemExit('version.json releasedAt is not a valid ISO 8601 timestamp')
+    if instant.tzinfo is None or instant.utcoffset() is None:
+        raise SystemExit('version.json releasedAt must include a timezone')
+    if info.get('released') != instant.astimezone(timezone.utc).date().isoformat():
+        raise SystemExit('version.json released must match the UTC calendar date of releasedAt')
+    changelog = (ROOT / 'changelog.html').read_text(encoding='utf-8')
+    version = info.get('version')
+    expected = f'<article class="version"><h2>v{version}</h2><time class="date" datetime="{released_at}" data-published-at="{released_at}">'
+    sections = (('en', '<section data-lang="en">', '<section data-lang="bg">'),
+                ('bg', '<section data-lang="bg">', '<section data-lang="es">'),
+                ('es', '<section data-lang="es">', '<script>'))
+    for lang, opening, closing in sections:
+        start = changelog.find(opening)
+        end = changelog.find(closing, start + len(opening))
+        section = changelog[start:end if end >= 0 else len(changelog)] if start >= 0 else ''
+        if not section.lstrip().startswith(opening + expected):
+            raise SystemExit(f'changelog {lang} latest release must use version.json releasedAt')
+        if section.count(f'data-published-at="{released_at}"') != 1:
+            raise SystemExit(f'changelog {lang} must contain exactly one current publication timestamp')
 
 def stamp_text(path: Path, version: str):
     text=path.read_text(encoding='utf-8'); original=text
@@ -56,6 +85,7 @@ def build_hashes(info):
     return hashes
 
 def verify_stamp(info):
+    validate_release_publication(info)
     version=info['version']; index=(ROOT/'index.html').read_text(encoding='utf-8')
     checks=[f'<meta name="ft-app-version" content="{version}"' in index,f"const APP_VERSION = '{version}';" in index]
     for rel in ['about.html','privacy.html','branding.html','license.html']:
@@ -66,6 +96,7 @@ def verify_stamp(info):
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--check',action='store_true');args=ap.parse_args()
     info=json.loads(VERSION_FILE.read_text(encoding='utf-8'))
+    validate_release_publication(info)
     if args.check:
         verify_stamp(info); expected=build_hashes(info)
         if info.get('integrityAlgorithm')!='SHA-256' or info.get('htmlNormalization')!='github-pages-v1' or info.get('hashes')!=expected:
