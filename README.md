@@ -12,6 +12,12 @@ Fasting Tracker is designed to work locally on your device, including offline af
 
 - **Selectable app icons** — choose from Plate & clock, Moon & utensils, Hourglass & leaf, or F timer before installation on iPhone/iPad or Android. Android manifests include dedicated maskable icon variants for launcher compatibility.
 
+## v1.22.8 — import-merge note preservation regression
+
+- Extend import-merge policy coverage to fasting start/finish notes and Weight notes across live and deleted record collections.
+- Verify identical note-bearing duplicates are recognized, imported notes are preserved exactly, and conflicting notes are rejected instead of silently discarded.
+- No application behaviour, database schema, migration, stored-data or backup-format changes.
+
 ## v1.22.7 — Weight note restore regression
 
 - Extend browser regression coverage to verify that Weight notes survive bulk deletion and restoration, including punctuation and Unicode text.
