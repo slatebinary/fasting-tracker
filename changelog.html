@@ -240,7 +240,7 @@ function formatReleaseDate(timestamp, language) {
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
 document.querySelectorAll('.date[data-published-at]').forEach(node => {
-  const section = node.closest('section[data-lang]');
+  const section = typeof node.closest === 'function' ? node.closest('section[data-lang]') : null;
   const formatted = formatReleaseDate(node.dataset.publishedAt, section ? section.dataset.lang : 'en');
   if (formatted) node.textContent = formatted;
 });
