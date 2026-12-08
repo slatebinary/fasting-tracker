@@ -1,3 +1,9 @@
+## v1.22.9 — 2026-12-08
+
+- Stop the Export everything fallback when sharing or downloading is cancelled.
+- Do not display the completion confirmation or mark the external backup as current unless the export succeeds.
+- Preserve the existing successful native-share and download-fallback behaviour; no data schema or backup-format changes.
+
 ## v1.22.8 — 2026-12-08
 
 - Display release publication dates from explicit ISO 8601 timestamps in each visitor’s local timezone.

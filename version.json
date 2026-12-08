@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.8",
+  "version": "1.22.9",
   "released": "2026-12-08",
-  "notes": "Display release publication dates in the viewer's local timezone.",
+  "notes": "Respect cancellation of the Export everything fallback; do not confirm or mark an external backup current when the export is cancelled.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -210,5 +210,5 @@
     "./src/app/js/43zzz-event-note-policy.js": "071b151d9fed9d82e63e208eadb0fdf66056600c921ae8cec919ae0621eb906f",
     "./src/app/js/43zzza-latest-completed-fast-policy.js": "e13b6d8a51a8396abb9b42351e8dff0571901a1c2e81eba31a0a10b74017d4a7"
   },
-  "releasedAt": "2026-12-08T04:40:02Z"
+  "releasedAt": "2026-12-08T07:56:59Z"
 }
