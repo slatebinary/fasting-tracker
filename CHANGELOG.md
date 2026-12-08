@@ -1,3 +1,9 @@
+## v1.22.8 — 2026-12-08
+
+- Extend import-merge policy tests to cover fasting start and finish notes and Weight notes across live and deleted record collections.
+- Verify exact note preservation for imported records, exact duplicate recognition, and explicit rejection of conflicting notes for same-ID and fingerprint matches.
+- No application behaviour, database schema, migration, stored-data or backup-format changes.
+
 ## v1.22.7 — 2026-12-07
 
 - Extend the Weight History bulk-delete/restore browser regression to verify that every optional Weight note survives the IndexedDB round trip, including punctuation and Unicode text.
