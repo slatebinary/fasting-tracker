@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.7",
-  "released": "2026-12-07",
-  "notes": "Verify Weight notes survive bulk deletion and restoration, including punctuation and Unicode text.",
+  "version": "1.22.8",
+  "released": "2026-12-08",
+  "notes": "Verify fasting event and Weight notes are preserved or safely conflict-checked across backup import merges.",
   "entry": "./index.html",
   "shell": [
     "./",

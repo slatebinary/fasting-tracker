@@ -80,4 +80,58 @@ rejects({...empty(),scheduledStart:scheduled},{...empty(),scheduledStart:{...sch
 const activeNoteMerged = resolve({...empty(),activeStart:'2026-01-03T00:00:00Z',activeStartNote:''},{...empty(),activeStart:'2026-01-03T00:00:00Z',activeStartNote:'incoming note'},normalizeStopReason,validate).data;
 assert.equal(activeNoteMerged.activeStartNote,'incoming note','a missing active note adopts the available backup note');
 rejects({...empty(),activeStart:'2026-01-03T00:00:00Z',activeStartNote:'note A'}, {...empty(),activeStart:'2026-01-03T00:00:00Z',activeStartNote:'note B'},/conflicting active fast notes/);
-console.log('PASS: import merge policy covers all record collections, duplicate accounting, ID/fingerprint conflicts, live/deleted exclusivity, interval overlap, active-fast rules and immutability');
+
+const noteCurrent = {
+  ...empty(),
+  records:[fast('note-fast','2026-02-01T00:00:00Z','2026-02-01T16:00:00Z',{startNote:'Existing start — ✓',endNote:'Existing finish, "quoted"'})],
+  deletedFasts:[fast('note-deleted-fast','2026-02-02T00:00:00Z','2026-02-02T16:00:00Z',{deleted:true,deletedAt:'2026-02-03T00:00:00Z',startNote:'Deleted start',endNote:'Deleted finish'})],
+  weights:[weight('note-weight','2026-02-01T08:00:00Z',80,{note:'Existing weight — ✓'})],
+  deletedWeights:[weight('note-deleted-weight','2026-02-02T08:00:00Z',81,{deleted:true,deletedAt:'2026-02-03T00:00:00Z',note:'Deleted weight, "quoted"'})]
+};
+const noteIncoming = {
+  ...empty(),
+  records:[
+    fast('note-fast','2026-02-01T00:00:00Z','2026-02-01T16:00:00Z',{startNote:'Existing start — ✓',endNote:'Existing finish, "quoted"'}),
+    fast('imported-note-fast','2026-02-04T00:00:00Z','2026-02-04T16:00:00Z',{startNote:'Imported start — ✓',endNote:'Imported finish, "quoted"'})
+  ],
+  deletedFasts:[
+    fast('note-deleted-fast','2026-02-02T00:00:00Z','2026-02-02T16:00:00Z',{deleted:true,deletedAt:'2026-02-03T00:00:00Z',startNote:'Deleted start',endNote:'Deleted finish'}),
+    fast('imported-note-deleted-fast','2026-02-05T00:00:00Z','2026-02-05T16:00:00Z',{deleted:true,deletedAt:'2026-02-06T00:00:00Z',startNote:'Restored later — start',endNote:'Restored later — finish'})
+  ],
+  weights:[
+    weight('note-weight','2026-02-01T08:00:00Z',80,{note:'Existing weight — ✓'}),
+    weight('imported-note-weight','2026-02-04T08:00:00Z',79,{note:'Imported weight, "quoted" — ✓'})
+  ],
+  deletedWeights:[
+    weight('note-deleted-weight','2026-02-02T08:00:00Z',81,{deleted:true,deletedAt:'2026-02-03T00:00:00Z',note:'Deleted weight, "quoted"'}),
+    weight('imported-note-deleted-weight','2026-02-05T08:00:00Z',78,{deleted:true,deletedAt:'2026-02-06T00:00:00Z',note:'Deleted measurement — ✓'})
+  ]
+};
+const noteMerge = resolve(noteCurrent,noteIncoming,normalizeStopReason,validate);
+assert.equal(noteMerge.duplicates,4,'identical note-bearing records are recognized as duplicates');
+assert.deepEqual(JSON.parse(JSON.stringify(noteMerge.data.records.map(r=>[r.id,r.startNote,r.endNote]))),[
+  ['note-fast','Existing start — ✓','Existing finish, "quoted"'],
+  ['imported-note-fast','Imported start — ✓','Imported finish, "quoted"']
+]);
+assert.deepEqual(JSON.parse(JSON.stringify(noteMerge.data.deletedFasts.map(r=>[r.id,r.startNote,r.endNote]))),[
+  ['note-deleted-fast','Deleted start','Deleted finish'],
+  ['imported-note-deleted-fast','Restored later — start','Restored later — finish']
+]);
+assert.deepEqual(JSON.parse(JSON.stringify(noteMerge.data.weights.map(w=>[w.id,w.note]))),[
+  ['note-weight','Existing weight — ✓'],
+  ['imported-note-weight','Imported weight, "quoted" — ✓']
+]);
+assert.deepEqual(JSON.parse(JSON.stringify(noteMerge.data.deletedWeights.map(w=>[w.id,w.note]))),[
+  ['note-deleted-weight','Deleted weight, "quoted"'],
+  ['imported-note-deleted-weight','Deleted measurement — ✓']
+]);
+rejects({...empty(),records:[fast('same-note-fast','2026-03-01T00:00:00Z','2026-03-01T16:00:00Z',{startNote:'note A'})]},
+  {...empty(),records:[fast('same-note-fast','2026-03-01T00:00:00Z','2026-03-01T16:00:00Z',{startNote:'note B'})]},/same id differs/);
+rejects({...empty(),weights:[weight('same-note-weight','2026-03-01T08:00:00Z',80,{note:'note A'})]},
+  {...empty(),weights:[weight('same-note-weight','2026-03-01T08:00:00Z',80,{note:'note B'})]},/same id differs/);
+rejects({...empty(),records:[fast('fingerprint-note-fast','2026-03-01T00:00:00Z','2026-03-01T16:00:00Z',{startNote:'note A'})]},
+  {...empty(),records:[fast('fingerprint-note-fast-copy','2026-03-01T00:00:00Z','2026-03-01T16:00:00Z',{startNote:'note B'})]},/matching fingerprint differs/);
+rejects({...empty(),weights:[weight('fingerprint-note-weight','2026-03-01T08:00:00Z',80,{note:'note A'})]},
+  {...empty(),weights:[weight('fingerprint-note-weight-copy','2026-03-01T08:00:00Z',80,{note:'note B'})]},/matching fingerprint differs/);
+
+console.log('PASS: import merge policy covers all record collections, duplicate accounting, ID/fingerprint conflicts, live/deleted exclusivity, interval overlap, active-fast rules and immutability and note-bearing record preservation');
