@@ -190,6 +190,7 @@ jobs:
           python3 tests/test_destructive_guard.py
           python3 tests/test_permanent_purge_confirmation.py
           python3 tests/test_backup_indicator.py
+          python3 tests/test_export_everything_cancel.py
           python3 tests/test_setup_notification_layout.py
           python3 tests/test_notifications.py
           python3 tests/test_notification_details_v1120.py
