@@ -62,7 +62,9 @@ with sync_playwright() as p:
       });
     }""")
 
-    page.locator('.tab[data-screen="settings"]').click()
+    page.locator('#navTabSettings').click()
+    page.locator('#settingsGroupData > summary').click()
+    page.locator('#exportEverythingBtn').wait_for(state="visible", timeout=5000)
     page.locator('#exportEverythingBtn').click()
     page.wait_for_function("window.__exportEverythingShareCalls === 1", timeout=5000)
     page.wait_for_timeout(250)
