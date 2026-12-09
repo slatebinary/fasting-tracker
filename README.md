@@ -4,13 +4,25 @@ A privacy-focused Progressive Web App (PWA) for tracking intermittent and extend
 
 ## App-shell source layout
 
-The committed `index.html` is generated from `src/app/index.template.html`, `src/app/styles.css`, and 89 ordered JavaScript source fragments in `src/app/js/`. Edit the source fragments, then run `python3 tools/build_app_shell.py` to regenerate the app shell. The fragments are concatenated into the same classic script at build time, preserving the existing shared lexical scope and runtime execution order. CI checks that the generated shell is reproducible. See [ARCHITECTURE.md](ARCHITECTURE.md) for the current subsystem map and the incremental modularization plan.
+The committed `index.html` is generated from `src/app/index.template.html`, `src/app/styles.css`, and 104 ordered JavaScript source fragments in `src/app/js/`. Edit the source fragments, then run `python3 tools/build_app_shell.py` to regenerate the app shell. The fragments are concatenated into the same classic script at build time, preserving the existing shared lexical scope and runtime execution order. CI checks that the generated shell is reproducible. See [ARCHITECTURE.md](ARCHITECTURE.md) for the current subsystem map and the incremental modularization plan.
 
 - **[Changelog](CHANGELOG.md)** — release history is also available inside the app from Settings → Updates → Changelog.
 
 Fasting Tracker is designed to work locally on your device, including offline after installation. It does not require an account and does not use an application backend to store your fasting or weight records.
 
 - **Selectable app icons** — choose from Plate & clock, Moon & utensils, Hourglass & leaf, or F timer before installation on iPhone/iPad or Android. Android manifests include dedicated maskable icon variants for launcher compatibility.
+
+## v1.22.9 — reliable cancelled exports
+
+- Stop the Export everything fallback when sharing or downloading is cancelled.
+- Do not display a completion confirmation or mark the external backup as current unless the export succeeds.
+- Preserve successful native sharing and download fallback behaviour; no data schema or backup-format changes.
+
+## v1.22.8 — local release publication dates
+
+- Display release publication dates from explicit ISO 8601 timestamps in each visitor’s local timezone.
+- Preserve historical date-only changelog entries without inventing publication times.
+- Cover UTC offsets, local midnight boundaries and daylight-saving transitions with regression tests.
 
 ## v1.22.7 — Weight note restore regression
 
