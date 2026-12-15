@@ -104,8 +104,7 @@
     "./src/app/js/43zx-fast-edit-audit-policy.js",
     "./src/app/js/43zy-manual-entry-overlap-policy.js",
     "./src/app/js/43zzz-event-note-policy.js",
-    "./src/app/js/43zzza-latest-completed-fast-policy.js",
-    "./src/app/js/43zzzb-qualifying-fast-policy.js"
+    "./src/app/js/43zzza-latest-completed-fast-policy.js"
   ],
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
