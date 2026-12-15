@@ -583,7 +583,7 @@
 
   function currentStreak() {
     if (currentStreakCache != null) return currentStreakCache;
-    const sorted = sortedRecordsDesc();
+    const sorted = sortedRecordsDesc().filter(isQualifyingFastRecord);
     let streak = 0;
     for (const r of sorted) {
       if (recordMetGoal(r)) { streak++; continue; }
@@ -615,7 +615,7 @@
   }
 
   function successfulFastCount() {
-    return data.records.filter(recordMetGoal).length;
+    return filterQualifyingFastRecords(data.records).filter(recordMetGoal).length;
   }
 
   function distinctWeightLoggingDays() {
@@ -638,7 +638,7 @@
     let total=0, reached=0;
     // Only the current week matters. Scan newest-first and stop once records are
     // clearly older than the week rather than converting a lifetime of dates.
-    const sorted=sortedRecordsDesc();
+    const sorted=sortedRecordsDesc().filter(isQualifyingFastRecord);
     for(const r of sorted){
       const day=dayKeyFast(r.end,r.timeZone||currentTimeZone());
       const wk=weekKeyFromDayString(day);
