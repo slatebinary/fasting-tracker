@@ -1245,5 +1245,6 @@
   "notes.weightLabel": "Note",
   "fasting.editFastStartNote": "Start note (optional)",
   "history.belowMinimum": "Below 8 hours · not counted as a fast",
-  "stats.detailBelowMinimum": "Below the 8-hour minimum: {duration} (not counted as fasting time)"
+  "stats.detailBelowMinimum": "Below the 8-hour minimum: {duration} (not counted as fasting time)",
+  "stats.minimumFastRule": "Completed fasts must last at least 8 hours to qualify. Shorter attempts remain in History but are treated as non-fasting periods and are excluded from fasting totals, averages, records, target success, streaks and XP. Active fasts remain visible while ongoing."
 }
