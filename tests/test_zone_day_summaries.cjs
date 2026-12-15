@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync('src/app/js/43zzzb-qualifying-fast-policy.js', 'utf8') + '\n' + fs.readFileSync('src/app/js/43b-zone-day-summaries.js', 'utf8');
+const source = 'const MIN_QUALIFYING_FAST_MS = 8 * 60 * 60 * 1000;\n' + fs.readFileSync('src/app/js/43zzzb-qualifying-fast-policy.js', 'utf8') + '\n' + fs.readFileSync('src/app/js/43b-zone-day-summaries.js', 'utf8');
 const context = {}; vm.createContext(context); vm.runInContext(source + '\nthis.build = buildCurrentZoneDaySummaries;', context);
 const H = 3600000;
 const split = (ms, zone) => zone + ':' + (ms < 86400000 ? 'day-1' : 'day-2');
