@@ -1243,5 +1243,6 @@
   "notes.finish": "Nota de finalización",
   "notes.limitHelp": "Máximo 500 caracteres. En el historial puedes desplegar las notas largas.",
   "notes.weightLabel": "Nota",
-  "fasting.editFastStartNote": "Nota de inicio (opcional)"
+  "fasting.editFastStartNote": "Nota de inicio (opcional)",
+  "history.belowMinimum": "Menos de 8 horas · no cuenta como ayuno"
 }
