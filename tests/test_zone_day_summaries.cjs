@@ -19,7 +19,10 @@ const bounded = context.build([{start:0,end:8*H}], 'UTC', 20, 8*H-20, ()=> 'day'
 assert.equal(bounded.get('day').totalFastMs,8*H-40);
 assert.equal(bounded.get('day').fastCount,1);
 const shortOnly = context.build([{start:0,end:3*H}], 'UTC', 0, 3*H, ()=> 'short', ()=>3*H);
-assert.equal(shortOnly.size,0,'completed intervals under eight hours do not contribute to calendar totals');
+assert.equal(shortOnly.size,1,'completed intervals under eight hours remain represented in calendar data');
+assert.equal(shortOnly.get('short').totalFastMs,0,'short intervals do not contribute to qualifying calendar totals');
+assert.equal(shortOnly.get('short').nonQualifyingFastMs,3*H,'short intervals retain their actual elapsed duration separately');
+assert.equal(shortOnly.get('short').nonQualifyingFastCount,1);
 const activeShort = context.build([{start:0,end:3*H,active:true}], 'UTC', 0, 3*H, ()=> 'active', ()=>3*H);
 assert.equal(activeShort.get('active').totalFastMs,3*H,'an ongoing fast remains visible before it reaches the threshold');
 assert.equal(context.build(null,'UTC',0,1,()=> 'x',()=>1).size,0);
