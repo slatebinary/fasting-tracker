@@ -6,6 +6,9 @@
     const map = new Map();
     for (const interval of intervals) {
       if (!interval || !Number.isFinite(interval.start) || !Number.isFinite(interval.end)) continue;
+      // Ongoing fasts remain visible immediately; completed intervals under 8h
+      // are retained in history but treated as non-fasting for calendar totals.
+      if (interval.active !== true && interval.end - interval.start < MIN_QUALIFYING_FAST_MS) continue;
       let cursor = Math.max(interval.start, Number.isFinite(rangeStart) ? rangeStart : interval.start), guard = 0;
       const intervalEnd = Math.min(interval.end, Number.isFinite(rangeEnd) ? rangeEnd : interval.end);
       while (cursor < intervalEnd && guard++ < 10000) {
