@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-source = "const MIN_QUALIFYING_FAST_MS = 8 * 60 * 60 * 1000;\\n" + (ROOT / "src/app/js/43zzzb-qualifying-fast-policy.js").read_text(encoding="utf-8") + "\n" + (ROOT / "src/app/js/43zzza-latest-completed-fast-policy.js").read_text(encoding="utf-8")
+source = "const MIN_QUALIFYING_FAST_MS = 8 * 60 * 60 * 1000;\n" + (ROOT / "src/app/js/43zzzb-qualifying-fast-policy.js").read_text(encoding="utf-8") + "\n" + (ROOT / "src/app/js/43zzza-latest-completed-fast-policy.js").read_text(encoding="utf-8")
 script = source + r'''
 const first = {id:'first', start:'2026-01-01T00:00:00Z', end:'2026-01-01T10:00:00Z'};
 const later = {id:'later', start:'2026-01-02T00:00:00Z', end:'2026-01-02T10:00:00Z'};
