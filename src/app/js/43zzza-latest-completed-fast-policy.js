@@ -4,6 +4,7 @@ function selectLatestCompletedFastPolicy(records) {
   let latest = null;
   let latestEnd = -Infinity;
   for (const record of Array.isArray(records) ? records : []) {
+    if (!isQualifyingFastRecord(record)) continue;
     const endMs = new Date(record?.end).getTime();
     if (Number.isFinite(endMs) && endMs > latestEnd) {
       latest = record;
