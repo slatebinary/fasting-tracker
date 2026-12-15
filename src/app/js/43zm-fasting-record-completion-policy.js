@@ -8,5 +8,5 @@ function fastingRecordMetGoal(record, defaultGoalHours, sanitizeGoal) {
   if (!record || typeof record !== 'object' || typeof sanitizeGoal !== 'function') return false;
   const durationMs = fastingRecordDurationMs(record);
   const goalHours = sanitizeGoal(record.goalHours ?? defaultGoalHours, defaultGoalHours);
-  return durationMs >= goalHours * 3600000;
+  return isQualifyingFastRecord(record) && durationMs >= goalHours * 3600000;
 }
