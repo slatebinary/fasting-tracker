@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.10",
+  "version": "1.22.11",
   "released": "2026-12-15",
-  "notes": "Fix touch-through from weigh-in reminders; classify completed intervals under eight hours as non-qualifying while preserving their history and showing their actual duration separately in the calendar.",
+  "notes": "Explain the eight-hour minimum qualifying-fast rule directly in Statistics in English, Bulgarian and Spanish. No fasting calculation, record, storage or backup behaviour changes.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -109,12 +109,12 @@
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
   "hashes": {
-    "./": "fda2fc01a22a51047f192b8b35db6fd15df8a425f718e3884e06e44a77e35652",
-    "./index.html": "fda2fc01a22a51047f192b8b35db6fd15df8a425f718e3884e06e44a77e35652",
-    "./changelog.html": "65e9b9ccccaa56b060c3f951836585f4215d60ab60e7448cc971ee8997ab00ad",
-    "./i18n/en.js": "4b29c538bb1f518283a461151b868cd6717ef1c42797768498f68e92ab613085",
-    "./i18n/bg.js": "2fc7eece2ec10de3e84ee61d891fa2028bcfd1a6ba86e82ab315ed741b9b862f",
-    "./i18n/es.js": "41fb02f6256980d20221521f4696b5aa0b9f8ca19ca8ca25d46a33e2444e8436",
+    "./": "8844ef3758476ea23c37b1ebf068246d439da9c163d0a25cde32bdeef8359281",
+    "./index.html": "8844ef3758476ea23c37b1ebf068246d439da9c163d0a25cde32bdeef8359281",
+    "./changelog.html": "23f9a24bfd4564782243540759346d0f647b08a52221ced7ae57aa14a3718aa9",
+    "./i18n/en.js": "442d5d6c66ac61104e5ecc3fb5e42ccd5af772ec66a7b9ec307a945904b53891",
+    "./i18n/bg.js": "718f0e8200557d3ed5a74b75ac9df9724cf2be4ca98eafae0cd3937ee4b9681a",
+    "./i18n/es.js": "31763134f5a2d2cc6de45ab389c7e0296b996ee93b2d7e610c70bfb738fa14b9",
     "./js/platform-diagnostics.js": "add2af97116f5e8350740246101bb08b5d6fba9023a5969946eac7256fd7efda",
     "./js/fasting-integrity.js": "b6d661e0d93b2798419e07a5eb8e29a06622bd1ac4d6edad3a91da8dfff6594a",
     "./js/fasting-time.js": "6ff28c32acd17c45ea2d18b28f98dfa40fd6242fa0868934934ad8be4656b715",
@@ -210,5 +210,5 @@
     "./src/app/js/43zzz-event-note-policy.js": "071b151d9fed9d82e63e208eadb0fdf66056600c921ae8cec919ae0621eb906f",
     "./src/app/js/43zzza-latest-completed-fast-policy.js": "b4dbe3122426e91bbf31cdfc439677fafb6945d0794e7054e8ab9f1374cc943e"
   },
-  "releasedAt": "2026-12-15T19:35:00Z"
+  "releasedAt": "2026-12-15T22:31:54+02:00"
 }

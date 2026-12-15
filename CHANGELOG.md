@@ -1,3 +1,7 @@
+## v1.22.11 — 2026-12-15
+
+- Explain the eight-hour qualifying-fast rule directly below the Statistics summary in all supported languages. Clarify that shorter completed attempts remain in History but are treated as non-fasting periods and excluded from fasting statistics; no calculation or record behaviour changes.
+
 ## v1.22.10 — 2026-12-15
 
 - Prevent the weigh-in reminder's Add weight action from allowing a touch to pass through and activate an underlying fasting control.
