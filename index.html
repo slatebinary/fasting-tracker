@@ -5,7 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="ft-app-version" content="1.22.9" />
+  <meta name="ft-app-version" content="1.22.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#ffffff" />
@@ -225,6 +225,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     .calendarWeekday { color:var(--muted); font-size:calc(0.5882rem * var(--ft-text-scale)); text-align:center; padding:2px 0; }
     .calendarDay { min-height:54px; padding:6px 3px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); text-align:center; font-size:calc(0.7059rem * var(--ft-text-scale)); font-weight:700; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
     .calendarDay .calendarHours { font-size:calc(0.5294rem * var(--ft-text-scale)); color:var(--muted); font-weight:600; }
+    .calendarDay .calendarShortFast { font-size:calc(0.4706rem * var(--ft-text-scale)); line-height:1; color:var(--muted); font-weight:700; }
     .calendarDay .calendarClockChange { font-size:calc(0.4706rem * var(--ft-text-scale)); line-height:1; font-weight:750; color:var(--accent); white-space:nowrap; }
     .calendarDay.level1 { background:color-mix(in srgb, var(--accent) 10%, var(--card)); }
     .calendarDay.level2 { background:color-mix(in srgb, var(--accent) 22%, var(--card)); }
@@ -294,7 +295,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     .historyEmpty { color: var(--muted); text-align: center; padding: 28px 10px; }
     .duration { font-weight: 700; font-variant-numeric: tabular-nums; }
     .goalBadge { display: inline-block; margin-top: 6px; font-size: calc(0.7059rem * var(--ft-text-scale)); color: var(--good); }
-    .excusedBadge { display:inline-block; margin-top:6px; font-size:calc(0.7059rem * var(--ft-text-scale)); font-weight:700; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 7px; }
+    .excusedBadge { display:inline-block; margin-top:6px; font-size:calc(0.7059rem * var(--ft-text-scale)); font-weight:700; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 7px; }\n    .shortFastBadge { display:inline-block; margin-top:6px; font-size:calc(0.7059rem * var(--ft-text-scale)); font-weight:700; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 7px; }
     .stopReasonHelp { margin-top:6px; }
     canvas { width: 100%; height: 220px; display: block; }
     nav { position: fixed; left: 0; right: 0; bottom: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--tab); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--line); z-index: 10; }
@@ -2103,19 +2104,20 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
   const NOTIFICATION_DETAIL_TTL_MS = 14 * 24 * 60 * 60 * 1000;
   const DATA_VERSION = 1;
   // Bump when the daily-total cache calculation or storage semantics change.
-  const DAILY_TOTALS_ALGORITHM_VERSION = 2;
+  const DAILY_TOTALS_ALGORITHM_VERSION = 3;
+  const MIN_QUALIFYING_FAST_MS = 8 * 60 * 60 * 1000;
   const BACKUP_FORMAT = 'fasting-tracker-backup';
   const BACKUP_VERSION = 2;
   const BACKUP_MIN_VERSION = 1; // Keep one older external-backup generation importable.
   // Increment only when canonical English source wording intentionally changes.
-  const I18N_SOURCE_REVISION = 52;
+  const I18N_SOURCE_REVISION = 54;
   const LANGUAGE_META = Object.freeze({
     en: Object.freeze({ locale: 'en', dir: 'ltr', label: 'English', manifestSuffix: '', appTitle: 'Fasting' }),
     bg: Object.freeze({ locale: 'bg', dir: 'ltr', label: 'Български', manifestSuffix: '-bg', appTitle: 'Гладуване' }),
     es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
-  const APP_VERSION = '1.22.9';
+  const APP_VERSION = '1.22.10';
   const UPDATE_PROTOCOL_VERSION = 1;
   const FUTURE_TOLERANCE_MS = 60 * 1000;
   const SNAPSHOT_RECENT_KEEP = 5;
@@ -2910,7 +2912,8 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     const tz = normalizeTimeZone(r.timeZone || currentTimeZone());
     const start = new Date(r.start).getTime(), end = new Date(r.end).getTime();
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return map;
-    // UTC is common in imports/tests and can be split without Intl/DST work.
+    if (end - start < MIN_QUALIFYING_FAST_MS) return map;
+    // UTC is common in imports/tests and can be split without Intl/DST work;
     if (tz === 'UTC') {
       let cursor = start;
       while (cursor < end) {
@@ -5668,7 +5671,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
 
   function currentStreak() {
     if (currentStreakCache != null) return currentStreakCache;
-    const sorted = sortedRecordsDesc();
+    const sorted = sortedRecordsDesc().filter(isQualifyingFastRecord);
     let streak = 0;
     for (const r of sorted) {
       if (recordMetGoal(r)) { streak++; continue; }
@@ -5700,7 +5703,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   }
 
   function successfulFastCount() {
-    return data.records.filter(recordMetGoal).length;
+    return filterQualifyingFastRecords(data.records).filter(recordMetGoal).length;
   }
 
   function distinctWeightLoggingDays() {
@@ -5723,7 +5726,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     let total=0, reached=0;
     // Only the current week matters. Scan newest-first and stop once records are
     // clearly older than the week rather than converting a lifetime of dates.
-    const sorted=sortedRecordsDesc();
+    const sorted=sortedRecordsDesc().filter(isQualifyingFastRecord);
     for(const r of sorted){
       const day=dayKeyFast(r.end,r.timeZone||currentTimeZone());
       const wk=weekKeyFromDayString(day);
@@ -5994,7 +5997,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       if(historyBulkMode)row.append(bulkCheckbox(r.id,selectedFastIds,t('bulk.selectFast',{date:localDateLabel(r.end,r.timeZone)})));
       const left=document.createElement('div');left.style.minWidth='0';const strong=document.createElement('strong');strong.textContent=localDateLabel(r.end,r.timeZone);left.append(strong);
       const times=document.createElement('div');times.className='small';times.textContent=`${localDateTimeLabel(r.start,r.timeZone)} → ${localDateTimeLabel(r.end,r.timeZone)}`;left.append(times);
-      const targetLine=document.createElement('div');targetLine.className='small';targetLine.textContent=t('history.target',{goal:formatGoal(r.goalHours??data.goalHours)});left.append(targetLine);appendEventNote(left,r.startNote,t('notes.start'));appendEventNote(left,r.endNote,t('notes.finish'));appendEditedIndicator(left,r);if(recordMetGoal(r)){const badge=document.createElement('div');badge.className='goalBadge';badge.textContent=t('history.targetReached');left.append(badge);}else if(isExcusedStop(r)){const badge=document.createElement('div');badge.className='excusedBadge';badge.textContent=t('history.excusedStop',{reason:stopReasonLabel(r.stopReason)});left.append(badge);}
+      const targetLine=document.createElement('div');targetLine.className='small';targetLine.textContent=t('history.target',{goal:formatGoal(r.goalHours??data.goalHours)});left.append(targetLine);appendEventNote(left,r.startNote,t('notes.start'));appendEventNote(left,r.endNote,t('notes.finish'));appendEditedIndicator(left,r);if(!isQualifyingFastRecord(r)){const badge=document.createElement('div');badge.className='shortFastBadge';badge.textContent=t('history.belowMinimum');left.append(badge);}if(recordMetGoal(r)){const badge=document.createElement('div');badge.className='goalBadge';badge.textContent=t('history.targetReached');left.append(badge);}else if(isExcusedStop(r)){const badge=document.createElement('div');badge.className='excusedBadge';badge.textContent=t('history.excusedStop',{reason:stopReasonLabel(r.stopReason)});left.append(badge);}
       const right=document.createElement('div');right.style.textAlign='right';right.style.flex='0 0 auto';const dur=document.createElement('div');dur.className='duration';dur.textContent=friendlyDuration(recordMs(r));right.append(dur);
       if(!historyBulkMode){const actions=document.createElement('div');actions.className='historyActions';const edit=document.createElement('button');edit.className='secondary';edit.textContent=t('common.edit');edit.addEventListener('click',()=>openEntryModal(r));const del=document.createElement('button');del.className='dangerText';del.textContent=t('common.delete');del.addEventListener('click',()=>{if(confirm(t('history.deleteConfirm'))&&deleteFastToAudit(r, 'user'))showUndoToast(t('history.deletedUndo'),()=>restoreDeletedFast(r.id));});actions.append(edit,del);right.append(actions);}
       row.append(left,right);box.append(row);
@@ -6009,7 +6012,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     el('mLongest').textContent = summary.count ? statisticsDuration(summary.longest) : `0${t('unit.h')}`;
     el('mGoal').textContent = formatNumber(summary.goalCount);
     el('mStreak').textContent = formatNumber(summary.streak);
-    el('mHighestStreak').textContent = formatNumber(highestTargetStreak(sortedRecordsAsc(), recordMetGoal, isExcusedStop));
+    el('mHighestStreak').textContent = formatNumber(highestTargetStreak(sortedRecordsAsc().filter(isQualifyingFastRecord), recordMetGoal, isExcusedStop));
     el('mHours').textContent = summary.total ? statisticsDuration(summary.total) : `0${t('unit.h')}`;
     renderGamificationSummary();
     renderStatsVisualizations();
@@ -6843,7 +6846,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   }
 
   function hasComebackAchievement() {
-    return comebackAchievementUnlocked(sortedRecordsAsc(), recordMetGoal, isExcusedStop);
+    return comebackAchievementUnlocked(sortedRecordsAsc().filter(isQualifyingFastRecord), recordMetGoal, isExcusedStop);
   }
 
   function achievementDefinitions() {
@@ -6949,7 +6952,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   function loadChartRanges(){try{const raw=JSON.parse(localStorage.getItem(CHART_RANGE_KEY)||'{}')||{};const out={};for(const [mode,def] of Object.entries(DEFAULT_CHART_RANGES))out[mode]=['7d','30d','90d','6m','1y','all'].includes(raw[mode])?raw[mode]:def;return out;}catch{return {...DEFAULT_CHART_RANGES};}}
   function saveChartRanges(){try{localStorage.setItem(CHART_RANGE_KEY,JSON.stringify(chartRanges));}catch{}}
   function chartRange(mode=statsVizMode){return chartRanges[mode]||DEFAULT_CHART_RANGES[mode]||'30d';}
-  function chartRangeRecords(mode=statsVizMode){return FTAnalytics.filterRecords(data.records,chartRange(mode));}
+  function chartRangeRecords(mode=statsVizMode){return FTAnalytics.filterRecords(filterQualifyingFastRecords(data.records),chartRange(mode));}
   function chartRangeLabel(range){return t(`stats.range.${range}`);}
   function updateStatsRangeControl(){const bar=el('statsRangeBar'),sel=el('statsRangeSelect'),summary=el('statsRangeSummary');const enabled=RANGE_MODES.has(statsVizMode);if(bar)bar.hidden=!enabled;if(!enabled)return;if(sel)sel.value=chartRange(statsVizMode);if(summary){const n=chartRangeRecords(statsVizMode).length;summary.textContent=t('stats.rangeSummary',{range:chartRangeLabel(chartRange(statsVizMode)),n});}}
   const STATS_HISTORY_NAV_MODES=new Set(['timeline','trend','months','success','cumulative']);
@@ -7392,7 +7395,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     if (!start) return null;
     const startMs = start.getTime(), endMs = nextZonedDayBoundary(startMs, tz);
     const summary = summaries.get(key) || { totalFastMs:0, fastCount:0 };
-    return { key, startMs, endMs, totalFastMs:summary.totalFastMs, fastCount:summary.fastCount, timeZone:tz, label:localDateLabel(startMs,tz) };
+    return { key, startMs, endMs, totalFastMs:summary.totalFastMs||0, fastCount:summary.fastCount||0, nonQualifyingFastMs:summary.nonQualifyingFastMs||0, nonQualifyingFastCount:summary.nonQualifyingFastCount||0, timeZone:tz, label:localDateLabel(startMs,tz) };
   }
 
   function calendarLevel(ms) {
@@ -7446,11 +7449,15 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
       if(btn.tabIndex===0)restoredFocusTarget=true;
       const n=document.createElement('span'); n.textContent=formatNumber(d.getDate());
       const h=document.createElement('span'); h.className='calendarHours'; h.textContent=displayFastMs ? totalHoursDuration(displayFastMs) : '—';
+      const shortFastMs=Math.max(0,Number(day.nonQualifyingFastMs)||0);
+      const shortFastLabel=shortFastMs>0?t('stats.detailBelowMinimum',{duration:totalHoursDuration(shortFastMs)}):'';
       const clockInfo=dayClockChangeInfo(day);
       btn.append(n,h);
-      if(clockInfo){const clock=document.createElement('span');clock.className='calendarClockChange';clock.textContent=clockInfo.label.replace(/^(Day|Offset)\s+/,'');clock.setAttribute('aria-hidden','true');btn.append(clock);btn.title=clockInfo.description;}
-      btn.setAttribute('aria-label',day.label+': '+totalHoursDuration(displayFastMs)+(clockInfo?'; '+clockInfo.description:''));
-      const selectCalendarDay=()=>{ statsDetailOverride={dayKey:day.key,title:day.label,text:t('stats.detailTotal',{duration:totalHoursDuration(displayFastMs),count:formatNumber(day.fastCount)})}; grid.querySelectorAll('.calendarDay.selected').forEach(node=>node.classList.remove('selected')); btn.classList.add('selected'); renderChartDetailForMode(); };
+      if(shortFastMs>0){const short=document.createElement('span');short.className='calendarShortFast';short.textContent=formatNumber(shortFastMs/3600000,0,1)+'h*';short.setAttribute('aria-hidden','true');btn.append(short);}
+      if(clockInfo){const clock=document.createElement('span');clock.className='calendarClockChange';clock.textContent=clockInfo.label.replace(/^(Day|Offset)\s+/,'');clock.setAttribute('aria-hidden','true');btn.append(clock);}
+      btn.title=[shortFastLabel,clockInfo?.description].filter(Boolean).join('; ');
+      btn.setAttribute('aria-label',day.label+': '+totalHoursDuration(displayFastMs)+(shortFastLabel?'; '+shortFastLabel:'')+(clockInfo?'; '+clockInfo.description:''));
+      const selectCalendarDay=()=>{ statsDetailOverride={dayKey:day.key,title:day.label,text:t('stats.detailTotal',{duration:totalHoursDuration(displayFastMs),count:formatNumber(day.fastCount)})+(shortFastLabel?' • '+shortFastLabel:'')}; grid.querySelectorAll('.calendarDay.selected').forEach(node=>node.classList.remove('selected')); btn.classList.add('selected'); renderChartDetailForMode(); };
       btn.addEventListener('pointerdown',event=>{ selectCalendarDay(); if(event.cancelable) event.preventDefault(); });
       btn.addEventListener('click',event=>{ if(event.detail===0) selectCalendarDay(); });
       grid.append(btn);
@@ -8782,7 +8789,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     for(const tick of plan){const text=String(tick.text),tw=ctx.measureText(text).width,x=Math.max(left+tw/2,Math.min(canvasW-right-tw/2,tick.x));ctx.save();ctx.strokeStyle=line;ctx.globalAlpha=.45;ctx.beginPath();ctx.moveTo(tick.x,plotTop);ctx.lineTo(tick.x,plotBottom);ctx.stroke();ctx.restore();ctx.fillStyle=muted;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(text,x,bottomY);}
   }
 
-  function buildTrendDays(){if(trendChartDaysCache)return trendChartDaysCache;const n=FTAnalytics.rangeDays(chartRange('trend'),data.records,Date.now(),r=>new Date(r.start).getTime());trendChartDaysCache=buildSummaryChartDays(n);const hours=trendChartDaysCache.map(d=>(d.totalFastMs||0)/3600000),a7=FTAnalytics.rollingAverage(trendChartDaysCache,d=>(d.totalFastMs||0)/3600000,7),a30=FTAnalytics.rollingAverage(trendChartDaysCache,d=>(d.totalFastMs||0)/3600000,30);trendChartDaysCache.forEach((d,i)=>{d.hours=hours[i];d.avg7=a7[i];d.avg30=a30[i];});return trendChartDaysCache;}
+  function buildTrendDays(){if(trendChartDaysCache)return trendChartDaysCache;const n=FTAnalytics.rangeDays(chartRange('trend'),filterQualifyingFastRecords(data.records),Date.now(),r=>new Date(r.start).getTime());trendChartDaysCache=buildSummaryChartDays(n);const hours=trendChartDaysCache.map(d=>(d.totalFastMs||0)/3600000),a7=FTAnalytics.rollingAverage(trendChartDaysCache,d=>(d.totalFastMs||0)/3600000,7),a30=FTAnalytics.rollingAverage(trendChartDaysCache,d=>(d.totalFastMs||0)/3600000,30);trendChartDaysCache.forEach((d,i)=>{d.hours=hours[i];d.avg7=a7[i];d.avg30=a30[i];});return trendChartDaysCache;}
   function drawFastTrendChart() {
     const c=el('fastTrendChart'), ctx=c.getContext('2d'), ratio=window.devicePixelRatio||1;
     const cssW=c.clientWidth||660, cssH=c.clientHeight||220; c.width=Math.floor(cssW*ratio); c.height=Math.floor(cssH*ratio); ctx.setTransform(ratio,0,0,ratio,0,0); ctx.clearRect(0,0,cssW,cssH);
@@ -8811,7 +8818,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
 
   function buildWeeklySummaries() {
     if (weeklySummariesCache) return weeklySummariesCache;
-    const tz=currentTimeZone(),nowMs=Date.now(),firstDay=statsVizPrefs.weekStartsOn,thisWeekStart=startOfStatsWeek(new Date(nowMs),firstDay),records=Array.isArray(data.records)?data.records:[],storedTotals=completedFastingByStoredCalendarDay();
+    const tz=currentTimeZone(),nowMs=Date.now(),firstDay=statsVizPrefs.weekStartsOn,thisWeekStart=startOfStatsWeek(new Date(nowMs),firstDay),records=filterQualifyingFastRecords(data.records),storedTotals=completedFastingByStoredCalendarDay();
     let firstWeekStart=new Date(thisWeekStart),summaries=null,weekCount=12;
     let deviceZone='';try{deviceZone=normalizeTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);}catch{}
     const utcZone=zone=>zone==='UTC'||zone==='Etc/UTC'||zone==='Etc/GMT',sameZone=(a,b)=>a===b||(utcZone(a)&&utcZone(b));
@@ -8895,9 +8902,9 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
   function buildDurationDistribution(){if(!durationDistributionCache)durationDistributionCache=FTVisuals.durationDistribution(chartRangeRecords('distribution'),{recordMs});return durationDistributionCache;}
   function buildTargetSuccessSummaries(){return buildMonthSummaries('success');}
   function buildStartPattern(){if(!startPatternCache)startPatternCache=FTVisuals.startTimeBuckets(chartRangeRecords('startpattern'),{partsForRecord:r=>zonedParts(r.start,r.timeZone)});return startPatternCache;}
-  function buildCumulativeDays(){if(cumulativeDaysCache)return cumulativeDaysCache;const n=FTAnalytics.rangeDays(chartRange('cumulative'),data.records,Date.now(),r=>new Date(r.start).getTime()),days=buildSummaryChartDays(n),values=FTAnalytics.cumulative(days,d=>(d.totalFastMs||0)/3600000);days.forEach((d,i)=>d.cumulativeHours=values[i]);cumulativeDaysCache=days;return days;}
-  function fullMonthBuckets(months=14){return FTAnalytics.aggregateDailyTotalsByPeriod(FTVisuals.monthBuckets(data.records,{months,locale:currentLocale(),dayKeyForRecord:r=>dayKeyFast(r.end,r.timeZone),recordMs,recordMetGoal}),completedFastingByStoredCalendarDay());}
-  function monthComparisonSummary(){const months=FTAnalytics.monthSpan('all',data.records,Date.now(),r=>new Date(r.end).getTime()),items=fullMonthBuckets(months),periods=selectStatsMonthComparisonPeriods(items,genericChartSelectedKey);if(!periods)return'';const {current:cur,previous:prev,yearAgo:year}=periods,mom=FTAnalytics.relativeChange(cur.hours,prev?.hours),yoy=FTAnalytics.relativeChange(cur.hours,year?.hours);const change=(now,old,pct)=>old?`${now>=old?'+':'−'}${statisticsDuration(Math.abs(now-old)*3600000)}${pct==null?'':` (${pct>=0?'+':''}${formatNumber(pct,0,0)}%)`}`:t('stats.comparisonNoBaseline');return t('stats.monthComparison',{month:cur.label,mom:change(cur.hours,prev?.hours||0,mom),yoy:change(cur.hours,year?.hours||0,yoy)});}
+  function buildCumulativeDays(){if(cumulativeDaysCache)return cumulativeDaysCache;const n=FTAnalytics.rangeDays(chartRange('cumulative'),filterQualifyingFastRecords(data.records),Date.now(),r=>new Date(r.start).getTime()),days=buildSummaryChartDays(n),values=FTAnalytics.cumulative(days,d=>(d.totalFastMs||0)/3600000);days.forEach((d,i)=>d.cumulativeHours=values[i]);cumulativeDaysCache=days;return days;}
+  function fullMonthBuckets(months=14){return FTAnalytics.aggregateDailyTotalsByPeriod(FTVisuals.monthBuckets(filterQualifyingFastRecords(data.records),{months,locale:currentLocale(),dayKeyForRecord:r=>dayKeyFast(r.end,r.timeZone),recordMs,recordMetGoal}),completedFastingByStoredCalendarDay());}
+  function monthComparisonSummary(){const months=FTAnalytics.monthSpan('all',filterQualifyingFastRecords(data.records),Date.now(),r=>new Date(r.end).getTime()),items=fullMonthBuckets(months),periods=selectStatsMonthComparisonPeriods(items,genericChartSelectedKey);if(!periods)return'';const {current:cur,previous:prev,yearAgo:year}=periods,mom=FTAnalytics.relativeChange(cur.hours,prev?.hours),yoy=FTAnalytics.relativeChange(cur.hours,year?.hours);const change=(now,old,pct)=>old?`${now>=old?'+':'−'}${statisticsDuration(Math.abs(now-old)*3600000)}${pct==null?'':` (${pct>=0?'+':''}${formatNumber(pct,0,0)}%)`}`:t('stats.comparisonNoBaseline');return t('stats.monthComparison',{month:cur.label,mom:change(cur.hours,prev?.hours||0,mom),yoy:change(cur.hours,year?.hours||0,yoy)});}
 
 
   function drawFastMonthsChart(){const items=buildMonthSummaries('months'),source=chartRangeRecords('months');drawGenericBarChart('fastMonthsChart',items,'hours',{valueSuffix:t('unit.h'),valueFormatter:value=>statisticsDuration(value*3600000),selectedKey:genericChartSelectedKey,detailBuilder:x=>({dayKey:x.key,title:x.label,text:t('stats.detailMonth',{duration:statisticsDuration(x.totalMs),count:formatNumber(x.count)}),records:recordsContributingMonth(x.key,source)})});const cmp=el('fastMonthsComparison');if(cmp)cmp.textContent=monthComparisonSummary();}
@@ -9350,7 +9357,7 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
 
   function statsSummary() {
     if (statsSummaryCache) return statsSummaryCache;
-    statsSummaryCache = FTAnalytics.summarizeRecords(data.records, {
+    statsSummaryCache = FTAnalytics.summarizeRecords(filterQualifyingFastRecords(data.records), {
       durationGetter: recordMs,
       goalGetter: recordMetGoal,
       streak: currentStreak()
@@ -9401,29 +9408,38 @@ function scheduleRollingSnapshot(reason = 'automatic change') {
     return intervals;
   }
 // Pure aggregation of fasting intervals into time-zone calendar-day totals.
-  function buildCurrentZoneDaySummaries(intervals, timeZone, rangeStart, rangeEnd, dayKeyForTime, nextDayBoundary) {
-    if (!Array.isArray(intervals) || typeof dayKeyForTime !== 'function' || typeof nextDayBoundary !== 'function') return new Map();
-    const tz = String(timeZone || '').trim();
-    if (!tz) return new Map();
-    const map = new Map();
-    for (const interval of intervals) {
-      if (!interval || !Number.isFinite(interval.start) || !Number.isFinite(interval.end)) continue;
-      let cursor = Math.max(interval.start, Number.isFinite(rangeStart) ? rangeStart : interval.start), guard = 0;
-      const intervalEnd = Math.min(interval.end, Number.isFinite(rangeEnd) ? rangeEnd : interval.end);
-      while (cursor < intervalEnd && guard++ < 10000) {
-        const key = dayKeyForTime(cursor, tz);
-        const boundary = Math.min(intervalEnd, nextDayBoundary(cursor, tz, key));
-        if (typeof key === 'string' && key) {
-          const item = map.get(key) || { totalFastMs:0, fastCount:0 };
-          item.totalFastMs += Math.max(0, boundary - cursor);
+function buildCurrentZoneDaySummaries(intervals, timeZone, rangeStart, rangeEnd, dayKeyForTime, nextDayBoundary) {
+  if (!Array.isArray(intervals) || typeof dayKeyForTime !== 'function' || typeof nextDayBoundary !== 'function') return new Map();
+  const tz = String(timeZone || '').trim();
+  if (!tz) return new Map();
+  const map = new Map();
+  for (const interval of intervals) {
+    if (!interval || !Number.isFinite(interval.start) || !Number.isFinite(interval.end)) continue;
+    // Active intervals count as fasting time while ongoing. Once stopped,
+    // intervals under eight hours are retained as separately displayed attempts.
+    const qualifies = interval.active === true || interval.end - interval.start >= MIN_QUALIFYING_FAST_MS;
+    let cursor = Math.max(interval.start, Number.isFinite(rangeStart) ? rangeStart : interval.start), guard = 0;
+    const intervalEnd = Math.min(interval.end, Number.isFinite(rangeEnd) ? rangeEnd : interval.end);
+    while (cursor < intervalEnd && guard++ < 10000) {
+      const key = dayKeyForTime(cursor, tz);
+      const boundary = Math.min(intervalEnd, nextDayBoundary(cursor, tz, key));
+      if (typeof key === 'string' && key) {
+        const item = map.get(key) || { totalFastMs:0, fastCount:0, nonQualifyingFastMs:0, nonQualifyingFastCount:0 };
+        const sliceMs = Math.max(0, boundary - cursor);
+        if (qualifies) {
+          item.totalFastMs += sliceMs;
           item.fastCount += 1;
-          map.set(key, item);
+        } else {
+          item.nonQualifyingFastMs += sliceMs;
+          item.nonQualifyingFastCount += 1;
         }
-        cursor = Math.max(boundary, cursor + 1);
+        map.set(key, item);
       }
+      cursor = Math.max(boundary, cursor + 1);
     }
-    return map;
   }
+  return map;
+}
 // Pure display-duration policy for completed local calendar days.
   // A completed day within one second of its actual length is shown as complete;
   // the current day stays elapsed-only, including 23-hour and 25-hour DST days.
@@ -10275,7 +10291,7 @@ function fastingRecordMetGoal(record, defaultGoalHours, sanitizeGoal) {
   if (!record || typeof record !== 'object' || typeof sanitizeGoal !== 'function') return false;
   const durationMs = fastingRecordDurationMs(record);
   const goalHours = sanitizeGoal(record.goalHours ?? defaultGoalHours, defaultGoalHours);
-  return durationMs >= goalHours * 3600000;
+  return isQualifyingFastRecord(record) && durationMs >= goalHours * 3600000;
 }
 // Pure eligibility and elapsed-time calculation for the current non-fasting period.
 function resolveNonFastingPeriodInfo(record, nowMs = Date.now()) {
@@ -10443,6 +10459,7 @@ function selectLatestCompletedFastPolicy(records) {
   let latest = null;
   let latestEnd = -Infinity;
   for (const record of Array.isArray(records) ? records : []) {
+    if (!isQualifyingFastRecord(record)) continue;
     const endMs = new Date(record?.end).getTime();
     if (Number.isFinite(endMs) && endMs > latestEnd) {
       latest = record;
@@ -10450,6 +10467,17 @@ function selectLatestCompletedFastPolicy(records) {
     }
   }
   return latest;
+}
+// Application classification: a completed interval must last at least eight hours
+// to contribute to fasting totals and qualifying-fast statistics. Original records
+// are never changed or deleted by this policy.
+function isQualifyingFastRecord(record) {
+  if (!record || typeof record !== 'object') return false;
+  const start = Date.parse(record.start), end = Date.parse(record.end);
+  return Number.isFinite(start) && Number.isFinite(end) && end > start && end - start >= MIN_QUALIFYING_FAST_MS;
+}
+function filterQualifyingFastRecords(records) {
+  return (Array.isArray(records) ? records : []).filter(isQualifyingFastRecord);
 }
   function openUpdateModal() {
     if (!updateAvailable) { checkForUpdates(); return; }

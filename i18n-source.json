@@ -1,6 +1,6 @@
 {
-  "sourceRevision": 52,
-  "appVersion": "1.22.9",
+  "sourceRevision": 54,
+  "appVersion": "1.22.10",
   "language": "en",
   "strings": {
     "backup.tierMonthly": "monthly",
@@ -1247,6 +1247,8 @@
     "notes.finish": "Finish note",
     "notes.limitHelp": "Maximum 500 characters. Longer notes can be expanded in History.",
     "notes.weightLabel": "Note",
-    "fasting.editFastStartNote": "Start note (optional)"
+    "fasting.editFastStartNote": "Start note (optional)",
+    "history.belowMinimum": "Below 8 hours · not counted as a fast",
+    "stats.detailBelowMinimum": "Below the 8-hour minimum: {duration} (not counted as fasting time)"
   }
 }
