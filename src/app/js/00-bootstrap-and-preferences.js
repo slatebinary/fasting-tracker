@@ -26,6 +26,7 @@
   const DATA_VERSION = 1;
   // Bump when the daily-total cache calculation or storage semantics change.
   const DAILY_TOTALS_ALGORITHM_VERSION = 3;
+  const MIN_QUALIFYING_FAST_MS = 8 * 60 * 60 * 1000;
   const BACKUP_FORMAT = 'fasting-tracker-backup';
   const BACKUP_VERSION = 2;
   const BACKUP_MIN_VERSION = 1; // Keep one older external-backup generation importable.
