@@ -1245,5 +1245,6 @@
   "notes.weightLabel": "Nota",
   "fasting.editFastStartNote": "Nota de inicio (opcional)",
   "history.belowMinimum": "Menos de 8 horas · no cuenta como ayuno",
-  "stats.detailBelowMinimum": "Por debajo del mínimo de 8 horas: {duration} (no se cuenta como tiempo de ayuno)"
+  "stats.detailBelowMinimum": "Por debajo del mínimo de 8 horas: {duration} (no se cuenta como tiempo de ayuno)",
+  "stats.minimumFastRule": "Un ayuno completado debe durar al menos 8 horas para que se considere válido. Los intentos más cortos permanecen en el Historial, pero se tratan como periodos sin ayuno y no cuentan para los totales, promedios, récords, objetivos alcanzados, rachas ni XP. Los ayunos activos siguen mostrándose mientras continúan."
 }
