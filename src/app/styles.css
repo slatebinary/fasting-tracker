@@ -143,7 +143,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     .calendarWeekdays { margin-bottom:5px; }
     .calendarWeekday { color:var(--muted); font-size:calc(0.5882rem * var(--ft-text-scale)); text-align:center; padding:2px 0; }
     .calendarDay { min-height:54px; padding:6px 3px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); text-align:center; font-size:calc(0.7059rem * var(--ft-text-scale)); font-weight:700; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
-    .calendarDay .calendarHours { font-size:calc(0.5294rem * var(--ft-text-scale)); color:var(--muted); font-weight:600; }
+    .calendarDay .calendarHours { font-size:calc(0.5294rem * var(--ft-text-scale)); color:var(--muted); font-weight:600; }\n    .calendarDay .calendarShortFast { font-size:calc(0.4706rem * var(--ft-text-scale)); line-height:1; color:var(--muted); font-weight:700; }
     .calendarDay .calendarClockChange { font-size:calc(0.4706rem * var(--ft-text-scale)); line-height:1; font-weight:750; color:var(--accent); white-space:nowrap; }
     .calendarDay.level1 { background:color-mix(in srgb, var(--accent) 10%, var(--card)); }
     .calendarDay.level2 { background:color-mix(in srgb, var(--accent) 22%, var(--card)); }
