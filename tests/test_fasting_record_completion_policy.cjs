@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const source=fs.readFileSync('src/app/js/43zzzb-qualifying-fast-policy.js','utf8')+'\n'+fs.readFileSync('src/app/js/43zm-fasting-record-completion-policy.js','utf8');
+const source='const MIN_QUALIFYING_FAST_MS = 8 * 60 * 60 * 1000;\n'+fs.readFileSync('src/app/js/43zzzb-qualifying-fast-policy.js','utf8')+'\n'+fs.readFileSync('src/app/js/43zm-fasting-record-completion-policy.js','utf8');
 const context={};
 vm.createContext(context);
 vm.runInContext(source+'\nthis.duration=fastingRecordDurationMs; this.met=fastingRecordMetGoal;',context);
