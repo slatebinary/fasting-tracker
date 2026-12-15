@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.9",
-  "released": "2026-12-08",
-  "notes": "Respect cancellation of the Export everything fallback; do not confirm or mark an external backup current when the export is cancelled.",
+  "version": "1.22.10",
+  "released": "2026-12-15",
+  "notes": "Fix touch-through from weigh-in reminders and classify completed fasting intervals under eight hours as non-qualifying while preserving their history; exclude them from fasting totals and qualifying-fast statistics.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -104,13 +104,14 @@
     "./src/app/js/43zx-fast-edit-audit-policy.js",
     "./src/app/js/43zy-manual-entry-overlap-policy.js",
     "./src/app/js/43zzz-event-note-policy.js",
-    "./src/app/js/43zzza-latest-completed-fast-policy.js"
+    "./src/app/js/43zzza-latest-completed-fast-policy.js",
+    "./src/app/js/43zzzb-qualifying-fast-policy.js"
   ],
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
   "hashes": {
-    "./": "d1683af92a9a1fae503e8e19dab47f770bf606efcec16fa33b249a036c9fa8e1",
-    "./index.html": "d1683af92a9a1fae503e8e19dab47f770bf606efcec16fa33b249a036c9fa8e1",
+    "./": "b2017b16153f6831a190c4208fcd5f80c549cf3a4c8283c8d2bf43f7a3ac7b72",
+    "./index.html": "b2017b16153f6831a190c4208fcd5f80c549cf3a4c8283c8d2bf43f7a3ac7b72",
     "./changelog.html": "f1d74c3ec442aa9a04b0f9bc5c57cc30b5e4eeef8819b33bcac6741116810ab5",
     "./i18n/en.js": "40edfd18e84ea1324a45a1fcc10e6c0437242b4a002f9e77128957335c7f3b54",
     "./i18n/bg.js": "c2971d4a67f9ac7d07d442d3856dd1f0d3fda43eab2da1f7553b30c748c824b1",
@@ -210,5 +211,5 @@
     "./src/app/js/43zzz-event-note-policy.js": "071b151d9fed9d82e63e208eadb0fdf66056600c921ae8cec919ae0621eb906f",
     "./src/app/js/43zzza-latest-completed-fast-policy.js": "e13b6d8a51a8396abb9b42351e8dff0571901a1c2e81eba31a0a10b74017d4a7"
   },
-  "releasedAt": "2026-12-08T07:56:59Z"
+  "releasedAt": "2026-12-15T19:35:00Z"
 }
