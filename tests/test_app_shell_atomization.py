@@ -21,6 +21,9 @@ startup_protection = (source / "js" / "51-startup-storage-protection.js").read_t
 assert not startup_protection.rstrip().endswith("})();"), "the application scope must remain open through the lifecycle runtime"
 assert lifecycle_runtime.rstrip().endswith("})();"), "the lifecycle runtime must close the shared application scope"
 assert "const versionTransitionSnapshotOK = await initializePersistentStorage();" in (source / "js" / "00-bootstrap-and-preferences.js").read_text(encoding="utf-8")
+bootstrap_source = (source / "js" / "00-bootstrap-and-preferences.js").read_text(encoding="utf-8")
+assert "const MIN_QUALIFYING_FAST_MS = 8 * 60 * 60 * 1000;" in bootstrap_source
+assert bootstrap_source.index("const MIN_QUALIFYING_FAST_MS") < bootstrap_source.index("await initializePersistentStorage()"), "the qualifying-fast threshold must initialize before persisted daily totals are rebuilt"
 
 settings_startup = (source / "js" / "50-settings-and-startup.js").read_text(encoding="utf-8")
 for marker in ("window.addEventListener('online'", "window.addEventListener('offline'", "window.addEventListener('storage'", "document.addEventListener('visibilitychange'", "window.addEventListener('pageshow'", "window.addEventListener('pagehide'"):
