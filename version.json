@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.9",
-  "released": "2026-12-08",
-  "notes": "Respect cancellation of the Export everything fallback; do not confirm or mark an external backup current when the export is cancelled.",
+  "version": "1.22.10",
+  "released": "2026-12-15",
+  "notes": "Classify completed fasting intervals under eight hours as non-qualifying while preserving their history; exclude them from fasting totals and qualifying-fast statistics.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -104,7 +104,8 @@
     "./src/app/js/43zx-fast-edit-audit-policy.js",
     "./src/app/js/43zy-manual-entry-overlap-policy.js",
     "./src/app/js/43zzz-event-note-policy.js",
-    "./src/app/js/43zzza-latest-completed-fast-policy.js"
+    "./src/app/js/43zzza-latest-completed-fast-policy.js",
+    "./src/app/js/43zzzb-qualifying-fast-policy.js"
   ],
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
@@ -210,5 +211,5 @@
     "./src/app/js/43zzz-event-note-policy.js": "071b151d9fed9d82e63e208eadb0fdf66056600c921ae8cec919ae0621eb906f",
     "./src/app/js/43zzza-latest-completed-fast-policy.js": "e13b6d8a51a8396abb9b42351e8dff0571901a1c2e81eba31a0a10b74017d4a7"
   },
-  "releasedAt": "2026-12-08T07:56:59Z"
+  "releasedAt": "2026-12-15T19:35:00Z"
 }
