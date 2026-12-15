@@ -38,7 +38,7 @@
 
   function statsSummary() {
     if (statsSummaryCache) return statsSummaryCache;
-    statsSummaryCache = FTAnalytics.summarizeRecords(data.records, {
+    statsSummaryCache = FTAnalytics.summarizeRecords(filterQualifyingFastRecords(data.records), {
       durationGetter: recordMs,
       goalGetter: recordMetGoal,
       streak: currentStreak()

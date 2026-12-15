@@ -16,6 +16,10 @@ data['updatedAt']='2026-10-21T20:59:00.000Z'
 data['activeStart']='2026-10-18T21:00:00.000Z'  # 19 Oct 00:00 in Europe/Sofia
 data['activeGoalHours']=16
 data['activeTimeZone']='Europe/Sofia'
+data['records']=[
+    {'id':'short-oct17','start':'2026-10-17T07:00:00.000Z','end':'2026-10-17T10:00:00.000Z','goalHours':16,'timeZone':'Europe/Sofia','createdAt':None,'modifiedAt':None},
+    {'id':'qualifying-oct18','start':'2026-10-17T21:00:00.000Z','end':'2026-10-18T05:00:00.000Z','goalHours':16,'timeZone':'Europe/Sofia','createdAt':None,'modifiedAt':None}
+]
 
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -55,6 +59,21 @@ with sync_playwright() as p:
         if actual!=expected:
             print('FAIL: active-fast Calendar duration',actual,'expected',expected)
             sys.exit(1)
+
+    short_tile=page.locator('#fastCalendar button[data-day-key="2026-10-17"]')
+    if short_tile.locator('.calendarHours').inner_text().strip()!='—':
+        print('FAIL: a completed three-hour interval must not contribute to qualifying calendar totals')
+        sys.exit(1)
+    if short_tile.locator('.calendarShortFast').inner_text().strip()!='3h*':
+        print('FAIL: Calendar must still show the actual duration of a non-qualifying short interval')
+        sys.exit(1)
+    if 'Below the 8-hour minimum' not in (short_tile.get_attribute('aria-label') or ''):
+        print('FAIL: short calendar marker must explain its non-qualifying status accessibly')
+        sys.exit(1)
+    qualifying_tile=page.locator('#fastCalendar button[data-day-key="2026-10-18"]')
+    if qualifying_tile.locator('.calendarHours').inner_text().strip()=='—':
+        print('FAIL: an exactly eight-hour completed interval must contribute to calendar totals')
+        sys.exit(1)
 
     day_duration('23.98 h (23h 59m)')
 

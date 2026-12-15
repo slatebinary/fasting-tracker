@@ -25,12 +25,13 @@
   const NOTIFICATION_DETAIL_TTL_MS = 14 * 24 * 60 * 60 * 1000;
   const DATA_VERSION = 1;
   // Bump when the daily-total cache calculation or storage semantics change.
-  const DAILY_TOTALS_ALGORITHM_VERSION = 2;
+  const DAILY_TOTALS_ALGORITHM_VERSION = 3;
+  const MIN_QUALIFYING_FAST_MS = 8 * 60 * 60 * 1000;
   const BACKUP_FORMAT = 'fasting-tracker-backup';
   const BACKUP_VERSION = 2;
   const BACKUP_MIN_VERSION = 1; // Keep one older external-backup generation importable.
   // Increment only when canonical English source wording intentionally changes.
-  const I18N_SOURCE_REVISION = 52;
+  const I18N_SOURCE_REVISION = 54;
   const LANGUAGE_META = Object.freeze({
     en: Object.freeze({ locale: 'en', dir: 'ltr', label: 'English', manifestSuffix: '', appTitle: 'Fasting' }),
     bg: Object.freeze({ locale: 'bg', dir: 'ltr', label: 'Български', manifestSuffix: '-bg', appTitle: 'Гладуване' }),

@@ -11,7 +11,7 @@ source = ROOT / "src" / "app"
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 css = (source / "styles.css").read_text(encoding="utf-8")
 parts = sorted((source / "js").glob("*.js"))
-assert len(parts) == 104, f"Expected one hundred and four ordered app fragments, found {len(parts)}"
+assert len(parts) == 105, f"Expected one hundred and five ordered app fragments, found {len(parts)}"
 
 # Global lifecycle listeners and recurring background tasks are kept outside settings/startup wiring.
 lifecycle_runtime = (source / "js" / "52-app-lifecycle-runtime.js").read_text(encoding="utf-8")
@@ -21,6 +21,9 @@ startup_protection = (source / "js" / "51-startup-storage-protection.js").read_t
 assert not startup_protection.rstrip().endswith("})();"), "the application scope must remain open through the lifecycle runtime"
 assert lifecycle_runtime.rstrip().endswith("})();"), "the lifecycle runtime must close the shared application scope"
 assert "const versionTransitionSnapshotOK = await initializePersistentStorage();" in (source / "js" / "00-bootstrap-and-preferences.js").read_text(encoding="utf-8")
+bootstrap_source = (source / "js" / "00-bootstrap-and-preferences.js").read_text(encoding="utf-8")
+assert "const MIN_QUALIFYING_FAST_MS = 8 * 60 * 60 * 1000;" in bootstrap_source
+assert bootstrap_source.index("const MIN_QUALIFYING_FAST_MS") < bootstrap_source.index("await initializePersistentStorage()"), "the qualifying-fast threshold must initialize before persisted daily totals are rebuilt"
 
 settings_startup = (source / "js" / "50-settings-and-startup.js").read_text(encoding="utf-8")
 for marker in ("window.addEventListener('online'", "window.addEventListener('offline'", "window.addEventListener('storage'", "document.addEventListener('visibilitychange'", "window.addEventListener('pageshow'", "window.addEventListener('pagehide'"):
@@ -105,11 +108,11 @@ assert "resolveNonFastingPeriodInfo(latestCompletedFast(), nowMs)" in (source / 
 assert "function resolveNonFastingPeriodInfo" not in (source / "js" / "20-time-fast-history.js").read_text(encoding="utf-8")
 assert "function highestTargetStreak" in highest_streak_policy
 assert "function highestTargetStreak" not in (source / "js" / "43-statistics-data-models.js").read_text(encoding="utf-8")
-assert "highestTargetStreak(sortedRecordsAsc(), recordMetGoal, isExcusedStop)" in (source / "js" / "30-statistics-and-charts.js").read_text(encoding="utf-8")
+assert "highestTargetStreak(sortedRecordsAsc().filter(isQualifyingFastRecord), recordMetGoal, isExcusedStop)" in (source / "js" / "30-statistics-and-charts.js").read_text(encoding="utf-8")
 comeback_policy = (source / "js" / "43zl-comeback-achievement-policy.js").read_text(encoding="utf-8")
 assert "function comebackAchievementUnlocked" in comeback_policy
 gamification = (source / "js" / "35-gamification-achievements.js").read_text(encoding="utf-8")
-assert "comebackAchievementUnlocked(sortedRecordsAsc(), recordMetGoal, isExcusedStop)" in gamification
+assert "comebackAchievementUnlocked(sortedRecordsAsc().filter(isQualifyingFastRecord), recordMetGoal, isExcusedStop)" in gamification
 assert "function hasComebackAchievement" in gamification
 assert "function comebackAchievementUnlocked" not in gamification
 

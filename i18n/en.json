@@ -1243,5 +1243,7 @@
   "notes.finish": "Finish note",
   "notes.limitHelp": "Maximum 500 characters. Longer notes can be expanded in History.",
   "notes.weightLabel": "Note",
-  "fasting.editFastStartNote": "Start note (optional)"
+  "fasting.editFastStartNote": "Start note (optional)",
+  "history.belowMinimum": "Below 8 hours · not counted as a fast",
+  "stats.detailBelowMinimum": "Below the 8-hour minimum: {duration} (not counted as fasting time)"
 }

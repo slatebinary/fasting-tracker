@@ -57,7 +57,7 @@
     if (!start) return null;
     const startMs = start.getTime(), endMs = nextZonedDayBoundary(startMs, tz);
     const summary = summaries.get(key) || { totalFastMs:0, fastCount:0 };
-    return { key, startMs, endMs, totalFastMs:summary.totalFastMs, fastCount:summary.fastCount, timeZone:tz, label:localDateLabel(startMs,tz) };
+    return { key, startMs, endMs, totalFastMs:summary.totalFastMs||0, fastCount:summary.fastCount||0, nonQualifyingFastMs:summary.nonQualifyingFastMs||0, nonQualifyingFastCount:summary.nonQualifyingFastCount||0, timeZone:tz, label:localDateLabel(startMs,tz) };
   }
 
   function calendarLevel(ms) {
@@ -111,11 +111,15 @@
       if(btn.tabIndex===0)restoredFocusTarget=true;
       const n=document.createElement('span'); n.textContent=formatNumber(d.getDate());
       const h=document.createElement('span'); h.className='calendarHours'; h.textContent=displayFastMs ? totalHoursDuration(displayFastMs) : '—';
+      const shortFastMs=Math.max(0,Number(day.nonQualifyingFastMs)||0);
+      const shortFastLabel=shortFastMs>0?t('stats.detailBelowMinimum',{duration:totalHoursDuration(shortFastMs)}):'';
       const clockInfo=dayClockChangeInfo(day);
       btn.append(n,h);
-      if(clockInfo){const clock=document.createElement('span');clock.className='calendarClockChange';clock.textContent=clockInfo.label.replace(/^(Day|Offset)\s+/,'');clock.setAttribute('aria-hidden','true');btn.append(clock);btn.title=clockInfo.description;}
-      btn.setAttribute('aria-label',day.label+': '+totalHoursDuration(displayFastMs)+(clockInfo?'; '+clockInfo.description:''));
-      const selectCalendarDay=()=>{ statsDetailOverride={dayKey:day.key,title:day.label,text:t('stats.detailTotal',{duration:totalHoursDuration(displayFastMs),count:formatNumber(day.fastCount)})}; grid.querySelectorAll('.calendarDay.selected').forEach(node=>node.classList.remove('selected')); btn.classList.add('selected'); renderChartDetailForMode(); };
+      if(shortFastMs>0){const short=document.createElement('span');short.className='calendarShortFast';short.textContent=formatNumber(shortFastMs/3600000,0,1)+'h*';short.setAttribute('aria-hidden','true');btn.append(short);}
+      if(clockInfo){const clock=document.createElement('span');clock.className='calendarClockChange';clock.textContent=clockInfo.label.replace(/^(Day|Offset)\s+/,'');clock.setAttribute('aria-hidden','true');btn.append(clock);}
+      btn.title=[shortFastLabel,clockInfo?.description].filter(Boolean).join('; ');
+      btn.setAttribute('aria-label',day.label+': '+totalHoursDuration(displayFastMs)+(shortFastLabel?'; '+shortFastLabel:'')+(clockInfo?'; '+clockInfo.description:''));
+      const selectCalendarDay=()=>{ statsDetailOverride={dayKey:day.key,title:day.label,text:t('stats.detailTotal',{duration:totalHoursDuration(displayFastMs),count:formatNumber(day.fastCount)})+(shortFastLabel?' • '+shortFastLabel:'')}; grid.querySelectorAll('.calendarDay.selected').forEach(node=>node.classList.remove('selected')); btn.classList.add('selected'); renderChartDetailForMode(); };
       btn.addEventListener('pointerdown',event=>{ selectCalendarDay(); if(event.cancelable) event.preventDefault(); });
       btn.addEventListener('click',event=>{ if(event.detail===0) selectCalendarDay(); });
       grid.append(btn);

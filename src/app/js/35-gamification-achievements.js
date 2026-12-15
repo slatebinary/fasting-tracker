@@ -5,7 +5,7 @@
   }
 
   function hasComebackAchievement() {
-    return comebackAchievementUnlocked(sortedRecordsAsc(), recordMetGoal, isExcusedStop);
+    return comebackAchievementUnlocked(sortedRecordsAsc().filter(isQualifyingFastRecord), recordMetGoal, isExcusedStop);
   }
 
   function achievementDefinitions() {
