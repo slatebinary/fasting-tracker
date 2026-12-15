@@ -200,7 +200,8 @@
     const tz = normalizeTimeZone(r.timeZone || currentTimeZone());
     const start = new Date(r.start).getTime(), end = new Date(r.end).getTime();
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return map;
-    // UTC is common in imports/tests and can be split without Intl/DST work.
+    if (end - start < MIN_QUALIFYING_FAST_MS) return map;
+    // UTC is common in imports/tests and can be split without Intl/DST work;
     if (tz === 'UTC') {
       let cursor = start;
       while (cursor < end) {
