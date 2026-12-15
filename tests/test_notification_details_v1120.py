@@ -69,7 +69,8 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('#notificationDetailStack')?.innerText.includes('no action is required')",timeout=3000)
     # A weigh-in reminder's Add action must open the weight editor and
     # dismiss the reminder detail, so the user can act without hunting for it.
-    page2=browser.new_page(viewport={'width':390,'height':844})
+    touch_context=browser.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
+    page2=touch_context.new_page()
     errors2=[]; page2.on('pageerror',lambda exc:errors2.append(str(exc)))
     page2.evaluate(STORAGE_SHIM)
     page2.evaluate("""() => localStorage.setItem('fastingTracker.notificationState', JSON.stringify({
@@ -79,9 +80,11 @@ with sync_playwright() as p:
     page2.set_content(inlined_html(),wait_until='domcontentloaded')
     page2.wait_for_function(f"document.querySelector('#appVersionLabel')?.textContent === 'v{CURRENT_VERSION}'",timeout=20000)
     page2.locator('.notificationDetailAddWeight').wait_for(state='visible',timeout=5000)
-    page2.locator('.notificationDetailAddWeight').click()
+    page2.locator('.notificationDetailAddWeight').tap()
     page2.wait_for_function("document.querySelector('#weightModal') && !document.querySelector('#weightModal').hidden",timeout=3000)
     page2.wait_for_function("document.querySelectorAll('#notificationDetailStack .notificationDetailCard').length === 0",timeout=3000)
+    if not page2.locator('#stopFastModal').is_hidden():
+        print('FAIL: tapping Add weight on a reminder triggered the underlying Stop Fast modal'); sys.exit(1)
     if errors2:
         print('FAIL: weigh-in Add action browser errors: '+' | '.join(errors2[:4])); sys.exit(1)
     if errors:
