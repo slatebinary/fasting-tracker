@@ -2,7 +2,7 @@
   "protocolVersion": 1,
   "version": "1.22.10",
   "released": "2026-12-15",
-  "notes": "Fix touch-through from weigh-in reminders and classify completed fasting intervals under eight hours as non-qualifying while preserving their history; exclude them from fasting totals and qualifying-fast statistics.",
+  "notes": "Fix touch-through from weigh-in reminders; classify completed intervals under eight hours as non-qualifying while preserving their history and showing their actual duration separately in the calendar.",
   "entry": "./index.html",
   "shell": [
     "./",
