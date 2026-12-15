@@ -2,7 +2,7 @@
   function loadChartRanges(){try{const raw=JSON.parse(localStorage.getItem(CHART_RANGE_KEY)||'{}')||{};const out={};for(const [mode,def] of Object.entries(DEFAULT_CHART_RANGES))out[mode]=['7d','30d','90d','6m','1y','all'].includes(raw[mode])?raw[mode]:def;return out;}catch{return {...DEFAULT_CHART_RANGES};}}
   function saveChartRanges(){try{localStorage.setItem(CHART_RANGE_KEY,JSON.stringify(chartRanges));}catch{}}
   function chartRange(mode=statsVizMode){return chartRanges[mode]||DEFAULT_CHART_RANGES[mode]||'30d';}
-  function chartRangeRecords(mode=statsVizMode){return FTAnalytics.filterRecords(data.records,chartRange(mode));}
+  function chartRangeRecords(mode=statsVizMode){return FTAnalytics.filterRecords(filterQualifyingFastRecords(data.records),chartRange(mode));}
   function chartRangeLabel(range){return t(`stats.range.${range}`);}
   function updateStatsRangeControl(){const bar=el('statsRangeBar'),sel=el('statsRangeSelect'),summary=el('statsRangeSummary');const enabled=RANGE_MODES.has(statsVizMode);if(bar)bar.hidden=!enabled;if(!enabled)return;if(sel)sel.value=chartRange(statsVizMode);if(summary){const n=chartRangeRecords(statsVizMode).length;summary.textContent=t('stats.rangeSummary',{range:chartRangeLabel(chartRange(statsVizMode)),n});}}
   const STATS_HISTORY_NAV_MODES=new Set(['timeline','trend','months','success','cumulative']);
