@@ -583,7 +583,7 @@
 
   function currentStreak() {
     if (currentStreakCache != null) return currentStreakCache;
-    const sorted = sortedRecordsDesc();
+    const sorted = sortedRecordsDesc().filter(isQualifyingFastRecord);
     let streak = 0;
     for (const r of sorted) {
       if (recordMetGoal(r)) { streak++; continue; }
@@ -615,7 +615,7 @@
   }
 
   function successfulFastCount() {
-    return data.records.filter(recordMetGoal).length;
+    return filterQualifyingFastRecords(data.records).filter(recordMetGoal).length;
   }
 
   function distinctWeightLoggingDays() {
