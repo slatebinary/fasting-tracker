@@ -35,6 +35,7 @@ ver=json.loads((ROOT/'version.json').read_text())
 released_at=ver.get('releasedAt')
 changelog=(ROOT/'changelog.html').read_text(encoding='utf-8')
 ok('./changelog.html' in ver.get('shell',[]), 'offline changelog must be included in the service-worker release shell')
+ok(len(ver.get('shell',[])) <= 100, 'service-worker release shell must stay within its 100-asset validation limit')
 ok('function formatReleaseDate(timestamp, language)' in changelog and 'Intl.DateTimeFormat(locale' in changelog, 'changelog must format publication timestamps in the viewer local timezone')
 ok('href="changelog.html?return=settings"' in index, 'Settings must provide a direct in-app changelog link')
 for lang, section_start, section_end in (('en','<section data-lang="en">','<section data-lang="bg">'),('bg','<section data-lang="bg">','<section data-lang="es">'),('es','<section data-lang="es">','<script>')):
