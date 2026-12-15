@@ -15,9 +15,10 @@
         const key = dayKeyForTime(cursor, tz);
         const boundary = Math.min(intervalEnd, nextDayBoundary(cursor, tz, key));
         if (typeof key === 'string' && key) {
-          const item = map.get(key) || { totalFastMs:0, fastCount:0 };
-          item.totalFastMs += Math.max(0, boundary - cursor);
-          item.fastCount += 1;
+          const item = map.get(key) || { totalFastMs:0, fastCount:0, nonQualifyingFastMs:0, nonQualifyingFastCount:0 };
+          const sliceMs = Math.max(0, boundary - cursor);
+          if (qualifies) { item.totalFastMs += sliceMs; item.fastCount += 1; }
+          else { item.nonQualifyingFastMs += sliceMs; item.nonQualifyingFastCount += 1; }
           map.set(key, item);
         }
         cursor = Math.max(boundary, cursor + 1);
