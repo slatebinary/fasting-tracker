@@ -1244,5 +1244,6 @@
   "notes.limitHelp": "Máximo 500 caracteres. En el historial puedes desplegar las notas largas.",
   "notes.weightLabel": "Nota",
   "fasting.editFastStartNote": "Nota de inicio (opcional)",
-  "history.belowMinimum": "Menos de 8 horas · no cuenta como ayuno"
+  "history.belowMinimum": "Menos de 8 horas · no cuenta como ayuno",
+  "stats.detailBelowMinimum": "Por debajo del mínimo de 8 horas: {duration} (no se cuenta como tiempo de ayuno)"
 }
