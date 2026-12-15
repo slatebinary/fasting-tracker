@@ -57,7 +57,7 @@
     if (!start) return null;
     const startMs = start.getTime(), endMs = nextZonedDayBoundary(startMs, tz);
     const summary = summaries.get(key) || { totalFastMs:0, fastCount:0 };
-    return { key, startMs, endMs, totalFastMs:summary.totalFastMs, fastCount:summary.fastCount, timeZone:tz, label:localDateLabel(startMs,tz) };
+    return { key, startMs, endMs, totalFastMs:summary.totalFastMs||0, fastCount:summary.fastCount||0, nonQualifyingFastMs:summary.nonQualifyingFastMs||0, nonQualifyingFastCount:summary.nonQualifyingFastCount||0, timeZone:tz, label:localDateLabel(startMs,tz) };
   }
 
   function calendarLevel(ms) {
