@@ -1,3 +1,9 @@
+## v1.22.10 — 2026-12-15
+
+- Set eight hours as the minimum qualifying duration for a completed fast. Shorter intervals remain in History and backups, are labelled as non-qualifying, and are excluded from fasting statistics, daily calendar totals, target-success calculations, streaks and XP.
+- Keep ongoing fasts visible while they are active. If stopped before eight hours, the interval remains in History but is not counted as fasting time; non-fasting calculations continue from the latest qualifying completed fast.
+- Rebuild cached daily fasting totals under daily-totals algorithm version 3. No original fasting records are deleted, rewritten or migrated.
+
 ## v1.22.9 — 2026-12-08
 
 - Stop the Export everything fallback when sharing or downloading is cancelled.
