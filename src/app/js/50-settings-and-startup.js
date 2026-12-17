@@ -162,7 +162,7 @@
   el('deletedWeightBulkRestoreBtn')?.addEventListener('click',()=>bulkRestoreDeletedWeights());
   el('deletedWeightBulkPurgeBtn')?.addEventListener('click',()=>bulkPurgeDeletedWeights());
   el('weightCancelBtn').addEventListener('click', closeWeightModal);
-  bindResponsiveAction(el('weightSaveBtn'), saveWeightEntry);
+  bindReliableModalAction(el('weightSaveBtn'), saveWeightEntry);
   el('weightModal').addEventListener('click', e => { if (e.target === el('weightModal')) closeWeightModal(); });
   el('unitKgBtn').addEventListener('click', () => setWeightUnit('kg'));
   el('unitLbBtn').addEventListener('click', () => setWeightUnit('lb'));
