@@ -1,3 +1,7 @@
+## v1.22.12 — 2026-12-17
+
+- Fix a mobile touch-through issue in Weight History: saving an edited measurement now uses the modal-safe action handler, preventing the trailing touch activation from reaching the Delete button behind the closing editor. Add a touch-enabled browser regression asserting that editing changes the existing measurement without opening a deletion confirmation or changing the history count.
+
 ## v1.22.11 — 2026-12-15
 
 - Explain the eight-hour qualifying-fast rule directly below the Statistics summary in all supported languages. Clarify that shorter completed attempts remain in History but are treated as non-fasting periods and excluded from fasting statistics; no calculation or record behaviour changes.
