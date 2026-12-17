@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.11",
-  "released": "2026-12-15",
-  "notes": "Explain the eight-hour minimum qualifying-fast rule directly in Statistics in English, Bulgarian and Spanish. No fasting calculation, record, storage or backup behaviour changes.",
+  "version": "1.22.12",
+  "released": "2026-12-17",
+  "notes": "Fix mobile touch-through from the Weight editor Save action so it cannot activate the underlying Delete control. Add a touch-enabled browser regression; no weight records, storage schema or backup format changes.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -109,9 +109,9 @@
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
   "hashes": {
-    "./": "be1ac6fbbc79f80673525a5f9ccd8f8c49c23590a84fcfa3d4ccaf65a875b6e0",
-    "./index.html": "be1ac6fbbc79f80673525a5f9ccd8f8c49c23590a84fcfa3d4ccaf65a875b6e0",
-    "./changelog.html": "66fde517d3baea78582844bdbe8f42e0a02d531581f258716d81ec0299c4fc8f",
+    "./": "b8dfb0ffe204698d13fbf924eeb751caeee10d4a5d784bd2399e69f5d5e43fe5",
+    "./index.html": "b8dfb0ffe204698d13fbf924eeb751caeee10d4a5d784bd2399e69f5d5e43fe5",
+    "./changelog.html": "cfc105f93f1987da026e749c48f3fc6b505ab736623b7da008c37b71f72db6e8",
     "./i18n/en.js": "d06331bc86cd6ab5c9da4ce7a0f0b7b519fde5ae1ecf44b3516b754488951757",
     "./i18n/bg.js": "183256cf2dbae0531b7f7eb557f14ced61907ecb51920f878d1d36b660bcccce",
     "./i18n/es.js": "93ae2895cf2ce6e55818e2099f01260ea0277dcddd2b96afe266836faebcfd27",
@@ -210,5 +210,5 @@
     "./src/app/js/43zzz-event-note-policy.js": "071b151d9fed9d82e63e208eadb0fdf66056600c921ae8cec919ae0621eb906f",
     "./src/app/js/43zzza-latest-completed-fast-policy.js": "b4dbe3122426e91bbf31cdfc439677fafb6945d0794e7054e8ab9f1374cc943e"
   },
-  "releasedAt": "2026-12-15T22:31:54+02:00"
+  "releasedAt": "2026-12-17T13:58:00+02:00"
 }
