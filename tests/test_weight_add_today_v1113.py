@@ -10,9 +10,13 @@ except Exception as exc:
 data=build_data(1)
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
-    page=browser.new_page(viewport={'width':390,'height':844}, timezone_id='Europe/Sofia', locale='en-GB')
-    errors=[]
+    page=browser.new_page(viewport={'width':390,'height':844}, timezone_id='Europe/Sofia', locale='en-GB', has_touch=True, is_mobile=True)
+    errors=[]; dialogs=[]
     page.on('pageerror',lambda exc:errors.append(str(exc)))
+    def handle_dialog(dialog):
+        dialogs.append(dialog.message)
+        dialog.dismiss()
+    page.on('dialog',handle_dialog)
     page.evaluate(STORAGE_SHIM)
     page.evaluate("data => { __seedFastingDbV2(data, []); localStorage.setItem('fastingTracker.appMeta', JSON.stringify({lastAppVersion:'1.12.2',seenAt:new Date().toISOString()})); }", data)
     page.set_content(inlined_html(),wait_until='domcontentloaded')
@@ -41,9 +45,17 @@ with sync_playwright() as p:
     page.locator('#weightHistoryList .historyActions button').filter(has_text='Edit').first.click()
     page.wait_for_function("!document.querySelector('#weightModal').hidden",timeout=3000)
     page.locator('#weightValueInput').fill('79.9')
-    page.locator('#weightSaveBtn').click()
+    before_edit_rows=page.locator('#weightHistoryList .historyRow').count()
+    # Use a real touch tap: closing the modal must not pass the trailing
+    # activation through to the Delete button beneath it.
+    page.locator('#weightSaveBtn').tap()
     page.wait_for_function("document.querySelector('#weightModal').hidden",timeout=3000)
     page.wait_for_function("document.querySelector('#wLatest')?.textContent.includes('79.9')",timeout=5000)
+    page.wait_for_timeout(150)
+    if dialogs:
+        print('FAIL: editing a weight triggered an unexpected dialog: '+' | '.join(dialogs)); sys.exit(1)
+    if page.locator('#weightHistoryList .historyRow').count() != before_edit_rows:
+        print('FAIL: editing a weight changed the number of history records'); sys.exit(1)
     history2=page.locator('#weightHistoryList').inner_text()
     if '79.9 kg' not in history2 or '80.5 kg' in history2:
         print('FAIL: edited weight is not reflected immediately'); sys.exit(1)
