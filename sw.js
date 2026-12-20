@@ -49,12 +49,14 @@ function validateVersionInfo(info) {
   if (Number(info.protocolVersion) !== UPDATE_PROTOCOL_VERSION) throw new Error('unsupported update protocol');
   if (!/^\d+\.\d+\.\d+$/.test(String(info.version || ''))) throw new Error('invalid version metadata');
   if (typeof info.entry !== 'string') throw new Error('missing app entry');
-  if (!Array.isArray(info.shell) || !info.shell.length || info.shell.length > 120) throw new Error('invalid shell list');
+  if (!Array.isArray(info.shell) || !info.shell.length || info.shell.length > 100) throw new Error('invalid required shell list');
   if (info.integrityAlgorithm !== INTEGRITY_ALGORITHM || info.htmlNormalization !== HTML_INTEGRITY_NORMALIZATION) throw new Error('unsupported release integrity metadata');
   if (!info.hashes || typeof info.hashes !== 'object' || Array.isArray(info.hashes)) throw new Error('missing release hashes');
   const shell = info.shell.map(canonicalUrl);
-  const optionalShell = (Array.isArray(info.optionalShell) ? info.optionalShell : []).map(canonicalUrl);
-  if (optionalShell.length > 20 || new Set(shell).size !== shell.length || new Set(optionalShell).size !== optionalShell.length || optionalShell.some(url => shell.includes(url))) throw new Error('invalid release shell');
+  const rawOptionalShell = info.optionalShell === undefined ? [] : info.optionalShell;
+  if (!Array.isArray(rawOptionalShell)) throw new Error('invalid optional shell list');
+  const optionalShell = rawOptionalShell.map(canonicalUrl);
+  if (optionalShell.length > 20 || shell.length + optionalShell.length > 120 || new Set(shell).size !== shell.length || new Set(optionalShell).size !== optionalShell.length || optionalShell.some(url => shell.includes(url))) throw new Error('invalid release shell');
   const entry = canonicalUrl(info.entry);
   if (!shell.includes(entry)) throw new Error('entry missing from shell');
   const normalizeHashes = source => {
