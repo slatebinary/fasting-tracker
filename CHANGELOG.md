@@ -1,3 +1,10 @@
+## v1.23.1 — 2026-12-20
+
+- Restore update compatibility with installed v1.22.12 and other releases limited to 100 required shell assets by separating required assets from optional release assets in metadata.
+- Keep all 109 release assets integrity-verified and cached, including the French runtime bundle, landing page and all seven French PWA manifests; optional assets are not omitted from offline caching.
+- Extend release validation and regression coverage for split asset manifests.
+- No fasting records, database schema, migrations or backup formats are changed.
+
 ## v1.23.0 — 2026-12-20
 
 - Add complete French (France) interface localization with 1,248 translated strings, exact key parity, preserved interpolation variables and a reproducibly generated runtime bundle.
