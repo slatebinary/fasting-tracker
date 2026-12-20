@@ -16,6 +16,7 @@ Fasting Tracker is designed to work locally on your device, including offline af
 
 - Add a complete French interface with 1,248 translated strings and fr-FR locale formatting.
 - Add the French landing page, all seven PWA icon-manifest variants, and localized health, privacy and branding information.
+- Translate all 1,000 generated stop-activity riddles and answers into French.
 - Integrate French assets into offline caching and automated release validation.
 
 ## v1.22.9 — reliable cancelled exports
