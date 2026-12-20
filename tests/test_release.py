@@ -85,6 +85,7 @@ fr_expected='window.FT_I18N=window.FT_I18N||{};\\nwindow.FT_I18N["fr"]='+json.du
 ok(fr_runtime==fr_expected, 'French runtime bundle must be reproducibly generated from i18n/fr.json')
 ok('<script src="i18n/fr.js"></script>' in index and "fr: Object.freeze({ locale: 'fr-FR'" in index, 'French runtime bundle and fr-FR language metadata must be wired into the app')
 ok("const allowed=['en','bg','es','fr'];" in index, 'early startup language detection must include French')
+ok("return baseLanguage(browserLocale) === lang && /[-_]/.test(browserLocale) ? browserLocale : LANGUAGE_META[lang].locale;" in (ROOT/'src/app/js/00-bootstrap-and-preferences.js').read_text(encoding='utf-8'), 'French must default to fr-FR unless the browser provides an explicit regional locale')
 for manifest in ('manifest-fr.webmanifest','manifest-moon-fr.webmanifest','manifest-hourglass-fr.webmanifest','manifest-timer-fr.webmanifest','manifest-grayscale-fr.webmanifest','manifest-highcontrast-fr.webmanifest','manifest-colorblind-fr.webmanifest'):
     payload=json.loads((ROOT/manifest).read_text(encoding='utf-8'))
     ok(payload.get('lang')=='fr-FR', f'{manifest} must declare fr-FR')
