@@ -70,12 +70,19 @@ ok(f'<meta name="ft-app-version" content="{expected_version}"' in index,'index m
 ok(f"const APP_VERSION = '{expected_version}';" in index,'APP_VERSION mismatch')
 ok(index.index('data-i18n="stats.reached"') < index.index('data-i18n="stats.longest"'), 'Statistics tiles must show Reached target before Longest fast')
 ok('data-i18n="stats.minimumFastRule"' in index, 'Statistics must explain the eight-hour qualifying-fast rule')
+def placeholders(value):
+    return sorted(re.findall(r'\{(\w+)\}', str(value)))
+
 for lang in ('en','bg','es','fr'):
     translations=json.loads((ROOT/'i18n'/f'{lang}.json').read_text(encoding='utf-8'))
     ok(set(translations)==set(en_source), f'{lang} translation keys must exactly match the canonical English dictionary')
+    ok(all(placeholders(en_source[key])==placeholders(translations.get(key,'')) for key in en_source), f'{lang} translations must preserve every interpolation placeholder')
     runtime=(ROOT/'i18n'/f'{lang}.js').read_text(encoding='utf-8')
     ok(f'window.FT_I18N["{lang}"]=' in runtime, f'{lang} runtime translation bundle is missing or malformed')
     ok('stats.minimumFastRule' in translations and '8' in translations['stats.minimumFastRule'], f'{lang} must explain the eight-hour qualifying-fast rule')
+fr_runtime=(ROOT/'i18n/fr.js').read_text(encoding='utf-8')
+fr_expected='window.FT_I18N=window.FT_I18N||{};\\nwindow.FT_I18N["fr"]='+json.dumps(json.loads((ROOT/'i18n/fr.json').read_text(encoding='utf-8')),ensure_ascii=False,separators=(',',':'))+';\\n'
+ok(fr_runtime==fr_expected, 'French runtime bundle must be reproducibly generated from i18n/fr.json')
 ok('<script src="i18n/fr.js"></script>' in index and "fr: Object.freeze({ locale: 'fr-FR'" in index, 'French runtime bundle and fr-FR language metadata must be wired into the app')
 ok("const allowed=['en','bg','es','fr'];" in index, 'early startup language detection must include French')
 for manifest in ('manifest-fr.webmanifest','manifest-moon-fr.webmanifest','manifest-hourglass-fr.webmanifest','manifest-timer-fr.webmanifest','manifest-grayscale-fr.webmanifest','manifest-highcontrast-fr.webmanifest','manifest-colorblind-fr.webmanifest'):
