@@ -135,7 +135,8 @@ ok('touch-action:pan-x pan-y' in index and '-webkit-user-select:none' in index, 
 # the front matter or Liquid placeholders. This was the missing regression case.
 site_url='https://example.github.io'
 site_base=f'{site_url}/fasting-tracker'
-for item in ver.get('shell',[]):
+all_release_hashes={**ver.get('hashes',{}),**optional_hashes}
+for item in [*ver.get('shell',[]),*optional_shell]:
     p=source_path(item)
     if p.suffix.lower()!='.html':
         continue
@@ -147,7 +148,7 @@ for item in ver.get('shell',[]):
     # Also handle rendered URLs if the hosting path changes in a future deployment.
     normalized=normalized.replace(site_base,'__SITE_URL__').replace(site_url,'__SITE_URL__')
     normalized=re.sub(r'https://github\.com/[^/"\'<>\s]+/[^/"\'<>\s]+','__REPO_URL__',normalized)
-    ok(hashlib.sha256(normalized.encode()).hexdigest()==ver['hashes'][item],f'GitHub Pages normalized hash mismatch {item}')
+    ok(hashlib.sha256(normalized.encode()).hexdigest()==all_release_hashes[item],f'GitHub Pages normalized hash mismatch {item}')
 ok('responseDigestHex' in sw and 'integrity check failed' in sw,'service worker integrity verification missing')
 ok('info.optionalShell' in sw and 'info.optionalHashes' in sw and 'active.optionalShell' in sw,'service worker must stage, verify, health-check and serve optional assets')
 ok('active.optionalShell' in sw and 'requiredShellAssets' in sw,'deployment diagnostics must report both required and optional cached assets')
