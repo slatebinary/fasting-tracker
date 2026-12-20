@@ -75,15 +75,26 @@ def stamp_version(info):
         payload=json.loads(source.read_text(encoding='utf-8'));payload['appVersion']=version
         source.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 
+def build_hashes_for(paths, label):
+    if not isinstance(paths,list): raise SystemExit(f'version.json {label} must be a list')
+    hashes={}
+    for item in paths:
+        p=source_path(item)
+        if not p.is_file(): raise SystemExit(f'missing {label} asset: {item} -> {p}')
+        hashes[item]=hashlib.sha256(canonical_bytes(p)).hexdigest()
+    return hashes
+
 def build_hashes(info):
     shell=info.get('shell')
     if not isinstance(shell,list) or not shell: raise SystemExit('version.json has no shell list')
-    hashes={}
-    for item in shell:
-        p=source_path(item)
-        if not p.is_file(): raise SystemExit(f'missing shell asset: {item} -> {p}')
-        hashes[item]=hashlib.sha256(canonical_bytes(p)).hexdigest()
-    return hashes
+    if len(shell)>100: raise SystemExit('version.json required shell must remain within the 100-asset legacy compatibility limit')
+    return build_hashes_for(shell,'shell')
+
+def build_optional_hashes(info):
+    optional=info.get('optionalShell',[])
+    if not isinstance(optional,list) or len(optional)>20: raise SystemExit('version.json optional shell must be a list of at most 20 assets')
+    if set(optional).intersection(info.get('shell',[])): raise SystemExit('optional shell must not duplicate required shell assets')
+    return build_hashes_for(optional,'optional shell')
 
 def verify_stamp(info):
     validate_release_publication(info)
@@ -99,13 +110,13 @@ def main():
     info=json.loads(VERSION_FILE.read_text(encoding='utf-8'))
     validate_release_publication(info)
     if args.check:
-        verify_stamp(info); expected=build_hashes(info)
-        if info.get('integrityAlgorithm')!='SHA-256' or info.get('htmlNormalization')!='github-pages-v1' or info.get('hashes')!=expected:
+        verify_stamp(info); expected=build_hashes(info); expected_optional=build_optional_hashes(info)
+        if info.get('integrityAlgorithm')!='SHA-256' or info.get('htmlNormalization')!='github-pages-v1' or info.get('hashes')!=expected or info.get('optionalHashes',{})!=expected_optional:
             raise SystemExit('release hashes/metadata are stale; run tools/build_release.py and commit the result')
-        print(f"Release v{info['version']} is consistently stamped and {len(expected)} shell hashes match.")
+        print(f"Release v{info['version']} is consistently stamped and {len(expected)} required plus {len(expected_optional)} optional SHA-256 hashes match.")
         return
     stamp_version(info); info=json.loads(VERSION_FILE.read_text(encoding='utf-8'))
-    info['integrityAlgorithm']='SHA-256';info['htmlNormalization']='github-pages-v1';info['hashes']=build_hashes(info)
+    info['integrityAlgorithm']='SHA-256';info['htmlNormalization']='github-pages-v1';info['hashes']=build_hashes(info);info['optionalHashes']=build_optional_hashes(info)
     VERSION_FILE.write_text(json.dumps(info,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
-    print(f"Stamped release v{info['version']} and updated {len(info['hashes'])} SHA-256 release hashes.")
+    print(f"Stamped release v{info['version']} and updated {len(info['hashes'])} required plus {len(info['optionalHashes'])} optional SHA-256 release hashes.")
 if __name__=='__main__': main()
