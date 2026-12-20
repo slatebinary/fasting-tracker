@@ -40,7 +40,7 @@ layout: null
   <script>
   (function(){
     try {
-      const allowed=['en','bg','es'];
+      const allowed=['en','bg','es','fr'];
       const params=new URLSearchParams(location.search);
       const q=params.get('lang');
       const qi=params.get('icon');
@@ -53,10 +53,11 @@ layout: null
       const iconAllowed=['plate','moon','hourglass','timer','grayscale','highcontrast','colorblind'];
       const icon=iconAllowed.includes(qi)?qi:(iconAllowed.includes(storedData&&storedData.iconChoice)?storedData.iconChoice:'plate');
       const manifestFor=(lng,ico)=>{
-        if(ico==='plate') return lng==='bg'?'manifest-bg.webmanifest':lng==='es'?'manifest-es.webmanifest':'manifest.webmanifest';
-        return `manifest-${ico}${lng==='bg'?'-bg':lng==='es'?'-es':''}.webmanifest`;
+        const suffix=lng==='bg'?'-bg':lng==='es'?'-es':lng==='fr'?'-fr':'';
+        if(ico==='plate') return `manifest${suffix}.webmanifest`;
+        return `manifest-${ico}${suffix}.webmanifest`;
       };
-      const titles={en:'Fasting',bg:'Гладуване',es:'Ayuno'};
+      const titles={en:'Fasting',bg:'Гладуване',es:'Ayuno',fr:'Jeûne'};
       document.getElementById('appManifest').href=manifestFor(lang,icon);
       const accessibleThemeIcon=['grayscale','highcontrast','colorblind'].includes(icon);
       const fav=document.getElementById('appFavicon'); if(fav) fav.href=`icons/${icon}/${accessibleThemeIcon?'icon-192.png':'favicon-32.png'}`;
@@ -1295,6 +1296,7 @@ layout: null
 <script src="i18n/en.js"></script>
 <script src="i18n/bg.js"></script>
 <script src="i18n/es.js"></script>
+<script src="i18n/fr.js"></script>
 <script src="js/release-health.js"></script>
 <script src="js/fasting-visuals.js"></script>
 <script src="js/fasting-analytics.js"></script>

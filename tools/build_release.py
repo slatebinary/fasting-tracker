@@ -45,7 +45,8 @@ def validate_release_publication(info):
     expected = f'<article class="version"><h2>v{version}</h2><time class="date" datetime="{released_at}" data-published-at="{released_at}">'
     sections = (('en', '<section data-lang="en">', '<section data-lang="bg">'),
                 ('bg', '<section data-lang="bg">', '<section data-lang="es">'),
-                ('es', '<section data-lang="es">', '<script>'))
+                ('es', '<section data-lang="es">', '<section data-lang="fr">'),
+                ('fr', '<section data-lang="fr">', '<script>'))
     for lang, opening, closing in sections:
         start = changelog.find(opening)
         end = changelog.find(closing, start + len(opening))

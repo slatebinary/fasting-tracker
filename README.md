@@ -12,6 +12,13 @@ Fasting Tracker is designed to work locally on your device, including offline af
 
 - **Selectable app icons** — choose from Plate & clock, Moon & utensils, Hourglass & leaf, or F timer before installation on iPhone/iPad or Android. Android manifests include dedicated maskable icon variants for launcher compatibility.
 
+## v1.23.0 — French (France) localization
+
+- Add a complete French interface with 1,248 translated strings and fr-FR locale formatting.
+- Add the French landing page, all seven PWA icon-manifest variants, and localized health, privacy and branding information.
+- Translate all 1,000 generated stop-activity riddles and answers into French.
+- Integrate French assets into offline caching and automated release validation.
+
 ## v1.22.9 — reliable cancelled exports
 
 - Stop the Export everything fallback when sharing or downloading is cancelled.
@@ -90,7 +97,7 @@ Fasting Tracker is designed to work locally on your device, including offline af
 - Weight trend chart and history
 - Optional consistency-focused gamification and achievements, including neutral “excused stop” handling for unavoidable early interruptions
 - Evidence-aware intermittent-fasting basics, potential benefits, limitations and safety guidance, plus fasting/autophagy information with reputable references
-- English, Bulgarian, and Spanish interface
+- English, Bulgarian, Spanish, and French (France) interface
 - System, light, and dark appearance modes
 - Offline PWA support
 - Local JSON export/import backups
@@ -147,6 +154,7 @@ The interface currently supports:
 - English
 - Български (Bulgarian)
 - Español (Spanish)
+- Français (France)
 
 The app can follow the device language automatically or use a manually selected language.
 
@@ -188,7 +196,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, as described in 
 
 ## Internationalization
 
-The interface currently supports English, Bulgarian and Spanish. Language, region, time zone and weight unit are kept independent. Locale-sensitive numbers/dates use `Intl`, plurals use `Intl.PluralRules`, and the layout is prepared for future right-to-left languages. See `I18N-GUIDE.md` before adding another translation. Backup JSON remains language-neutral.
+The interface currently supports English, Bulgarian, Spanish and French (France). Language, region, time zone and weight unit are kept independent. Locale-sensitive numbers/dates use `Intl`, plurals use `Intl.PluralRules`, and the layout is prepared for future right-to-left languages. See `I18N-GUIDE.md` before adding another translation. Backup JSON remains language-neutral.
 
 
 

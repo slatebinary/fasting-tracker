@@ -49,7 +49,7 @@ function validateVersionInfo(info) {
   if (Number(info.protocolVersion) !== UPDATE_PROTOCOL_VERSION) throw new Error('unsupported update protocol');
   if (!/^\d+\.\d+\.\d+$/.test(String(info.version || ''))) throw new Error('invalid version metadata');
   if (typeof info.entry !== 'string') throw new Error('missing app entry');
-  if (!Array.isArray(info.shell) || !info.shell.length || info.shell.length > 100) throw new Error('invalid shell list');
+  if (!Array.isArray(info.shell) || !info.shell.length || info.shell.length > 120) throw new Error('invalid shell list');
   if (info.integrityAlgorithm !== INTEGRITY_ALGORITHM || info.htmlNormalization !== HTML_INTEGRITY_NORMALIZATION) throw new Error('unsupported release integrity metadata');
   if (!info.hashes || typeof info.hashes !== 'object' || Array.isArray(info.hashes)) throw new Error('missing release hashes');
   const shell = info.shell.map(canonicalUrl);

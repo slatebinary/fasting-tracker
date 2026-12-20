@@ -26,19 +26,23 @@ assert.match(index,/patientTortoise\.isRevealed \{ animation:tortoiseArrive/,'Re
 assert.match(index,/prefers-reduced-motion: reduce/,'Animations must respect reduced-motion preferences');
 assert.doesNotMatch(index,/localStorage\.(?:getItem|setItem)\([^)]*patientTortoise/i,'Easter egg tap progress must not be persisted');
 for (const key of ['patientTortoiseProgress','patientTortoiseTap1','patientTortoiseTap2','patientTortoiseTap3','patientTortoiseTap4','patientTortoiseTap5','patientTortoiseTap6']) {
-  for (const lang of ['en','bg','es']) assert.ok(fs.readFileSync('i18n/'+lang+'.json','utf8').includes('easterEgg.'+key), 'Missing localized Easter egg string '+lang+': '+key);
+  for (const lang of ['en','bg','es','fr']) assert.ok(fs.readFileSync('i18n/'+lang+'.json','utf8').includes('easterEgg.'+key), 'Missing localized Easter egg string '+lang+': '+key);
 }
 assert.match(index,/id="settingsUpdatesCard"/);
 assert.equal((index.match(/data-i18n="public\.changelogLink"/g)||[]).length,1,'Changelog link should appear exactly once');
 const changelog=fs.readFileSync('changelog.html','utf8');
 const changelogSections=[...changelog.matchAll(/<section data-lang="([^"]+)">/g)];
-assert.deepEqual(changelogSections.map(x=>x[1]),['en','bg','es'],'Changelog must have one section per supported language');
+assert.deepEqual(changelogSections.map(x=>x[1]),['en','bg','es','fr'],'Changelog must have one section per supported language');
 for(let i=0;i<changelogSections.length;i++){
+  const language=changelogSections[i][1];
   const start=changelogSections[i].index, end=i+1<changelogSections.length?changelogSections[i+1].index:changelog.length;
   const section=changelog.slice(start,end);
-  assert.match(section,/<article class="version"><h2>v1\.15\.9<\/h2>/,'v1.15.9 must be available in '+changelogSections[i][1]);
-  assert.equal((section.match(/<article\b/g)||[]).length,(section.match(/<\/article>/g)||[]).length,'Changelog article markup must be balanced in '+changelogSections[i][1]);
-  assert.match(section,/<h2>v1\.15\.5<\/h2>/,'v1.15.5 must have a proper release card in '+changelogSections[i][1]);
+  if(language==='fr') assert.match(section,/Les notes de version antérieures à v1\.23\.0 sont actuellement disponibles en anglais\./,'French changelog must clearly direct readers to English historical notes');
+  else {
+    assert.match(section,/<article class="version"><h2>v1\.15\.9<\/h2>/,'v1.15.9 must be available in '+language);
+    assert.match(section,/<h2>v1\.15\.5<\/h2>/,'v1.15.5 must have a proper release card in '+language);
+  }
+  assert.equal((section.match(/<article\b/g)||[]).length,(section.match(/<\/article>/g)||[]).length,'Changelog article markup must be balanced in '+language);
 }
 assert.match(changelog,/v1\.8\.0/,'historical changelog should include the earliest documented release');
 assert.match(changelog,/history\.back\(\)/,'changelog should return to the prior app instance when possible');
@@ -112,7 +116,7 @@ console.log('PASS: syntax, release metadata, backup safeguards and four document
 // Legal documents must be discoverable from Settings in every supported language.
 for (const [key,file] of [['public.license','license.html'],['public.branding','branding.html']]) {
   assert.match(index,new RegExp('data-i18n="'+key.replace('.','\\.')+'" href="'+file.replace('.','\\.')+'\\?return=settings"'));
-  for(const lang of ['en','bg','es']) {
+  for(const lang of ['en','bg','es','fr']) {
     const dict=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));
     assert.ok(dict[key],lang+' missing '+key);
   }
@@ -126,7 +130,7 @@ assert.match(index, /function requestDestructiveReset\(kind\)/);
 assert.match(index, /destructiveResetBackupAck'\)\.checked/);
 assert.match(index, /destructiveResetPhrase'\)\.value\.trim\(\) !== destructiveResetPhrase/);
 assert.match(index, /role="alertdialog"[^>]*aria-modal="true"/);
-for(const lang of ['en','bg','es']) {
+for(const lang of ['en','bg','es','fr']) {
   const dict=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));
   for(const key of ['reset.backupAcknowledgement','reset.typePhrase','reset.finalTitle','reset.recoveryTitle',
                     'bulk.purgeFinalConfirm','weight.deletePermanentFinalConfirm','history.deletedPermanentFinalConfirm']) {
@@ -143,7 +147,7 @@ assert.match(index,/backupMeta\.lastExternalBackupDataSignature = backupDatasetS
 assert.match(index,/bindResponsiveAction\(el\('fastingBackupStatusBtn'\), \(\) => exportBackup\(\)\)/);
 assert.match(index,/markExternalBackupNow\(backup\.data\)/);
 assert.match(index,/renderFastingBackupIndicator\(freshness, due\)/);
-for (const lang of ['en','bg','es']) {
+for (const lang of ['en','bg','es','fr']) {
   const dict=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));
   for(const state of ['current','stale','never','empty','aged']) {
     assert.ok(dict['backupChip.'+state]);
@@ -174,9 +178,9 @@ assert.ok(index.includes(`<meta name="ft-app-version" content="${releaseVersion}
 assert.ok(index.includes('data-i18n="public.changelogLink" href="changelog.html?return=settings"'));
 assert.ok(index.includes("APP_DOC_PATHS = Object.freeze(['about.html','privacy.html','branding.html','license.html','changelog.html'])"));
 const changelogHtml=fs.readFileSync('changelog.html','utf8');
-for(const lang of ['en','bg','es']) assert.match(changelogHtml,new RegExp('data-lang="'+lang+'"'));
+for(const lang of ['en','bg','es','fr']) assert.match(changelogHtml,new RegExp('data-lang="'+lang+'"'));
 assert.match(changelogHtml,/read-only|solo lectura|само за четене/i);
-for(const lang of ['en','bg','es']) { const dict=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8')); assert.ok(dict['public.changelogLink'],lang+' missing public.changelogLink'); }
+for(const lang of ['en','bg','es','fr']) { const dict=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8')); assert.ok(dict['public.changelogLink'],lang+' missing public.changelogLink'); }
 console.log('PASS: v1.14.1 changelog link, localized labels, and read-only multilingual document');
 
 
@@ -212,7 +216,7 @@ for (const theme of ['grayscale','highcontrast','colorblind']) {
     assert.ok(Object.prototype.hasOwnProperty.call(releaseMetadata.hashes,'./'+path), 'Accessible icon must have an integrity hash: '+path);
   }
 }
-for (const lang of ['en','bg','es']) {
+for (const lang of ['en','bg','es','fr']) {
   const dict=JSON.parse(fs.readFileSync('i18n/'+lang+'.json','utf8'));
   assert.ok(dict['settings.appIconDetails'] && dict['settings.appIconSectionHelp'], lang+': missing prominent app icon section labels');
 }

@@ -24,7 +24,7 @@ Fasting Tracker keeps editable translation dictionaries in `i18n/*.json`. Englis
 
 ## Locale and region
 
-Language, country, time zone and weight unit are independent. If the browser locale has the same base language as the selected UI language, its regional number/date conventions are retained. Otherwise the app uses the language-only locale. The app never changes time zone or weight unit merely because the interface language changes.
+Language, country, time zone and weight unit are independent. If the browser locale has the same base language as the selected UI language and includes an explicit region, its regional number/date conventions are retained. Otherwise the app uses the locale declared for that language (for example, fr-FR for French). The app never changes time zone or weight unit merely because the interface language changes.
 
 ## Plurals
 

@@ -13,6 +13,12 @@ vm.runInNewContext(fs.readFileSync(process.argv[1],'utf8'),{window,document});
 const validate=window.FTReleaseHealth.validateMetadata;
 const good={protocolVersion:1,version:'1.17.23',entry:'./index.html',shell:['./index.html','./app.js'],integrityAlgorithm:'SHA-256',htmlNormalization:'github-pages-v1',hashes:{'./index.html':'a'.repeat(64),'./app.js':'b'.repeat(64)}};
 assert.equal(validate(good,1).version,'1.17.23');
+const expandedShell=['./index.html',...Array.from({length:108},(_,i)=>'./asset-'+i+'.js')];
+const expandedHashes=Object.fromEntries(expandedShell.map((path,i)=>[path,String(i+1).padStart(64,'0')]));
+assert.equal(validate({...good,shell:expandedShell,hashes:expandedHashes},1).version,'1.17.23');
+const tooLargeShell=['./index.html',...Array.from({length:120},(_,i)=>'./asset-'+i+'.js')];
+const tooLargeHashes=Object.fromEntries(tooLargeShell.map((path,i)=>[path,String(i+1).padStart(64,'0')]));
+assert.throws(()=>validate({...good,shell:tooLargeShell,hashes:tooLargeHashes},1));
 for(const mutate of [
  x=>delete x.hashes['./app.js'],
  x=>x.hashes['./app.js']='not-a-digest',

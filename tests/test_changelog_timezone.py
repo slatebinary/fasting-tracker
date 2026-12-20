@@ -27,6 +27,7 @@ assert.equal(formatReleaseDate('2026-10-25T22:30:00Z', 'en'), '26 October 2026')
 assert.equal(formatReleaseDate('invalid', 'en'), null);
 assert.match(formatReleaseDate('2026-12-08T00:30:00Z', 'bg'), /декември/);
 assert.match(formatReleaseDate('2026-12-08T00:30:00Z', 'es'), /diciembre/);
+assert.match(formatReleaseDate('2026-12-08T00:30:00Z', 'fr'), /décembre/);
 """)
 run_in_zone("America/Los_Angeles", r"""
 const assert = require('node:assert/strict');
