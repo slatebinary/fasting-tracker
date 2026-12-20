@@ -118,8 +118,8 @@
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
   "hashes": {
-    "./": "11f527efd483942f8ba4a1ee87e7e1b43271308132f3dfa8043fbd37988cdbf7",
-    "./index.html": "11f527efd483942f8ba4a1ee87e7e1b43271308132f3dfa8043fbd37988cdbf7",
+    "./": "df521582f919afa111099876150e196b4c0863f6a05a37e8c8fd0845b323b8e9",
+    "./index.html": "df521582f919afa111099876150e196b4c0863f6a05a37e8c8fd0845b323b8e9",
     "./changelog.html": "51c708312222ad69f5ad1c5cc56e75a0c2d1ecef9c78a617f99f13d9c525ed72",
     "./i18n/en.js": "d06331bc86cd6ab5c9da4ce7a0f0b7b519fde5ae1ecf44b3516b754488951757",
     "./i18n/bg.js": "183256cf2dbae0531b7f7eb557f14ced61907ecb51920f878d1d36b660bcccce",
