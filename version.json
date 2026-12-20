@@ -2,7 +2,7 @@
   "protocolVersion": 1,
   "version": "1.23.0",
   "released": "2026-12-20",
-  "notes": "Add complete French (France) interface localization with 1,248 translated strings, French landing page and seven PWA manifest variants. Localize health/privacy information, French locale formatting, time-zone labels and release notes; extend offline release validation and localization regression coverage.",
+  "notes": "Add complete French (France) interface localization with 1,248 translated strings, French landing page and seven PWA manifest variants. Localize health/privacy information, French locale formatting, time-zone labels and release notes; extend offline release validation and localization regression coverage. French translations also cover all 1,000 generated stop-activity riddles and answers.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -120,7 +120,7 @@
   "hashes": {
     "./": "df521582f919afa111099876150e196b4c0863f6a05a37e8c8fd0845b323b8e9",
     "./index.html": "df521582f919afa111099876150e196b4c0863f6a05a37e8c8fd0845b323b8e9",
-    "./changelog.html": "51c708312222ad69f5ad1c5cc56e75a0c2d1ecef9c78a617f99f13d9c525ed72",
+    "./changelog.html": "fcabb78d3f772bf5da3ef3ec793ab9a8c6b627ea8ea1dfb8987a92051bf2edda",
     "./i18n/en.js": "d06331bc86cd6ab5c9da4ce7a0f0b7b519fde5ae1ecf44b3516b754488951757",
     "./i18n/bg.js": "183256cf2dbae0531b7f7eb557f14ced61907ecb51920f878d1d36b660bcccce",
     "./i18n/es.js": "93ae2895cf2ce6e55818e2099f01260ea0277dcddd2b96afe266836faebcfd27",
