@@ -279,7 +279,7 @@
     const browserLocale = String(navigator.language || '');
     // Preserve the user's regional conventions only when they match the UI language.
     // Choosing a language therefore does not silently choose a country or time zone.
-    return baseLanguage(browserLocale) === lang ? browserLocale : LANGUAGE_META[lang].locale;
+    return baseLanguage(browserLocale) === lang && /[-_]/.test(browserLocale) ? browserLocale : LANGUAGE_META[lang].locale;
   }
   function t(key, vars = {}) {
     const lang = uiLanguage();
