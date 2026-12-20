@@ -49,21 +49,30 @@ function validateVersionInfo(info) {
   if (Number(info.protocolVersion) !== UPDATE_PROTOCOL_VERSION) throw new Error('unsupported update protocol');
   if (!/^\d+\.\d+\.\d+$/.test(String(info.version || ''))) throw new Error('invalid version metadata');
   if (typeof info.entry !== 'string') throw new Error('missing app entry');
-  if (!Array.isArray(info.shell) || !info.shell.length || info.shell.length > 120) throw new Error('invalid shell list');
+  if (!Array.isArray(info.shell) || !info.shell.length || info.shell.length > 100) throw new Error('invalid required shell list');
   if (info.integrityAlgorithm !== INTEGRITY_ALGORITHM || info.htmlNormalization !== HTML_INTEGRITY_NORMALIZATION) throw new Error('unsupported release integrity metadata');
   if (!info.hashes || typeof info.hashes !== 'object' || Array.isArray(info.hashes)) throw new Error('missing release hashes');
   const shell = info.shell.map(canonicalUrl);
-  if (new Set(shell).size !== shell.length) throw new Error('duplicate shell path');
+  const rawOptionalShell = info.optionalShell === undefined ? [] : info.optionalShell;
+  if (!Array.isArray(rawOptionalShell)) throw new Error('invalid optional shell list');
+  const optionalShell = rawOptionalShell.map(canonicalUrl);
+  if (optionalShell.length > 20 || shell.length + optionalShell.length > 120 || new Set(shell).size !== shell.length || new Set(optionalShell).size !== optionalShell.length || optionalShell.some(url => shell.includes(url))) throw new Error('invalid release shell');
   const entry = canonicalUrl(info.entry);
   if (!shell.includes(entry)) throw new Error('entry missing from shell');
-  const hashes = {};
-  for (const [path, digest] of Object.entries(info.hashes)) {
-    const canonical = canonicalUrl(path);
-    if (!/^[0-9a-f]{64}$/i.test(String(digest || ''))) throw new Error('invalid release hash');
-    hashes[canonical] = String(digest).toLowerCase();
-  }
+  const normalizeHashes = source => {
+    const result = {};
+    for (const [path, digest] of Object.entries(source || {})) {
+      const canonical = canonicalUrl(path);
+      if (!/^[0-9a-f]{64}$/i.test(String(digest || ''))) throw new Error('invalid release hash');
+      result[canonical] = String(digest).toLowerCase();
+    }
+    return result;
+  };
+  const hashes = normalizeHashes(info.hashes);
+  const optionalHashes = normalizeHashes(info.optionalHashes);
   if (Object.keys(hashes).length !== shell.length || shell.some(url => !hashes[url])) throw new Error('release hashes do not match shell');
-  return { protocolVersion: UPDATE_PROTOCOL_VERSION, version: String(info.version), entry, shell, integrityAlgorithm:INTEGRITY_ALGORITHM, htmlNormalization:HTML_INTEGRITY_NORMALIZATION, hashes };
+  if (Object.keys(optionalHashes).length !== optionalShell.length || optionalShell.some(url => !optionalHashes[url])) throw new Error('optional release hashes do not match shell');
+  return { protocolVersion: UPDATE_PROTOCOL_VERSION, version: String(info.version), entry, shell, optionalShell, integrityAlgorithm:INTEGRITY_ALGORITHM, htmlNormalization:HTML_INTEGRITY_NORMALIZATION, hashes, optionalHashes };
 }
 
 async function fetchVersionInfo() {
@@ -104,7 +113,7 @@ async function writeActiveRelease(info, cacheName) {
 async function releaseCacheComplete(info, cacheName) {
   try {
     const cache = await caches.open(cacheName || releaseCacheName(info.version));
-    for (const canonical of info.shell) if (!(await cache.match(canonical))) return false;
+    for (const canonical of [...info.shell, ...(info.optionalShell || [])]) if (!(await cache.match(canonical))) return false;
     return true;
   } catch { return false; }
 }
@@ -210,8 +219,10 @@ async function stageRelease(info) {
   const cacheName = `${RELEASE_PREFIX}${info.version}-staging-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   await caches.delete(cacheName);
   try {
-    const fetched = await Promise.all(info.shell.map(async canonical =>
-      [canonical, await fetchReleaseAsset(canonical, info.version, info.hashes[canonical])]
+    const allAssets = [...info.shell, ...(info.optionalShell || [])];
+    const allHashes = {...info.hashes, ...(info.optionalHashes || {})};
+    const fetched = await Promise.all(allAssets.map(async canonical =>
+      [canonical, await fetchReleaseAsset(canonical, info.version, allHashes[canonical])]
     ));
     const entryPair = fetched.find(([canonical]) => canonical === info.entry);
     if (!entryPair) throw new Error('entry response missing');
@@ -219,11 +230,11 @@ async function stageRelease(info) {
     if (!entryText.includes(`${APP_VERSION_META}${info.version}"`)) throw new Error('entry version does not match version.json');
     const cache = await caches.open(cacheName);
     for (const [canonical, response] of fetched) await cache.put(canonical, response);
-    for (const canonical of info.shell) {
+    for (const canonical of allAssets) {
       const stored = await cache.match(canonical);
       if (!stored) throw new Error(`staged release is missing ${new URL(canonical).pathname}`);
       const actualHash = await responseDigestHex(canonical, stored);
-      if (actualHash !== info.hashes[canonical]) throw new Error(`staged cache integrity check failed for ${new URL(canonical).pathname}`);
+      if (actualHash !== allHashes[canonical]) throw new Error(`staged cache integrity check failed for ${new URL(canonical).pathname}`);
     }
     return cacheName;
   } catch (err) {
@@ -292,8 +303,9 @@ async function releaseHealthReport() {
   if (!active) return {ok:false, activeVersion:null, cacheComplete:false, missingAssets:0, reason:'no-active-release', protocolVersion:UPDATE_PROTOCOL_VERSION};
   const cache = await caches.open(active.cacheName);
   let missing = 0;
-  for (const canonical of active.shell) if (!(await cache.match(canonical, {ignoreSearch:true}))) missing++;
-  return {ok:true, activeVersion:active.version, cacheComplete:missing===0, missingAssets:missing, shellAssets:active.shell.length, protocolVersion:UPDATE_PROTOCOL_VERSION};
+  const allAssets = [...active.shell, ...(active.optionalShell || [])];
+  for (const canonical of allAssets) if (!(await cache.match(canonical, {ignoreSearch:true}))) missing++;
+  return {ok:true, activeVersion:active.version, cacheComplete:missing===0, missingAssets:missing, shellAssets:allAssets.length, requiredShellAssets:active.shell.length, optionalShellAssets:(active.optionalShell || []).length, protocolVersion:UPDATE_PROTOCOL_VERSION};
 }
 
 self.addEventListener('message', event => {
@@ -366,7 +378,7 @@ self.addEventListener('fetch', event => {
     if (cached) return cached;
 
     const canonical = requestWithoutSearch(event.request);
-    const managed = active.shell.includes(canonical);
+    const managed = active.shell.includes(canonical) || (active.optionalShell || []).includes(canonical);
     if (managed) {
       // Self-heal a damaged cache only when the server still advertises the SAME
       // active release. Never jump to a newer release outside the in-app update flow.

@@ -13,12 +13,21 @@ vm.runInNewContext(fs.readFileSync(process.argv[1],'utf8'),{window,document});
 const validate=window.FTReleaseHealth.validateMetadata;
 const good={protocolVersion:1,version:'1.17.23',entry:'./index.html',shell:['./index.html','./app.js'],integrityAlgorithm:'SHA-256',htmlNormalization:'github-pages-v1',hashes:{'./index.html':'a'.repeat(64),'./app.js':'b'.repeat(64)}};
 assert.equal(validate(good,1).version,'1.17.23');
-const expandedShell=['./index.html',...Array.from({length:108},(_,i)=>'./asset-'+i+'.js')];
+const expandedShell=['./index.html',...Array.from({length:99},(_,i)=>'./asset-'+i+'.js')];
 const expandedHashes=Object.fromEntries(expandedShell.map((path,i)=>[path,String(i+1).padStart(64,'0')]));
+assert.equal(expandedShell.length,100);
 assert.equal(validate({...good,shell:expandedShell,hashes:expandedHashes},1).version,'1.17.23');
-const tooLargeShell=['./index.html',...Array.from({length:120},(_,i)=>'./asset-'+i+'.js')];
+const tooLargeShell=['./index.html',...Array.from({length:100},(_,i)=>'./asset-'+i+'.js')];
 const tooLargeHashes=Object.fromEntries(tooLargeShell.map((path,i)=>[path,String(i+1).padStart(64,'0')]));
+assert.equal(tooLargeShell.length,101);
 assert.throws(()=>validate({...good,shell:tooLargeShell,hashes:tooLargeHashes},1));
+const optionalShell=['./fr/','./i18n/fr.js'];
+const optionalHashes=Object.fromEntries(optionalShell.map((path,i)=>[path,String(i+20).padStart(64,'0')]));
+const compatible={...good,optionalShell,optionalHashes};
+assert.equal(validate(compatible,1).optionalShell.length,2);
+assert.throws(()=>validate({...compatible,optionalHashes:{}},1));
+assert.throws(()=>validate({...compatible,optionalShell:['./fr/','./fr/']},1));
+assert.throws(()=>validate({...compatible,optionalShell:['./index.html']},1));
 for(const mutate of [
  x=>delete x.hashes['./app.js'],
  x=>x.hashes['./app.js']='not-a-digest',

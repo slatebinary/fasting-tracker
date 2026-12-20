@@ -35,7 +35,13 @@ ver=json.loads((ROOT/'version.json').read_text())
 released_at=ver.get('releasedAt')
 changelog=(ROOT/'changelog.html').read_text(encoding='utf-8')
 ok('./changelog.html' in ver.get('shell',[]), 'offline changelog must be included in the service-worker release shell')
-ok(len(ver.get('shell',[])) <= 120, 'service-worker release shell must stay within its 120-asset validation limit')
+ok(len(ver.get('shell',[])) <= 100, 'required release shell must stay within the legacy 100-asset compatibility limit')
+optional_shell=ver.get('optionalShell',[])
+ok(isinstance(optional_shell,list) and len(optional_shell)<=20, 'optional release shell must be a list of at most 20 assets')
+ok(len(ver.get('shell',[]))+len(optional_shell)<=120, 'combined release assets must stay within the 120-asset service-worker limit')
+ok(not set(ver.get('shell',[])).intersection(optional_shell), 'required and optional release assets must be disjoint')
+ok('./i18n/fr.js' in optional_shell and './fr/' in optional_shell, 'French runtime and landing page must remain in the optional compatibility asset set')
+ok(all(name in optional_shell for name in ('./manifest-fr.webmanifest','./manifest-moon-fr.webmanifest','./manifest-hourglass-fr.webmanifest','./manifest-timer-fr.webmanifest','./manifest-grayscale-fr.webmanifest','./manifest-highcontrast-fr.webmanifest','./manifest-colorblind-fr.webmanifest')), 'all seven French PWA manifests must remain in the optional compatibility asset set')
 ok('function formatReleaseDate(timestamp, language)' in changelog and 'Intl.DateTimeFormat(locale' in changelog, 'changelog must format publication timestamps in the viewer local timezone')
 ok('href="changelog.html?return=settings"' in index, 'Settings must provide a direct in-app changelog link')
 for lang, section_start, section_end in (('en','<section data-lang="en">','<section data-lang="bg">'),('bg','<section data-lang="bg">','<section data-lang="es">'),('es','<section data-lang="es">','<section data-lang="fr">'),('fr','<section data-lang="fr">','<script>')):
@@ -115,7 +121,12 @@ ok('.weightTargetRow' in index and 'white-space:nowrap' in index and 'id="weight
 for item in ver.get('shell',[]):
     p=source_path(item); ok(p.is_file(),f'missing shell asset {item}')
     if p.is_file(): ok(hashlib.sha256(canonical_bytes(p)).hexdigest()==ver.get('hashes',{}).get(item),f'hash mismatch {item}')
-ok(set(ver.get('hashes',{}))==set(ver.get('shell',[])),'hash map must exactly match shell')
+ok(set(ver.get('hashes',{}))==set(ver.get('shell',[])),'hash map must exactly match required shell')
+optional_hashes=ver.get('optionalHashes',{})
+ok(set(optional_hashes)==set(optional_shell), 'optional hash map must exactly match optional shell')
+for item in optional_shell:
+    p=source_path(item); ok(p.is_file(),f'missing optional shell asset {item}')
+    if p.is_file(): ok(hashlib.sha256(canonical_bytes(p)).hexdigest()==optional_hashes.get(item),f'optional hash mismatch {item}')
 ok('function navigateWeightChartToIndex(index)' in index and 'id="weightChartRange"' in index, 'weight-chart navigation must support direct jumps across the full history')
 ok('id="weightChartRange"' in index and 'function navigateWeightChartToIndex(index)' in index, 'weight chart must provide a full-history range navigator')
 ok('touch-action:pan-x pan-y' in index and '-webkit-user-select:none' in index, 'weight chart must support horizontal swipes, vertical page scrolling and prevent accidental text selection')
@@ -124,7 +135,8 @@ ok('touch-action:pan-x pan-y' in index and '-webkit-user-select:none' in index, 
 # the front matter or Liquid placeholders. This was the missing regression case.
 site_url='https://example.github.io'
 site_base=f'{site_url}/fasting-tracker'
-for item in ver.get('shell',[]):
+all_release_hashes={**ver.get('hashes',{}),**optional_hashes}
+for item in [*ver.get('shell',[]),*optional_shell]:
     p=source_path(item)
     if p.suffix.lower()!='.html':
         continue
@@ -136,8 +148,10 @@ for item in ver.get('shell',[]):
     # Also handle rendered URLs if the hosting path changes in a future deployment.
     normalized=normalized.replace(site_base,'__SITE_URL__').replace(site_url,'__SITE_URL__')
     normalized=re.sub(r'https://github\.com/[^/"\'<>\s]+/[^/"\'<>\s]+','__REPO_URL__',normalized)
-    ok(hashlib.sha256(normalized.encode()).hexdigest()==ver['hashes'][item],f'GitHub Pages normalized hash mismatch {item}')
+    ok(hashlib.sha256(normalized.encode()).hexdigest()==all_release_hashes[item],f'GitHub Pages normalized hash mismatch {item}')
 ok('responseDigestHex' in sw and 'integrity check failed' in sw,'service worker integrity verification missing')
+ok('info.optionalShell' in sw and 'info.optionalHashes' in sw and 'active.optionalShell' in sw,'service worker must stage, verify, health-check and serve optional assets')
+ok('active.optionalShell' in sw and 'requiredShellAssets' in sw,'deployment diagnostics must report both required and optional cached assets')
 # Color-Friendly navigation must keep text readable and active/focus states non-colour-only.
 def rgb(hex_color):
     value=hex_color.lstrip('#')
