@@ -40,7 +40,7 @@ layout: null
   <script>
   (function(){
     try {
-      const allowed=['en','bg','es'];
+      const allowed=['en','bg','es','fr'];
       const params=new URLSearchParams(location.search);
       const q=params.get('lang');
       const qi=params.get('icon');
@@ -53,10 +53,11 @@ layout: null
       const iconAllowed=['plate','moon','hourglass','timer','grayscale','highcontrast','colorblind'];
       const icon=iconAllowed.includes(qi)?qi:(iconAllowed.includes(storedData&&storedData.iconChoice)?storedData.iconChoice:'plate');
       const manifestFor=(lng,ico)=>{
-        if(ico==='plate') return lng==='bg'?'manifest-bg.webmanifest':lng==='es'?'manifest-es.webmanifest':'manifest.webmanifest';
-        return `manifest-${ico}${lng==='bg'?'-bg':lng==='es'?'-es':''}.webmanifest`;
+        const suffix=lng==='bg'?'-bg':lng==='es'?'-es':lng==='fr'?'-fr':'';
+        if(ico==='plate') return `manifest${suffix}.webmanifest`;
+        return `manifest-${ico}${suffix}.webmanifest`;
       };
-      const titles={en:'Fasting',bg:'Гладуване',es:'Ayuno'};
+      const titles={en:'Fasting',bg:'Гладуване',es:'Ayuno',fr:'Jeûne'};
       document.getElementById('appManifest').href=manifestFor(lang,icon);
       const accessibleThemeIcon=['grayscale','highcontrast','colorblind'].includes(icon);
       const fav=document.getElementById('appFavicon'); if(fav) fav.href=`icons/${icon}/${accessibleThemeIcon?'icon-192.png':'favicon-32.png'}`;
@@ -2070,6 +2071,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
 <script src="i18n/en.js"></script>
 <script src="i18n/bg.js"></script>
 <script src="i18n/es.js"></script>
+<script src="i18n/fr.js"></script>
 <script src="js/release-health.js"></script>
 <script src="js/fasting-visuals.js"></script>
 <script src="js/fasting-analytics.js"></script>
@@ -2115,7 +2117,8 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
   const LANGUAGE_META = Object.freeze({
     en: Object.freeze({ locale: 'en', dir: 'ltr', label: 'English', manifestSuffix: '', appTitle: 'Fasting' }),
     bg: Object.freeze({ locale: 'bg', dir: 'ltr', label: 'Български', manifestSuffix: '-bg', appTitle: 'Гладуване' }),
-    es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' })
+    es: Object.freeze({ locale: 'es', dir: 'ltr', label: 'Español', manifestSuffix: '-es', appTitle: 'Ayuno' }),
+    fr: Object.freeze({ locale: 'fr-FR', dir: 'ltr', label: 'Français', manifestSuffix: '-fr', appTitle: 'Jeûne' })
   });
   const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_META));
   const APP_VERSION = '1.22.12';
@@ -2409,7 +2412,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
   const timeZoneLocationById = (() => { const map=new Map(); for(const r of timeZoneLocationRecords){map.set(r.z,r);for(const alias of r.g||[])map.set(alias,r);}return map; })();
   const timeZonePopularChoices = ['Europe/Sofia','America/New_York','Europe/London','Asia/Tokyo','Australia/Sydney','Asia/Dubai','America/Sao_Paulo','Asia/Kolkata','Africa/Johannesburg','UTC'];
   function normalizeTimeZoneSearch(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/_/g,' ').toLocaleLowerCase().replace(/\s+/g,' ').trim();}
-  function localizedTimeZoneContinent(r){const n={en:{AF:'Africa',AS:'Asia',EU:'Europe',NA:'North America',SA:'South America',OC:'Oceania',AN:'Antarctica'},bg:{AF:'Африка',AS:'Азия',EU:'Европа',NA:'Северна Америка',SA:'Южна Америка',OC:'Океания',AN:'Антарктида'},es:{AF:'África',AS:'Asia',EU:'Europa',NA:'América del Norte',SA:'América del Sur',OC:'Oceanía',AN:'Antártida'}};return n[uiLanguage()]?.[r?.ccn]||r?.ct||'';}
+  function localizedTimeZoneContinent(r){const n={en:{AF:'Africa',AS:'Asia',EU:'Europe',NA:'North America',SA:'South America',OC:'Oceania',AN:'Antarctica'},bg:{AF:'Африка',AS:'Азия',EU:'Европа',NA:'Северна Америка',SA:'Южна Америка',OC:'Океания',AN:'Антарктида'},es:{AF:'África',AS:'Asia',EU:'Europa',NA:'América del Norte',SA:'América del Sur',OC:'Oceanía',AN:'Antártida'},fr:{AF:'Afrique',AS:'Asie',EU:'Europe',NA:'Amérique du Nord',SA:'Amérique du Sud',OC:'Océanie',AN:'Antarctique'}};return n[uiLanguage()]?.[r?.ccn]||r?.ct||'';}
   function timeZoneLocationInfo(zone){
     const r=timeZoneLocationById.get(zone);if(!r){const label=String(zone).replace(/_/g,' ');return {label,search:label};}
     const city=r.ci?.[0]||r.z.split('/').pop().replace(/_/g,' ');let country=r.c||'';
@@ -2427,7 +2430,7 @@ html[data-theme="high-contrast-light"] :is(button,input,select,textarea,a,summar
     if(query)matches.sort((a,b)=>timeZoneLocationInfo(a).label.localeCompare(timeZoneLocationInfo(b).label,uiLanguage()));
     const total=matches.length,shown=matches.slice(0,15);sel.replaceChildren();
     const sys=document.createElement('option');sys.value='system';sys.textContent=t('settings.timeZoneSystem')+' ('+deviceZone.replace(/_/g,' ')+')';sel.append(sys);
-    if(query){const prompt=document.createElement('option');prompt.value='';prompt.disabled=true;prompt.textContent=({en:'Choose a matching time zone…',bg:'Изберете часова зона от резултатите…',es:'Elige una zona horaria de los resultados…'})[uiLanguage()]||'Choose a matching time zone…';sel.append(prompt);}
+    if(query){const prompt=document.createElement('option');prompt.value='';prompt.disabled=true;prompt.textContent=({en:'Choose a matching time zone…',bg:'Изберете часова зона от резултатите…',es:'Elige una zona horaria de los resultados…',fr:'Choisissez un fuseau horaire correspondant…'})[uiLanguage()]||'Choose a matching time zone…';sel.append(prompt);}
     if(selected!=='system'&&!shown.includes(selected)){const cur=document.createElement('option');cur.value=selected;cur.textContent=t('settings.timeZoneCurrent')+': '+timeZoneLocationInfo(selected).label;sel.append(cur);}
     for(const z of shown){if(z===selected)continue;const o=document.createElement('option');o.value=z;o.textContent=timeZoneLocationInfo(z).label;sel.append(o);}
     if(selected!=='system'&&shown.includes(selected)){const cur=document.createElement('option');cur.value=selected;cur.textContent=timeZoneLocationInfo(selected).label;sel.insertBefore(cur,sel.children[query?2:1]||null);}
