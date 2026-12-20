@@ -238,7 +238,7 @@ layout: null
 function formatReleaseDate(timestamp, language) {
   const date = new Date(timestamp);
   if (!Number.isFinite(date.getTime())) return null;
-  const locale = ({ en: 'en-GB', bg: 'bg-BG', es: 'es-ES' })[language] || 'en-GB';
+  const locale = ({ en: 'en-GB', bg: 'bg-BG', es: 'es-ES', fr: 'fr-FR' })[language] || 'en-GB';
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
 document.querySelectorAll('.date[data-published-at]').forEach(node => {
