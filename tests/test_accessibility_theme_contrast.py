@@ -42,7 +42,7 @@ for theme, key in specialized_themes.items():
     assert f'<option data-i18n="{key}" value="{theme}">' in html, f"missing appearance option for {theme}"
     assert f"'{theme}'" in html[html.find("function normalizeAppearance"):html.find("function normalizeIconChoice")], f"{theme} is not accepted by appearance normalization"
     assert f"'{theme}'" in html[html.find("invalid appearance")-300:html.find("invalid appearance")], f"{theme} is not accepted by imported settings"
-    for language in ("en", "bg", "es"):
+    for language in ("en", "bg", "es", "fr"):
         translations = json.loads((root / "i18n" / f"{language}.json").read_text(encoding="utf-8"))
         assert key in translations and translations[key], f"missing {language} translation for {theme}"
     assert f'html[data-theme="{theme}"] :is(button,input,select,textarea,a,summary,[tabindex]):focus-visible' in html, f"{theme} needs a visible keyboard focus indicator for every control"
@@ -284,7 +284,7 @@ print("All four colour-vision palettes pass six pairwise CIEDE2000 comparisons."
 assert 'id="appearancePaletteHint"' in html
 assert 'function updateAppearancePaletteHint()' in html
 assert "updateAppearancePaletteHint();" in html
-for language in ("en", "bg", "es"):
+for language in ("en", "bg", "es", "fr"):
     dictionary = json.loads((root / "i18n" / f"{language}.json").read_text(encoding="utf-8"))
     runtime = (root / "i18n" / f"{language}.js").read_text(encoding="utf-8")
     for palette in ("colorblind", "protanopia", "deuteranopia", "tritanopia"):
@@ -294,7 +294,7 @@ for language in ("en", "bg", "es"):
 source = json.loads((root / "i18n-source.json").read_text(encoding="utf-8"))
 for palette in ("colorblind", "protanopia", "deuteranopia", "tritanopia"):
     assert source["strings"].get(f"settings.paletteHint.{palette}")
-print("All four palette purpose hints are present in English, Bulgarian and Spanish.")
+print("All four palette purpose hints are present in English, Bulgarian, Spanish and French.")
 
 # Calendar average is emitted as a context group in rolling views. Keep its
 # surface and value explicitly tied to theme tokens (not inherited defaults).
