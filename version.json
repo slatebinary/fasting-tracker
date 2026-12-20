@@ -1,8 +1,8 @@
 {
   "protocolVersion": 1,
-  "version": "1.22.12",
-  "released": "2026-12-17",
-  "notes": "Fix mobile touch-through from the Weight editor Save action so it cannot activate the underlying Delete control. Add a touch-enabled browser regression; no weight records, storage schema or backup format changes.",
+  "version": "1.23.0",
+  "released": "2026-12-20",
+  "notes": "Add complete French (France) interface localization with 1,248 translated strings, French landing page and seven PWA manifest variants. Localize health/privacy information, French locale formatting, time-zone labels and release notes; extend offline release validation and localization regression coverage.",
   "entry": "./index.html",
   "shell": [
     "./",
@@ -104,7 +104,16 @@
     "./src/app/js/43zx-fast-edit-audit-policy.js",
     "./src/app/js/43zy-manual-entry-overlap-policy.js",
     "./src/app/js/43zzz-event-note-policy.js",
-    "./src/app/js/43zzza-latest-completed-fast-policy.js"
+    "./src/app/js/43zzza-latest-completed-fast-policy.js",
+    "./i18n/fr.js",
+    "./fr/",
+    "./manifest-fr.webmanifest",
+    "./manifest-moon-fr.webmanifest",
+    "./manifest-hourglass-fr.webmanifest",
+    "./manifest-timer-fr.webmanifest",
+    "./manifest-grayscale-fr.webmanifest",
+    "./manifest-highcontrast-fr.webmanifest",
+    "./manifest-colorblind-fr.webmanifest"
   ],
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
@@ -210,5 +219,5 @@
     "./src/app/js/43zzz-event-note-policy.js": "071b151d9fed9d82e63e208eadb0fdf66056600c921ae8cec919ae0621eb906f",
     "./src/app/js/43zzza-latest-completed-fast-policy.js": "b4dbe3122426e91bbf31cdfc439677fafb6945d0794e7054e8ab9f1374cc943e"
   },
-  "releasedAt": "2026-12-17T13:58:00+02:00"
+  "releasedAt": "2026-12-20T17:45:00+02:00"
 }
