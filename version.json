@@ -120,7 +120,7 @@
   "hashes": {
     "./": "11f527efd483942f8ba4a1ee87e7e1b43271308132f3dfa8043fbd37988cdbf7",
     "./index.html": "11f527efd483942f8ba4a1ee87e7e1b43271308132f3dfa8043fbd37988cdbf7",
-    "./changelog.html": "3533db5c5ca86d959adabc97e4cf1b905884a6f8e385b6ab9e7d9688ce33c867",
+    "./changelog.html": "3d7c022af72adcb56a0ab9ad86b05d9884fca5a89f0e2d3fbecbd0d3991f3dd4",
     "./i18n/en.js": "d06331bc86cd6ab5c9da4ce7a0f0b7b519fde5ae1ecf44b3516b754488951757",
     "./i18n/bg.js": "183256cf2dbae0531b7f7eb557f14ced61907ecb51920f878d1d36b660bcccce",
     "./i18n/es.js": "93ae2895cf2ce6e55818e2099f01260ea0277dcddd2b96afe266836faebcfd27",
@@ -134,7 +134,7 @@
     "./js/release-health.js": "3c561d7a4326cf161b9c7a17b37913264b72437a0c84819f9cbdc0369b97ba6e",
     "./privacy.html": "4ec25104e85ca11df60d2aef412e820820d7fcdcfbf480806be7377a722d7584",
     "./about.html": "b70c1be88f75afb6122cdfbd8b7974f154559ba6614f1b52c31140d1f747e550",
-    "./branding.html": "903e7a5e9dad6a354de0fdd48e179801a4e68e95d3ca008f34e67f6bf5db5da5",
+    "./branding.html": "0110a69ef4ad6fffaedbe2115b0308b51a8f484e0a599b7cc342611189345d07",
     "./license.html": "228ee8634a06fb192020ca206901830fc7303925621cef2eccc13b9953acc5d0",
     "./404.html": "afa92afe8dd7cd8f4e3878b22f27a9fd89f469e5d01da9b8cb7bfc94898a1f7d",
     "./en/": "79b35ba4991f81c954701f16b9321b76f5d676c42ed2add0d5f87717c11ea1e2",
