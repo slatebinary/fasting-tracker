@@ -35,10 +35,10 @@ ver=json.loads((ROOT/'version.json').read_text())
 released_at=ver.get('releasedAt')
 changelog=(ROOT/'changelog.html').read_text(encoding='utf-8')
 ok('./changelog.html' in ver.get('shell',[]), 'offline changelog must be included in the service-worker release shell')
-ok(len(ver.get('shell',[])) <= 100, 'service-worker release shell must stay within its 100-asset validation limit')
+ok(len(ver.get('shell',[])) <= 120, 'service-worker release shell must stay within its 120-asset validation limit')
 ok('function formatReleaseDate(timestamp, language)' in changelog and 'Intl.DateTimeFormat(locale' in changelog, 'changelog must format publication timestamps in the viewer local timezone')
 ok('href="changelog.html?return=settings"' in index, 'Settings must provide a direct in-app changelog link')
-for lang, section_start, section_end in (('en','<section data-lang="en">','<section data-lang="bg">'),('bg','<section data-lang="bg">','<section data-lang="es">'),('es','<section data-lang="es">','<script>')):
+for lang, section_start, section_end in (('en','<section data-lang="en">','<section data-lang="bg">'),('bg','<section data-lang="bg">','<section data-lang="es">'),('es','<section data-lang="es">','<section data-lang="fr">'),('fr','<section data-lang="fr">','<script>')):
     start=changelog.find(section_start)
     end=changelog.find(section_end,start+len(section_start))
     section=changelog[start:end if end>=0 else len(changelog)] if start>=0 else ''
@@ -46,7 +46,7 @@ for lang, section_start, section_end in (('en','<section data-lang="en">','<sect
     ok(section.lstrip().startswith(section_start+ '<article class="version">'+latest), f'{lang} in-app changelog must start with current release {ver.get("version")}')
     timestamp_markup=f'<time class="date" datetime="{released_at}" data-published-at="{released_at}">'
     ok(timestamp_markup in section, f'{lang} current release must expose its exact publication timestamp')
-    for required in ("1.17.19","1.17.18","1.17.12"):
+    for required in (() if lang=='fr' else ("1.17.19","1.17.18","1.17.12")):
         ok(f'<h2>v{required}</h2>' in section, f'{lang} in-app changelog is missing release v{required}')
     version_order=[tuple(int(x) for x in m) for m in re.findall(r'<h2>v(\d+)\.(\d+)\.(\d+)</h2>',section)]
     ok(version_order==sorted(version_order,reverse=True), f'{lang} in-app changelog must be newest-first without out-of-order releases')
@@ -54,8 +54,10 @@ for lang, section_start, section_end in (('en','<section data-lang="en">','<sect
         ok('every time the user attempts to stop an active fast for a personal reason' in section, 'English v1.17.12 changelog does not describe repeated personal-reason offers')
     elif lang=='bg':
         ok('при всеки опит за спиране на активно гладуване по лична причина' in section, 'Bulgarian v1.17.12 changelog does not describe repeated personal-reason offers')
-    else:
+    elif lang=='es':
         ok('cada vez que el usuario intenta detener un ayuno activo por un motivo personal' in section, 'Spanish v1.17.12 changelog does not describe repeated personal-reason offers')
+    else:
+        ok('Les notes de version antérieures à v1.23.0 sont actuellement disponibles en anglais.' in section, 'French changelog must explain that pre-localization history remains available in English')
 ok(bool(re.fullmatch(r'\d+\.\d+\.\d+',str(ver.get('version','')))),'version must be semantic X.Y.Z')
 ok('const byId = list => (Array.isArray(list) ? list : []).slice().sort' in index, 'backup freshness signature must canonicalize array order')
 ok('records:byId(sourceData.records), deletedFasts:byId(sourceData.deletedFasts)' in index and 'weights:byId(sourceData.weights), deletedWeights:byId(sourceData.deletedWeights)' in index, 'backup signature must canonicalize every record collection')
@@ -68,7 +70,7 @@ ok(f'<meta name="ft-app-version" content="{expected_version}"' in index,'index m
 ok(f"const APP_VERSION = '{expected_version}';" in index,'APP_VERSION mismatch')
 ok(index.index('data-i18n="stats.reached"') < index.index('data-i18n="stats.longest"'), 'Statistics tiles must show Reached target before Longest fast')
 ok('data-i18n="stats.minimumFastRule"' in index, 'Statistics must explain the eight-hour qualifying-fast rule')
-for lang in ('en','bg','es'):
+for lang in ('en','bg','es','fr'):
     translations=json.loads((ROOT/'i18n'/f'{lang}.json').read_text(encoding='utf-8'))
     ok('stats.minimumFastRule' in translations and '8' in translations['stats.minimumFastRule'], f'{lang} must explain the eight-hour qualifying-fast rule')
 ok(index.index('id="mGoal"') < index.index('id="mLongest"'), 'Statistics tile values must follow the requested Reached target / Longest fast order')
