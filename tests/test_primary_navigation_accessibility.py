@@ -13,6 +13,7 @@ labels = {
     "en": ("Main navigation", "App sections"),
     "bg": ("Основна навигация", "Раздели на приложението"),
     "es": ("Navegación principal", "Secciones de la aplicación"),
+    "fr": ("Navigation principale", "Sections de l’application"),
 }
 
 with sync_playwright() as p:
@@ -67,7 +68,7 @@ with sync_playwright() as p:
         tab.tabIndex===0 && document.querySelector('#settings').classList.contains('active');
     }""")
 
-    for language in ("bg", "es"):
+    for language in ("bg", "es", "fr"):
         page.locator("#languageSelect").evaluate("(node, language) => { node.value = language; node.dispatchEvent(new Event('change', { bubbles: true })); }", language)
         page.wait_for_function(
             "(expected) => document.querySelector('nav')?.getAttribute('aria-label')===expected[0] && document.querySelector('.tabs')?.getAttribute('aria-label')===expected[1]",
