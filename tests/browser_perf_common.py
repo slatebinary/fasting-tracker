@@ -35,7 +35,7 @@ def build_data(count, base=1_767_225_600_000):
 def inlined_html():
     html = (ROOT / 'index.html').read_text(encoding='utf-8')
     html = re.sub(r'^---\r?\n.*?\r?\n---\r?\n', '', html, count=1, flags=re.S)
-    for lang in ('en', 'bg', 'es'):
+    for lang in ('en', 'bg', 'es', 'fr'):
         runtime = (ROOT / 'i18n' / f'{lang}.js').read_text(encoding='utf-8')
         html = html.replace(f'<script src="i18n/{lang}.js"></script>', f'<script>{runtime}</script>')
     for rel in ('js/release-health.js','js/fasting-visuals.js','js/fasting-analytics.js','js/platform-diagnostics.js','js/fasting-integrity.js','js/fasting-time.js','js/time-zone-locations.js'):
