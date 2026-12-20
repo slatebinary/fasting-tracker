@@ -2,6 +2,7 @@
 
 - Add complete French (France) interface localization with 1,248 translated strings, exact key parity, preserved interpolation variables and a reproducibly generated runtime bundle.
 - Add a French landing page and seven PWA manifest variants covering every selectable app icon.
+- Translate all 1,000 generated stop-activity riddles and answers into French.
 - Translate health, scientific-source, privacy and branding information; localize time-zone labels, notifications, backups and accessibility text.
 - Integrate French resources into the offline release shell, release metadata, sitemap and automated localization/release validation.
 - Use fr-FR as the default French locale while preserving explicit regional preferences such as fr-CA or fr-CH.
