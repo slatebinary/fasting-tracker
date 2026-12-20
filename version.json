@@ -109,9 +109,9 @@
   "integrityAlgorithm": "SHA-256",
   "htmlNormalization": "github-pages-v1",
   "hashes": {
-    "./": "5b7324ed1688210218e3068678b41dd77714fb5c462669ab414d50d19905021f",
-    "./index.html": "5b7324ed1688210218e3068678b41dd77714fb5c462669ab414d50d19905021f",
-    "./changelog.html": "cfc105f93f1987da026e749c48f3fc6b505ab736623b7da008c37b71f72db6e8",
+    "./": "f7e74e60a0416365a09ef145834fb1447f7705c6f16e3476b0103e0cf7275c8b",
+    "./index.html": "f7e74e60a0416365a09ef145834fb1447f7705c6f16e3476b0103e0cf7275c8b",
+    "./changelog.html": "96d41f95720471bd44c6e739993f3d823b922ab0699eb3b4317619def0cf7c2e",
     "./i18n/en.js": "d06331bc86cd6ab5c9da4ce7a0f0b7b519fde5ae1ecf44b3516b754488951757",
     "./i18n/bg.js": "183256cf2dbae0531b7f7eb557f14ced61907ecb51920f878d1d36b660bcccce",
     "./i18n/es.js": "93ae2895cf2ce6e55818e2099f01260ea0277dcddd2b96afe266836faebcfd27",
@@ -122,15 +122,15 @@
     "./js/time-zone-locations.js": "b04c9953a7e974e6826a48dcd4d924f7c807e391e858412ee1a7ca48af8c13fc",
     "./js/fasting-visuals.js": "09fb0a00a5a19c8f3b31c381c56e0f0425c34582d08ee0b500a2b96ef20411a6",
     "./js/fasting-analytics.js": "03ebab2d847660b3d9d257415d2efcd5175e705f6d459d128c0aefa9f5fc92b3",
-    "./js/release-health.js": "3c561d7a4326cf161b9c7a17b37913264b72437a0c84819f9cbdc0369b97ba6e",
-    "./privacy.html": "5bd7151a3d1213b78035230fb4dbfaa9bbd1dff946d0496b6fb9e76d9465de04",
-    "./about.html": "7c752c7837b0fa8aba4d4625abd804c3a3464ff13cd511e0867cfff09c1a1296",
-    "./branding.html": "d9d0823021443ad3d640cd701f0916b5a271c759ae43a27fd93c6a6f59aca369",
-    "./license.html": "56d8db456a1a02d88d1fd43e2de159ca5594fc113ff12880c18527f1f4cf6d31",
+    "./js/release-health.js": "97d214396172283015d2f89fa86f78f42df44b0ed5b89fe9d173b5351e59efec",
+    "./privacy.html": "0eaa949fad03b7a3bfcc2123eeaed0fee4e5abdda6eb9278a08b41a3f969d481",
+    "./about.html": "a4f85b37eb719f68603032c4042ec63b1855634313d41a61fb8af0bf428e24aa",
+    "./branding.html": "86eff0fb9dc9918d26ad0a1d6ff4dc19b8bc7724e3bc6701070ed2e974fed315",
+    "./license.html": "904ecf8e8218e3fe12d704d5bd63d0ef47c87fd1bb82f7124f8c0946f44eac15",
     "./404.html": "afa92afe8dd7cd8f4e3878b22f27a9fd89f469e5d01da9b8cb7bfc94898a1f7d",
-    "./en/": "43a8e58e8c09ebab103418781c6f32bfb2b837870c62049368258727ae4d29ed",
-    "./bg/": "ea495c81b191e3ad009de3578666dbd59415e637320922685a45af22b5de21ec",
-    "./es/": "6552352e64d7efaf71cbbc87987efa5420fcdad978331461a706c036be2e8c66",
+    "./en/": "79b35ba4991f81c954701f16b9321b76f5d676c42ed2add0d5f87717c11ea1e2",
+    "./bg/": "e63ddbcb876419f556e06965d8ea8fca8b6217cb4f0a1d0fcc1a96d4c8c8c42c",
+    "./es/": "fe1fde1cba2af6c77b01bc9179aefeb65887f2332ec087a887d057cbba8e9b5e",
     "./manifest.webmanifest": "e2ebb5b0ea22f6a0a12dee2567d10249b973f1e26c8c073b74bdcf010c968a0b",
     "./manifest-bg.webmanifest": "f4b30b4621137b78e07758875e4155d0bae7d3de31567ca10b213431243d69c8",
     "./manifest-es.webmanifest": "9ad76f40be480eb74fac4751d583edc34995702b1355b4691ee4ca879a30109e",
@@ -222,5 +222,15 @@
     "./manifest-highcontrast-fr.webmanifest",
     "./manifest-colorblind-fr.webmanifest"
   ],
-  "optionalHashes": {}
+  "optionalHashes": {
+    "./i18n/fr.js": "8d86f09c404801f1745a529efbe87ba897fda8683c6abb407c220ca5f45f6874",
+    "./fr/": "1561c34dcacfb237f37a9abbcf6a1ecacd9d92cf7a360b541fda34db114337eb",
+    "./manifest-fr.webmanifest": "93e4bbce74279f6aa41d3d55b443bcece1923006a7fe94c34c65d4fda3341594",
+    "./manifest-moon-fr.webmanifest": "aacedfa763b132e90bb599af9dcafdec065de14af36d7268e70d926832522905",
+    "./manifest-hourglass-fr.webmanifest": "6113750aa6f91a88df4fb87319c1ae22bb37ed625d77b95ce026a2387c8207a9",
+    "./manifest-timer-fr.webmanifest": "5250ff94941be9db5443afa273ea67ac8243c7da8d6167eab83ef307ff722bd9",
+    "./manifest-grayscale-fr.webmanifest": "4c493018dccb939cf080991893a8456b504546f4afdef621a78e17028b0e5a8f",
+    "./manifest-highcontrast-fr.webmanifest": "2221476ecda8e9fdfa92f34b90c5140423dded8e0cd2fbb38c3fddd6057b12db",
+    "./manifest-colorblind-fr.webmanifest": "97f2f7055719852e5137566ba0b644282a5d6b5916dbf8fe061fac4972aa635b"
+  }
 }
